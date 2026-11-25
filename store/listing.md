@@ -109,7 +109,7 @@ No account or credentials are needed; everything below uses a public practice si
 
 > AnyMCP needs its local companion program (the "bridge") to do anything. To test:
 > 1. Install Node.js 20.19 or newer. In a terminal (on Windows, Command Prompt) run:
->    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.2/dilipna-anymcp-bridge-0.1.2.tgz anymcp-bridge`
+>    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz anymcp-bridge`
 >    and type `y` if asked. It prints an 8-digit pairing code. Leave it running.
 > 2. Click the AnyMCP toolbar icon to open the side panel. In Getting started, step "Pair this browser", enter the
 >    code and press Pair. The header shows "Bridge connected".

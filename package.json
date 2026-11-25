@@ -1,6 +1,6 @@
 {
   "name": "anymcp-monorepo",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "AnyMCP: turn approved website workflows into reusable AI tools.",
   "license": "MIT",

@@ -7,7 +7,7 @@
 **AnyMCP lets your AI app use website tasks that you teach once in your own Chrome and approve: a Chrome extension
 records the task, and a small local bridge offers it to your AI app as an MCP tool.**
 
-> **Status: developer beta**, available as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2); not on the Chrome Web Store or the npm registry.
+> **Status: developer beta**, available as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.3); not on the Chrome Web Store or the npm registry.
 > Verified on Windows 11 with Chromium 158
 > and Chrome 157 and 158, on a synthetic test site and twelve practice pages on five public practice sites, with Claude Code as a real client; the
 > automated suites also pass on macOS and Linux in CI. It is not production software, has not
@@ -75,12 +75,12 @@ says nothing about other sites.
 Requirements: **Chrome ≥ 116** (Microsoft Edge and Brave also pass the test suites), **Node.js ≥ 20.19**. No
 account or paid service.
 
-**No build needed (easiest):** from the [v0.1.2 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2)
-download `anymcp-extension-0.1.2.zip` and unzip it (that folder is what you load in step 1). Start the bridge with one
+**No build needed (easiest):** from the [v0.1.3 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.3)
+download `anymcp-extension-0.1.3.zip` and unzip it (that folder is what you load in step 1). Start the bridge with one
 command; npm fetches it from the same release (type `y` if it asks to install):
 
 ```bash
-npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.2/dilipna-anymcp-bridge-0.1.2.tgz anymcp-bridge
+npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz anymcp-bridge
 ```
 
 It prints a pairing code and how to connect your AI app. The bridge is not on the npm registry: use this release

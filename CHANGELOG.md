@@ -3,7 +3,12 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
-## Unreleased
+## 0.1.3 — release candidate (not yet published; date set on publication)
+
+The build intended for the Chrome Web Store (instead of 0.1.2). Extension and bridge 0.1.2 and 0.1.3 work together
+(same protocol version; the bridge's code is unchanged since 0.1.2, only the version it reports). Tools recorded with 0.1.3 can carry a new
+optional mark on reads (`fresh`, below), which 0.1.2 extensions reject; tool definitions never leave the extension,
+so this matters only when going back to 0.1.2.
 
 Found by extending the public-site evaluation to four more practice pages (2026-11-23,
 `eval/results/public-sites-2026-11-23T19-55-49`); each is reproduced on a synthetic fixture page in
