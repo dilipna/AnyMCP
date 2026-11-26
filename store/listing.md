@@ -102,6 +102,7 @@ addresses of that site's tabs only. This keeps the extension unable to see brows
 | Support URL | https://github.com/dilipna/AnyMCP/issues (security reports: private form linked from `SECURITY.md`) |
 | Developer contact email | Set and verified in the developer account, not here. Google requires a verified contact email before publishing |
 | Upload | `release/anymcp-extension-<version>.zip` from `npm run package` (includes LICENSE and third-party notices) |
+| Dashboard copy | `store/dashboard-copy.txt`: every field above as plain text to paste, in dashboard order; a unit test keeps its version, bridge address and wording equal to this file |
 
 ## Test instructions (dashboard "Test instructions" tab)
 

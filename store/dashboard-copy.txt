@@ -1,0 +1,92 @@
+ANYMCP - CHROME WEB STORE COPY SHEET (v0.1.3)
+Copy each block into the matching dashboard field. Source: store/listing.md. Kept in step with the release by packages/protocol/test/version.test.ts.
+
+==== PACKAGE (upload) ====
+release/anymcp-extension-0.1.3.zip   (in the project folder; same file as on the GitHub v0.1.3 release)
+
+==== STORE LISTING tab ====
+Summary / short description (already in the ZIP, 111 characters):
+Teach a website task once, review it, and let your AI app run it as an MCP tool. Needs the local AnyMCP bridge.
+
+Category: Developer Tools
+Language: English
+
+Detailed description:
+Teach a website task once, review it, and let your AI app run it as an MCP tool.
+
+AnyMCP is for developers who use AI apps that support the Model Context Protocol (MCP), such as Claude Code. You show the extension a task on a website you choose, for example "list the books in a category", review exactly what the resulting tool may read and change, test it, and enable it. Your AI app can then call it and gets a structured result that says whether the task really worked.
+
+Requires the AnyMCP bridge, a small free program you run on your computer (Node.js 20.19 or newer). The bridge is the MCP server your AI app connects to; the extension does nothing useful without it. Setup is manual: start the bridge with one command from the project's GitHub releases page, pair it with a one-time code, and add it to your AI app's settings.
+
+How it works
+1. Start the bridge and pair it with the extension.
+2. Allow one website: enter its address and confirm Chrome's prompt.
+3. Open the site, press Teach, and do the task once. Pick what to return (a value, a list, a table).
+4. Review a summary generated from what AnyMCP enforces: where it runs, what it reads, what it may change, when it asks for approval, how success is checked. Test it, then enable it.
+5. Ask your AI app to use it. Every run is listed with what happened.
+
+You stay in control
+* Sites are allowed one at a time; removing a site disables its tools at once.
+* Tools that change data ask for your approval in the browser every time, showing the exact action and values.
+* A visible banner and a Stop button are shown while AnyMCP works.
+* If AnyMCP cannot confirm a result it says so ("unknown outcome") and never repeats an action by itself.
+* Password and payment fields are never recorded, read or filled. Your sign-ins stay in your browser.
+
+Good to know
+* AnyMCP calls no AI model and has no account. Results go to the AI app you connect, which may send them to its model provider under its own policy.
+* It does not work on every website. It handles standard pages: buttons, links, text boxes, dropdowns, checkboxes, rich text boxes (as plain text), lists and tables, including pages drawn by JavaScript and web components. It does not support iframes, file uploads, CAPTCHAs or sign-in. If a site changes, a tool stops instead of guessing.
+* Developer beta: not audited, not production software.
+
+AnyMCP is independent, open-source software (MIT) and is not affiliated with Google or Anthropic.
+
+Screenshots (1280x800): store/screenshots/01-*.png ... 05-*.png
+Small promo tile (440x280): store/screenshots/promo-small-440x280.png
+Homepage URL: https://github.com/dilipna/AnyMCP
+Support URL: https://github.com/dilipna/AnyMCP/issues
+
+==== PRIVACY tab ====
+Single purpose:
+Let the user teach, review and run approved website tasks as tools for their own MCP-compatible AI app.
+
+Permission justifications (one box each):
+
+storage
+Saves the tools you create, your allowed-site list, settings, the bridge pairing and run history on your computer.
+
+sidePanel
+The whole interface (tools, teaching, review, approval prompt, run history, settings) is the side panel.
+
+scripting
+Injects the content script that performs a tool's steps or records a task, only into a site you allowed and only while a tool runs or you record. No content script is declared for all sites.
+
+alarms
+Wakes the extension every 30 seconds so it can reconnect to the bridge on your computer after Chrome suspends it.
+
+Host permission justification (for the optional http://*/* and https://*/*)
+None granted at install. Requested for one exact site at a time when the user enters its address under "Allow a website" and confirms Chrome's prompt. Needed to read and act on pages of the site the user chose.
+
+Remote code: choose "No, I am not using remote code". If a reason box appears:
+Tools are data created by the user and interpreted by a fixed set of seven operations bundled in the extension. Nothing is downloaded.
+
+Data usage: tick "Website content" only.
+Leave unticked: personally identifiable information, health, financial and payment, authentication information,
+personal communications, location, web history, user activity.
+Then tick all three certifications:
+- I do not sell or transfer user data to third parties, outside of the approved use cases
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+Privacy policy URL: https://dilipna.github.io/AnyMCP/privacy-policy
+
+==== DISTRIBUTION tab ====
+Payments: Free.   Visibility: Unlisted.   Regions: All regions.
+
+==== TEST INSTRUCTIONS tab ====
+AnyMCP needs its local companion program (the "bridge") to do anything. To test:
+1. Install Node.js 20.19 or newer. In a terminal (on Windows, Command Prompt) run the command below and type y if asked. It prints an 8-digit pairing code. Leave it running.
+npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz anymcp-bridge
+2. Click the AnyMCP toolbar icon to open the side panel. In Getting started, step "Pair this browser", enter the code and press Pair. The header shows "Bridge connected".
+3. Teach → Allow a website → enter https://books.toscrape.com → Allow this site → accept Chrome's prompt.
+4. Open https://books.toscrape.com/catalogue/category/books/travel_2/index.html. Teach → Start recording next to that tab → Pick a list → click one book title → Mark a message → click the yellow "Warning!" box → Stop recording → Review the tool.
+5. Give the tool a name, Save as draft, then Run test: the result lists the books with their links. Enable for my AI assistant makes it available to an MCP client (optional; for example Claude Code, using the command shown in Settings → Show the client command).
+Settings → Revoke all access undoes everything. Source and documentation: https://github.com/dilipna/AnyMCP

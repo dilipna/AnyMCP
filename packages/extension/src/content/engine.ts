@@ -67,7 +67,7 @@ interface ChangeWatch {
   observer: MutationObserver;
 }
 const locKey = (loc: Locator) => JSON.stringify(loc);
-const signature = (els: Element[]) => (els.length ? els.map((e) => visibleText(e)).join("") : null);
+const signature = (els: Element[]) => (els.length ? els.map((e) => visibleText(e)).join("\u0001") : null);
 
 export function armChange(ctx: RunContext, locators: Locator[]): void {
   ctx.change?.observer.disconnect();

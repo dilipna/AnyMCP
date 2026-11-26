@@ -149,7 +149,7 @@ describe("buildDraft: recording → reviewed tool definition", () => {
     expect(r.definition).toBeNull();
     const msg = r.errors.join(" ");
     expect(msg).toMatch(/after the step that changes data/i);
-    expect(msg).not.toMatch(/s\d+/); // no internal step id like "s6"
+    expect(msg).not.toMatch(/\bs\d+\b/); // no internal step id like "s6"
   });
 
   it("an unconstrained parameter placed in the start path is refused", () => {
