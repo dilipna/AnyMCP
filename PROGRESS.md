@@ -48,17 +48,19 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | CI 2026-11-23 | GitHub Actions run 45128313242 at 6d0b101 (all 5 jobs) | all green; 169/169, 67/67; artifacts byte-identical on every job and locally |
 | CI 2026-11-16 | GitHub Actions run 43929412593 at c4e474b (macOS 26 arm64, Ubuntu 26.04 Node 24 + 22 + 20.19, Windows Server 2025) | all green; artifacts byte-identical on every job and to the local build |
 
-## Next (state on 2026-11-23)
-Released: v0.1.0, v0.1.1 and **v0.1.2** (2026-11-23) as GitHub PRE-RELEASES (verified, attested). Each new release
-still needs its own go-ahead (draft + release.yml dry run first).
-1. npm: DROPPED (owner, 2026-11-22). The bridge installs from the release address:
-   `npx --package=https://github.com/dilipna/AnyMCP/releases/download/vX.Y.Z/dilipna-anymcp-bridge-X.Y.Z.tgz anymcp-bridge`
-   or `npm install -g <address>`. Docs must never tell people to run `npx @dilipna/anymcp-bridge`.
-   Owner should still regenerate the npm recovery codes that were pasted into a chat, if the account is reachable.
-2. Chrome Web Store: upload anymcp-extension-0.1.2.zip, Unlisted, fields in store/listing.md, tick Limited Use.
-   Owner takes real docked-panel screenshots (list in docs/quick-start.md).
-3. 3–5 first-time users (docs/first-time-user-test.md); turn feedback into fixes.
-4. Claude Desktop / Cursor manual test if the owner installs them. 5. Later: lawyer review, external security review.
+## Next (state on 2026-11-26)
+Released: v0.1.0, v0.1.1 and **v0.1.2** (2026-11-23) as GitHub PRE-RELEASES (verified, attested). **v0.1.3 is a
+release candidate, committed locally, not pushed** (it points README at a release that does not exist yet); all
+fixes before it are on `main` (f774b89, CI green). Target: Chrome Web Store the week of 2026-11-30.
+1. Owner runs `docs/manual-release-test.md` on the exact candidate (`release/anymcp-extension-0.1.3.zip`, unpacked;
+   bridge for the test: `node release/anymcp-bridge-0.1.3.mjs`). Fix anything found (reproduce first).
+2. On "release approved": push the candidate, CI on all five jobs, draft release with the 7 files, release.yml dry run,
+   ask the final OK, publish, verify downloads and attestations, `npx --package=<v0.1.3 address>` with an empty cache.
+3. Chrome Web Store: upload anymcp-extension-0.1.3.zip, Unlisted, paste `store/dashboard-copy.txt`, tick Limited Use.
+   Real docked-panel screenshots still recommended (list in docs/quick-start.md).
+4. 3–5 first-time users (docs/first-time-user-test.md); turn feedback into fixes.
+5. Cursor 3.18.9 is installed (needs the owner's sign-in to test as an MCP client); Claude Desktop is not.
+6. Later: lawyer review of the privacy policy, external security review. npm stays dropped (owner, 2026-11-22).
 
 ## Decisions that matter (docs/decisions.md)
 - Extension is the source of truth for tools; the bridge only gets manifests. Nothing is fetched remotely.
