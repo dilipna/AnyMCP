@@ -21,6 +21,9 @@ const STATUS_CHIP: Record<ToolStatus, { label: string; cls: string }> = {
   superseded: { label: "Replaced", cls: "" },
 };
 
+/** A headline as a sentence: one full stop at the end, not two ("…changing data.." until 2026-11-27). */
+const sentence = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
+
 export function ReviewCard({ s, collapsed = false }: { s: ReviewSummary; collapsed?: boolean }) {
   const changeTone = s.changes.level === "commit" ? "warn" : s.changes.level === "ui_only" ? "info" : "ok";
   const changeShort = s.changes.level === "commit" ? "Data on the site (after approval)" : s.changes.level === "ui_only" ? "Fills in fields only" : "Nothing";
@@ -47,13 +50,13 @@ export function ReviewCard({ s, collapsed = false }: { s: ReviewSummary; collaps
 
       <details className="sec" open={open}>
         <summary>What it may change</summary>
-        <p><strong>{s.changes.headline}.</strong></p>
+        <p><strong>{sentence(s.changes.headline)}</strong></p>
         {s.changes.lines.length > 0 && <ul>{s.changes.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
       </details>
 
       <details className="sec" open={open}>
         <summary>When approval is required</summary>
-        <p><strong>{s.approval.headline}.</strong> {s.approval.detail}</p>
+        <p><strong>{sentence(s.approval.headline)}</strong> {s.approval.detail}</p>
       </details>
 
       <details className="sec" open={open}>
