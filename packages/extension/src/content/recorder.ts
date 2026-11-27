@@ -565,6 +565,14 @@ export function setPickMode(mode: PickMode): void {
 let stopHandler: (() => void) | null = null;
 
 export function startRecording(origin: string, onEvent: (e: RecordedEvent) => void, onPick: (p: PickResult) => void, onStopRequested: () => void): void {
+  // asked again on the same page (once when it starts loading, once when it has loaded): keep running, so what the
+  // last action changed is not forgotten
+  if (active && allowedOrigin === origin) {
+    onEventCb = onEvent;
+    onPickCb = onPick;
+    stopHandler = onStopRequested;
+    return;
+  }
   if (active) stopRecording();
   active = true;
   allowedOrigin = origin;

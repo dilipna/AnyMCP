@@ -8,7 +8,7 @@
 //    timeout), and the tool editor's per-step timeout must be what decides how long (quotes.toscrape.com/js-delayed).
 
 import { expect, test, type Page } from "@playwright/test";
-import { DIRECTORY, FILTER_DELAY_MS, GROUPED, MARKET, PAYMENTS, SCORES, SHELF, SLOWER_LIST_DELAY_MS, layoutQuotesFor, slowListItems } from "anymcp-fixture";
+import { DIRECTORY, FILTER_DELAY_MS, SLOW_IMAGE_MS, GROUPED, MARKET, PAYMENTS, SCORES, SHELF, SLOWER_LIST_DELAY_MS, layoutQuotesFor, slowListItems } from "anymcp-fixture";
 import type { ResultEnvelope, ToolDefinition } from "anymcp-protocol";
 import { PATH_PART_PATTERN, buildDraft, type DraftSpec } from "../packages/extension/src/shared/draft";
 import type { TabCandidate } from "../packages/extension/src/shared/panel-api";
@@ -306,6 +306,30 @@ test("a dropdown that submits its form: replay waits for the page it loads befor
   const badRegion = await client.callTool({ name: "directory", arguments: { region: "West", city: "Alder" } }).catch((e: unknown) => ({ isError: true, e }));
   expect((badRegion as { isError?: boolean }).isError).toBe(true);
   await client.close();
+});
+
+test("recording resumes on a new page as soon as it can be used, not when its last image has loaded", async () => {
+  // 2026-11-27: recording resumed only when the tab reported "complete" (every image loaded). On a heavy page what a
+  // person did before that was not recorded, without any message
+  const page: Page = await s.context.newPage();
+  try {
+    await page.goto(`${s.fixture.origin}/orders`);
+    const r = await s.call<TabCandidate[]>({ type: "tabs.candidates" });
+    const tab = (r.ok ? (r.data ?? []) : []).find((t) => t.url === page.url());
+    expect((await s.call({ type: "record.start", tabId: tab!.tabId })).ok).toBe(true);
+    await page.locator("[data-anymcp-banner]").waitFor({ state: "attached" });
+    const started = Date.now();
+    await page.goto(`${s.fixture.origin}/heavy-page`, { waitUntil: "domcontentloaded" });
+    await page.locator("[data-anymcp-banner]").waitFor({ state: "attached", timeout: SLOW_IMAGE_MS });
+    expect(Date.now() - started, "recording resumed before the slow image arrived").toBeLessThan(SLOW_IMAGE_MS - 500);
+    await page.getByLabel("Note").fill("");
+    await page.getByLabel("Note").pressSequentially("hello");
+    await page.keyboard.press("Tab");
+    await waitForState(s, (x) => (x.recording?.steps ?? []).some((st) => st.kind === "input" && st.example === "hello"));
+  } finally {
+    await s.call({ type: "record.discard" });
+    await page.close();
+  }
 });
 
 test("layout table without classes: the list holds only the quotes, and a page without quotes stops", async () => {

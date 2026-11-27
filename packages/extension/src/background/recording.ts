@@ -203,7 +203,9 @@ export class RecordingManager {
   async onTabUpdated(tabId: number, status: string | undefined, url: string | undefined): Promise<void> {
     await this.load();
     const rec = this.rec;
-    if (!rec || tabId !== rec.tabId || rec.status === "stopped" || status !== "complete" || !url) return;
+    // "loading" too: the recorder is then injected as soon as the new page can be used, not when its last image has
+    // arrived ("complete"); until 2026-11-27 what a person did on a heavy page before that was not recorded
+    if (!rec || tabId !== rec.tabId || rec.status === "stopped" || (status !== "complete" && status !== "loading") || !url) return;
     let origin = "";
     try {
       origin = new URL(url).origin;

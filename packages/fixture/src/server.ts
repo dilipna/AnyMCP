@@ -316,6 +316,8 @@ export const DIRECTORY: Record<string, Record<string, string[]>> = {
   South: { Cedar: ["Fay Dale", "Gus Hill"], Dune: ["Hal Shore", "Ivy Sand"] },
 };
 
+/** A page usable at once whose image arrives SLOW_IMAGE_MS later, so the browser calls it loaded only then. */
+export const SLOW_IMAGE_MS = 4000;
 export const SLOW_LIST_DELAY_MS = 1500;
 export const SLOWER_LIST_DELAY_MS = 6500;
 export const slowListItems = (page: string): string[] => [1, 2, 3, 4, 5].map((i) => `Item ${page}.${i}`);
@@ -727,6 +729,13 @@ for (const b of document.querySelectorAll("button[data-kind]")) b.addEventListen
 </script>`,
           ),
         );
+      }
+      if (path === "/slow-image.svg") {
+        await sleep(SLOW_IMAGE_MS);
+        return send(res, 200, '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#888"/></svg>', "image/svg+xml");
+      }
+      if (path === "/heavy-page" && req.method === "GET") {
+        return send(res, 200, page("Heavy page", `<h1>Heavy page</h1><img src="/slow-image.svg" alt="banner" width="40" height="40"><label>Note <input name="note"></label>`));
       }
       if (path === "/autopost" && (req.method === "GET" || req.method === "POST")) {
         const form = new URLSearchParams(req.method === "POST" ? await readBody(req) : "");
