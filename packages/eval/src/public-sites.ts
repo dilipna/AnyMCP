@@ -574,6 +574,50 @@ const SITES: SiteCase[] = [
     ],
   },
   {
+    origin: HOCKEY,
+    label: "Scrape This Site (hockey search, typed into the box)",
+    structure: "the search words are TYPED into the search box (made an input) and Search is clicked, which loads a new page; the start page already shows a table of all teams, so the table read must be the new one",
+    recordUrl: `${HOCKEY}/pages/forms/`,
+    readySelector: "input#q",
+    actions: async (page) => {
+      await page.locator("input#q").click();
+      await page.keyboard.type("boston"); // real key presses, as a person types
+      await Promise.all([page.waitForURL(/q=boston/), page.getByRole("button", { name: "Search" }).click()]);
+      await page.locator("tr.team").first().waitFor({ timeout: 20_000 });
+      for (let i = 0; i < 20 && !(await page.locator("[data-anymcp-banner]").count()); i++) await sleep(250); // recording resumed on the new page
+    },
+    pickMode: "table",
+    pickSelector: "table.table",
+    successSelector: "table.table th",
+    edit: (spec) => {
+      const steps = spec.steps.map((x) => `${x.kind}:${x.label}`).join(", ");
+      if (!/^input:[^,]+, click:Search$/.test(steps)) throw new Error(`unexpected steps: ${steps}`);
+      spec.id = "hockey_typed_search";
+      spec.title = "Search hockey teams by typing";
+      spec.description = "Types a team name into the Scrape This Site hockey search box, presses Search and returns season rows. Read-only.";
+      const t = spec.outputs[0]!;
+      t.name = "seasons";
+      t.maxRows = 25;
+      t.columns = { "Team Name": { header: "Team Name", as: "string" }, Year: { header: "Year", as: "number" }, Wins: { header: "Wins", as: "number" }, Losses: { header: "Losses", as: "number" } };
+      // what was typed became an input automatically; give it a clear name in review
+      const typed = spec.params.find((p) => p.example === "boston");
+      if (!typed) throw new Error(`the typed words did not become an input: ${JSON.stringify(spec.params)}`);
+      const old = typed.name;
+      typed.name = "team";
+      typed.description = "Part of a team name, e.g. rangers";
+      for (const st of spec.steps) if (st.fill.mode === "param" && st.fill.param === old) st.fill = { mode: "param", param: "team" };
+    },
+    outputKey: "seasons",
+    max: 25,
+    links: false,
+    parse: (h) => parseHockey(h),
+    test: { team: "boston" },
+    runs: [
+      { args: { team: "rangers" }, expect: "items", truthUrl: hockeyUrl("rangers") },
+      { args: { team: "zzqqxx" }, expect: "items", truthUrl: hockeyUrl("zzqqxx") }, // no match: an empty table, honestly
+    ],
+  },
+  {
     origin: HEROKU,
     label: "The Internet (large and deep page, 50 x 50 table)",
     structure: "a large page (about 180 KB, 2,500 table cells, elements nested 50 deep); the table's headers are the numbers 1 to 50; every column kept; no input",

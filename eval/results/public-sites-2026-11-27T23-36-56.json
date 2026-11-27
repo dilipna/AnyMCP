@@ -1,0 +1,124 @@
+{
+  "env": {
+    "anymcpVersion": "0.1.3",
+    "sourceTreeSha256": "989f8f246d5c7bfa2b79712ba49398b5e2d6350a56a007394ba9835cea316e43",
+    "git": {
+      "head": "2f8bed6a4f963b3c7044cb1681c67b848dc4e15f",
+      "dirty": true
+    },
+    "browser": "Playwright Chromium 158.0.8127.18",
+    "os": "Windows_NT 10.0.26300 x64",
+    "node": "v24.11.0",
+    "only": "typed into",
+    "finishedAt": "2026-11-27T23:36:57.455Z",
+    "authorization": "host access pre-granted in the test build (Chrome's prompt cannot be automated); AnyMCP's own per-site grant recorded through the panel"
+  },
+  "results": [
+    {
+      "site": "https://www.scrapethissite.com",
+      "label": "Scrape This Site (hockey search, typed into the box)",
+      "structure": "the search words are TYPED into the search box (made an input) and Search is clicked, which loads a new page; the start page already shows a table of all teams, so the table read must be the new one",
+      "recorded": {
+        "pickedAs": "string",
+        "pickedKind": "table",
+        "locator": {
+          "by": "css",
+          "selector": "table.table"
+        },
+        "entryPath": "/pages/forms/",
+        "query": []
+      },
+      "tool": {
+        "id": "hockey_typed_search",
+        "entry": {
+          "path": "/pages/forms/"
+        },
+        "steps": [
+          "locate",
+          "fill",
+          "locate",
+          "click",
+          "waitFor",
+          "extract"
+        ],
+        "warnings": []
+      },
+      "test": {
+        "version": 1,
+        "status": "success",
+        "message": "Verified: 1 postcondition(s) observed on the page."
+      },
+      "listedByClient": true,
+      "runs": [
+        {
+          "args": {
+            "team": "rangers"
+          },
+          "expect": "items",
+          "status": "success",
+          "reason": "ok",
+          "message": "Verified: 1 postcondition(s) observed on the page.",
+          "source": {
+            "origin": "https://www.scrapethissite.com",
+            "path": "/pages/forms/",
+            "capturedAt": "2026-11-27T23:36:49.377Z"
+          },
+          "untrusted": true,
+          "items": 21,
+          "sample": [
+            {
+              "losses": 31,
+              "team_name": "New York Rangers",
+              "wins": 36,
+              "year": 1990
+            },
+            {
+              "losses": 25,
+              "team_name": "New York Rangers",
+              "wins": 50,
+              "year": 1991
+            }
+          ],
+          "groundTruth": {
+            "equal": true,
+            "gotCount": 21,
+            "wantCount": 21,
+            "mismatches": []
+          },
+          "provenance": true,
+          "pass": true
+        },
+        {
+          "args": {
+            "team": "zzqqxx"
+          },
+          "expect": "items",
+          "status": "success",
+          "reason": "ok",
+          "message": "Verified: 1 postcondition(s) observed on the page.",
+          "source": {
+            "origin": "https://www.scrapethissite.com",
+            "path": "/pages/forms/",
+            "capturedAt": "2026-11-27T23:36:54.436Z"
+          },
+          "untrusted": true,
+          "items": 0,
+          "sample": [],
+          "groundTruth": {
+            "equal": true,
+            "gotCount": 0,
+            "wantCount": 0,
+            "mismatches": []
+          },
+          "provenance": true,
+          "pass": true
+        }
+      ],
+      "afterRevoke": {
+        "listedByClient": false,
+        "grantKept": false
+      }
+    }
+  ],
+  "claude": "not run (pass --with-claude)"
+}
