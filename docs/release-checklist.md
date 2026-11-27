@@ -28,6 +28,7 @@ v0.1.1 (2026-11-17, in-product data notice) and v0.1.2 (2026-11-23, the build fo
 | Types | `npm run typecheck` | clean |
 | Unit + integration, incl. property-based tests (2026-11-16) | `npm test` | 160/160 (fuzz suites at 400 cases per property; 25,000-case protocol runs with three seeds and 2,000-request network runs with nine seeds also passed) |
 | Browser suite, Playwright Chromium 158 | `npm run test:e2e` | 67/67 |
+| Thirteen practice pages, adding the AJAX test shop (2026-11-27, code of e373de1: source tree 72b00260…) | `npm run eval:public` | 29/29 runs, both slow-page checks, revocation 13/13 (`eval/results/public-sites-2026-11-27T18-26-33`). The same shop with the new-content rule switched off for one run: pages 3 and 5 returned page 1's cards with status success (`public-sites-2026-11-27T18-22-08`) |
 | **0.1.3 release candidate, with the panel fixes** (2026-11-27, commit 7fcab30, not published; source tree 87f90163…) | same commands | 212/212 / 79/79 / byte-identical (zip 9fbd254c…, bridge bc0406e3… unchanged, permissions summary unchanged) / 3/3 / PASS / 170/170, 0 false success, 0 unapproved (`eval/results/fixture-chromium-2026-11-27T17-17-18`) / 25/25, both slow-page checks, revocation 12/12 (`public-sites-2026-11-27T17-28-21`) |
 | **0.1.3 release candidate** (2026-11-25, commit 5a48c16, not published; source tree ed873e65…) | `npm test` / `npm run test:e2e` / `npm run package -- --verify` / `npm run package:check` / `npm run smoke:stdio` / `npm run eval` / `npm run eval:public` | 209/209 / 79/79 / byte-identical (zip ed72216b…, bridge bc0406e3…, npm 4758a284…; permissions summary unchanged from 0.1.2) / 3/3 / PASS / 170/170, 0 false success, 0 unapproved (`eval/results/fixture-chromium-2026-11-25T19-16-29`) / 25/25, both slow-page checks, revocation 12/12 (`public-sites-2026-11-25T19-27-23`) |
 | Browser suite and twelve practice pages in Google Chrome 158.0.8127.37 + Claude Code 2.1.207 (2026-11-25, code of 23981ab) | `ANYMCP_E2E_BROWSER=chrome npm run test:e2e`; `npm run eval:public -- --chrome --with-claude` | 79/79; 25/25 runs, both slow-page checks, revocation 12/12; Claude Code HTTP ✓ and stdio ✓ (`eval/results/public-sites-2026-11-25T10-04-22`) |
@@ -64,7 +65,7 @@ v0.1.1 (2026-11-17, in-product data notice) and v0.1.2 (2026-11-23, the build fo
   23 (odd-numbered lines), Chromium browsers other than Chrome, Edge and Brave.
 * Claude Desktop, Cursor and other MCP clients.
 * Chrome's "allow this site" prompt and the docked side panel in a real window. A person runs `docs/manual-release-test.md` (40 minutes) before each store submission to cover them.
-* Any signed-in website, any write on a real website, any site beyond the five practice sites (twelve pages).
+* Any signed-in website, any write on a real website, any site beyond the five practice sites (thirteen pages).
 * Long-running stability, many tools, very large pages; screen readers; non-English UI.
 * Security: no external review or penetration test. In-house property-based fuzzing (protocol code and both bridge
   network endpoints) and automated CodeQL analysis only.

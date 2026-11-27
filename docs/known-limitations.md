@@ -60,7 +60,7 @@ boundaries of what was built and verified.
     heading. Re-record them (CHANGELOG, Unreleased).
 15. Branded Chrome 137+ cannot load an unpacked extension from the command line; automated tests there use the
     DevTools protocol (`--enable-unsafe-extension-debugging`). Manual *Load unpacked* is unaffected.
-16. **Many real sites offer no semantic handles.** On all twelve public practice pages tested (five sites), the recorder had to use CSS
+16. **Many real sites offer no semantic handles.** On all thirteen public practice pages tested (five sites), the recorder had to use CSS
     selectors for the results (flagged "may break if the site changes"). Such tools stop when the markup changes.
     Ids and class names that look made up (three digits in a row, or a UUID shape) are never used; names a site's
     build tools generate without such digits (for example `sc-bdVaJa`) cannot be told apart from real ones, are used,
