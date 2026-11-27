@@ -14,6 +14,19 @@ Found by extending the public-site evaluation to four more practice pages (2026-
 `eval/results/public-sites-2026-11-23T19-55-49`); each is reproduced on a synthetic fixture page in
 `e2e/site-patterns.spec.ts`, which failed before these fixes and passes after.
 
+* **A dropdown that submits its form broke replay.** On older server-rendered sites, choosing in a dropdown often
+  posts the form at once and the page comes back with new choices (quotes.toscrape.com/search.aspx: the author's tags
+  after choosing an author). Replay went on to the next dropdown in the old page and stopped ("The requested choice is
+  not in that dropdown"). After a dropdown choice or an in-page click, AnyMCP now watches 0.4 s for a new page loading
+  and, if one does, waits for it before the next step, as it already did after a link. For a dropdown whose choices
+  depend on an earlier one, use "Accept any text instead" on it in review (known limitation 12).
+* **A field inside its label was named after every option.** `<label>Region <select>…</select></label>` named the field
+  "Region --NorthSouth", and a recorded choice among those options was even turned into the input ("City --Alder‹city›"),
+  so the field could not be found on replay. Labels now name a field by their own words; tools recorded before still
+  find their fields.
+* **Recording resumed only once a new page had fully loaded.** After a link or form led to a new page, the recorder came
+  back only when every image had arrived; on a heavy page, what you did before that was not recorded, without notice.
+  It now comes back as soon as the page can be used (known limitation 32).
 * **The panel told new users to run `npm run bridge` "in the AnyMCP folder"**, which works only in a copy of the source
   code: someone who installed the extension from a release or the Chrome Web Store (including a store reviewer) has
   no such folder. The Connect steps, the "not connected" warning and the connection error now give this version's

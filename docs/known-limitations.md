@@ -34,6 +34,12 @@ boundaries of what was built and verified.
     never recorded (it means "new line"); in a rich text box it is, as changing data (see 19).
 12. **Custom dropdowns** are two clicks (open, then the option). The option can be made an input in review; its
     allowed values are the choices that were visible when you clicked. Choices that load later are not known.
+    The same holds for a standard dropdown whose choices depend on an earlier one (cities after a region, tags after
+    an author): it is recorded with the choices shown that time, so use **Accept any text instead** on it in review;
+    a value the page then does not offer stops the run ("not in that dropdown"). A dropdown or button that submits
+    its form (the page reloads) is followed: the next step waits for the new page (checked on
+    quotes.toscrape.com/search.aspx and a synthetic copy). A page load that starts more than 0.4 s after the
+    action is not noticed, and the next step may then run in the old page and stop.
 13. **Pages that draw content late** (single-page apps, timers, late requests). Start checks, the success check and
     each reading wait up to one step timeout (default 5 s) for what they need; pages slower than that stop with
     `precondition_failed` and return nothing. Raise **Per-step timeout** in the tool editor for such sites (a new
@@ -60,7 +66,7 @@ boundaries of what was built and verified.
     heading. Re-record them (CHANGELOG, Unreleased).
 15. Branded Chrome 137+ cannot load an unpacked extension from the command line; automated tests there use the
     DevTools protocol (`--enable-unsafe-extension-debugging`). Manual *Load unpacked* is unaffected.
-16. **Many real sites offer no semantic handles.** On all thirteen public practice pages tested (five sites), the recorder had to use CSS
+16. **Many real sites offer no semantic handles.** On all fourteen public practice pages tested (five sites), the recorder had to use CSS
     selectors for the results (flagged "may break if the site changes"). Such tools stop when the markup changes.
     Ids and class names that look made up (three digits in a row, or a UUID shape) are never used; names a site's
     build tools generate without such digits (for example `sc-bdVaJa`) cannot be told apart from real ones, are used,
@@ -127,3 +133,7 @@ boundaries of what was built and verified.
     hundred and thirty-four) the number is wrong; keep such values as text. "3–5 days" gives 3; "1.5k" gives 1.5 (the
     suffix is not applied). Text it cannot read unambiguously ("1,2,3") stops the tool with "could not read a
     number" (`packages/extension/test/number.test.ts`).
+32. **Recording resumes on each new page once it can be used.** After a link, a form or a dropdown loads a new page,
+    the recorder is back (the "AnyMCP is recording" banner returns) once the page can be used, usually well under a
+    second, without waiting for slow images (checked with an image that takes 4 s). What you do before the banner
+    returns is not recorded; wait for it after each new page.

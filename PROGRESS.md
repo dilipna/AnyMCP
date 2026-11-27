@@ -19,16 +19,17 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
   engine, recorder, banner), React side panel. `scripts/build.mjs --target=prod|e2e`.
 - `packages/fixture` — synthetic sites (orders portal, catalog, single-page app, self-saving settings, header-less table,
   rich text inbox with a model-keeping editor and an Enter-to-send chat).
-- `packages/eval` — frozen fixture evaluation (protocol v2), `public-sites.ts` (13 pages on 5 public practice sites, 3 with clicks; `--only=<label words>`, optional Claude Code).
+- `packages/eval` — frozen fixture evaluation (protocol v2), `public-sites.ts` (14 pages on 5 public practice sites, 4 with clicks or dropdowns; `--only=<label words>`, optional Claude Code).
 - `e2e/` — Playwright: real Chromium or branded Chrome + built extension + bridge + MCP SDK client.
 - `scripts/` — build-all, package-release (ZIP + npm tarball), verify-npm-package, clean-install-check, stdio-smoke, demo-claude.
 
 ## Verified (2026-11-14 unless dated; re-run to confirm)
 | Check | Command | Result |
 |---|---|---|
-| Typecheck / unit + integration + property tests | `npm run typecheck` / `npm test` | clean / 209 pass (2026-11-25, 23981ab) |
+| Typecheck / unit + integration + property tests | `npm run typecheck` / `npm test` | clean / 212 pass (2026-11-27, cea701f) |
 | Browser suite | `npm run test:e2e` (Chromium 158); `ANYMCP_E2E_BROWSER=chrome` (157.0.8103.52), `=msedge` (Edge 157.0.4341.60), `=brave` (1.99.57) | 67/67 each (2026-11-16) |
 | Fixture evaluation | `npm run eval` | 170/170, 0 false success, 0 unapproved |
+| Public sites (14 pages, 5 sites, 2026-11-27, code of cea701f: + quotes search form) | `npm run eval:public` | 32/32, both slow-page checks, revocation 14/14 (`public-sites-2026-11-27T19-03-42`) |
 | Public sites (13 pages, 5 sites, 2026-11-27, code of e373de1: + AJAX shop) | `npm run eval:public` | 29/29, both slow-page checks, revocation 13/13 (`public-sites-2026-11-27T18-26-33`) |
 | Public sites (12 pages, 5 sites, 2026-11-25, code of 23981ab) | `npm run eval:public` | 25/25, both slow-page checks, revocation 12/12 (`public-sites-2026-11-25T09-55-48`) |
 | Public sites (12 pages, 5 sites, 2026-11-25, code of 1943928: new-content rule for recorded changes only) | `npm run eval:public` | 25/25, both slow-page checks, revocation 12/12 (`public-sites-2026-11-25T09-35-46`) |
