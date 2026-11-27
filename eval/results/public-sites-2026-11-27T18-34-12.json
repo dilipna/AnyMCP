@@ -1,0 +1,60 @@
+{
+  "env": {
+    "anymcpVersion": "0.1.3",
+    "sourceTreeSha256": "94b95fca498cc6e38dd76b9cbdb703b94e2772a734fc0c33ca6ec87c742f598f",
+    "git": {
+      "head": "6b1140d7ba709d23e7b12d2dc78ad33b57489097",
+      "dirty": true
+    },
+    "browser": "Playwright Chromium 158.0.8127.18",
+    "os": "Windows_NT 10.0.26300 x64",
+    "node": "v24.11.0",
+    "only": "search form",
+    "finishedAt": "2026-11-27T18:34:12.673Z",
+    "authorization": "host access pre-granted in the test build (Chrome's prompt cannot be automated); AnyMCP's own per-site grant recorded through the panel"
+  },
+  "results": [
+    {
+      "site": "https://quotes.toscrape.com",
+      "label": "Quotes to Scrape (search form: two dropdowns, the first reloads the page)",
+      "structure": "two dropdowns made inputs: choosing an author posts the form and the page comes back with that author's tags; then a tag and Search (posted again); results are the matching quotes",
+      "recorded": {
+        "pickedAs": "string",
+        "pickedKind": "list",
+        "locator": {
+          "by": "css",
+          "selector": "span.content"
+        },
+        "entryPath": "/search.aspx",
+        "query": []
+      },
+      "tool": {
+        "id": "quotes_search",
+        "entry": {
+          "path": "/search.aspx"
+        },
+        "steps": [
+          "locate",
+          "fill",
+          "locate",
+          "fill",
+          "locate",
+          "click",
+          "waitFor",
+          "extract"
+        ],
+        "warnings": [
+          "“Author” is a dropdown. If this site saves the moment it changes (with no Save button), the tool would change data without asking you. Keep this step only if it just fills in a form.",
+          "“Tag” is a dropdown. If this site saves the moment it changes (with no Save button), the tool would change data without asking you. Keep this step only if it just fills in a form."
+        ]
+      },
+      "test": {
+        "version": 1,
+        "status": "precondition_failed",
+        "message": "Step “Fill “tag” with ‹tag›” could not be completed: The requested choice is not in that dropdown. AnyMCP stopped without guessing. The page may have changed; review or re-record the tool."
+      },
+      "error": "test run: precondition_failed Step “Fill “tag” with ‹tag›” could not be completed: The requested choice is not in that dropdown. AnyMCP stopped without guessing. The page may have changed; review or re-record the tool."
+    }
+  ],
+  "claude": "not run (pass --with-claude)"
+}

@@ -115,7 +115,8 @@ automated. In the product, the person uses **Allow a website** and confirms Chro
   reproduced on the synthetic filter page on 2026-11-25.
 * **A dropdown that reloads the page, and recording that came back late** (2026-11-27). On the quotes search form,
   replay went on to the tag dropdown before the page with the author's tags had arrived and stopped ("not in that
-  dropdown"); AnyMCP now waits for a page that a dropdown or click starts loading. Recording the same form showed that
+  dropdown"; `eval/results/public-sites-2026-11-27T18-34-12`, on the code before b6da7bb, while the evaluation script
+  still printed temporary debugging output); AnyMCP now waits for a page that a dropdown or click starts loading. Recording the same form showed that
   the recorder came back on each new page only once every image had loaded, so quick actions were lost; it now comes
   back as soon as the page can be used. Both are reproduced on synthetic pages in `e2e/site-patterns.spec.ts`. The
   recorder ignores events made by scripts, so the evaluation chooses from the dropdowns with real key presses.
