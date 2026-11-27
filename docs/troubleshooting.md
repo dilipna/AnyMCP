@@ -70,6 +70,13 @@ Read the message: it names what did not match.
 * **"could not find / matches more than one"** — the page changed or the locator is too loose. Open the tool →
   *Test it*. If it fails, *Edit…* (creates a new version) or re-record. AnyMCP never rewrites an enabled tool.
 * **"wrong site"** — the page redirected to a different website; AnyMCP stopped on purpose.
+* **"The requested choice is not in that dropdown"** — the value the assistant asked for is not offered on the page
+  now. For a dropdown whose choices depend on an earlier one (cities after a region), that is the honest answer for
+  that combination; if the tool refuses values that do exist, use **Accept any text instead** on that input when
+  reviewing (a new version).
+* **"The page still showed what it showed before the last action"** — after a click or a choice on the page, the
+  result you marked never changed within the per-step timeout. The site may be slow (raise **Per-step timeout** in the
+  tool editor), or it showed the same result as before without drawing it again.
 
 ## "Unknown outcome"
 
@@ -82,6 +89,10 @@ it. If the change is not there and you still want it, ask your assistant again (
 Password, payment (card number, expiry, security code), token and one-time-code or verification-code fields — and
 anything marked `data-anymcp-ignore` — are skipped on purpose (the panel counts them). AnyMCP recognises them by
 field type, by any `autocomplete` hint (for example `billing cc-exp`), and by words in the field's name, id or label. Everything else is recorded only while the tab is on the approved site.
+
+After a link, a form or a dropdown opens a new page, wait until the red "AnyMCP is recording" banner is back
+(usually well under a second): what you do before it returns is not recorded. Values filled in by the page's own
+scripts are not recorded either, only what you type, choose or click yourself.
 
 ## "Allow this site" does nothing
 
