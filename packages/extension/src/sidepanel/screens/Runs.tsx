@@ -28,7 +28,8 @@ export function ResultView({ env, showOutput }: { env: ResultEnvelope; showOutpu
     <div className="stack">
       <Banner tone={tone} title={env.status === "unknown_outcome" ? "Unknown outcome — check the website" : undefined}>
         <p>{env.message}</p>
-        {env.actionMayHaveOccurred === "unknown" && <p><strong>The action may or may not have happened.</strong></p>}
+        {/* said once: most messages for an unknown outcome already say it */}
+        {env.actionMayHaveOccurred === "unknown" && !/may or may not have happened/i.test(env.message) && <p><strong>The action may or may not have happened.</strong></p>}
         {userNextStep(env.status, env.reasonCode) && <p>{userNextStep(env.status, env.reasonCode)}</p>}
       </Banner>
       <ConditionList title="Checked before" items={env.verification.preconditions} />
