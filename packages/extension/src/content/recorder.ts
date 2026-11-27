@@ -16,7 +16,7 @@ import type { Locator, LocatorLeaf, Role } from "anymcp-protocol";
 import { isSensitiveField } from "anymcp-protocol/light";
 import { defaultButton, fieldDescriptor, isChecked, linkOf, optionLabel, toggleKind } from "./engine";
 import { showBanner, hideBanner } from "./banner";
-import { PRIVATE_AREA, accessibleName, composedClosest, isEditableRoot, composedParent, computeRole, deepQueryAll, isVisible, norm, resolveLocator, shadowRootOf, visibleText } from "./locator";
+import { PRIVATE_AREA, accessibleName, composedClosest, isEditableRoot, composedParent, computeRole, deepQueryAll, isVisible, norm, resolveLocator, shadowRootOf, visibleText, labelText as labelWords } from "./locator";
 
 export type PickMode = "text" | "table" | "list" | "success" | null;
 
@@ -61,8 +61,9 @@ export function suggestLocator(el: Element, purpose: "action" | "value" | "stati
   const name = accessibleName(el, role);
   const candidates: { loc: Locator; q: SuggestedLocator["quality"] }[] = [];
 
-  const labelText = (el as HTMLInputElement).labels?.[0]?.textContent;
-  if (labelText && norm(labelText)) candidates.push({ loc: { by: "label", text: norm(labelText) }, q: "semantic" });
+  const firstLabel = (el as HTMLInputElement).labels?.[0];
+  const ownLabel = firstLabel ? labelWords(firstLabel) : ""; // not the options of a <select> nested in the label
+  if (ownLabel) candidates.push({ loc: { by: "label", text: ownLabel }, q: "semantic" });
   // A picked value is what the tool READS, so it must not be found by its own text: on another page (another product,
   // another order) that text differs, and the tool could only ever return the recorded value, or stop. A name that
   // comes from aria-label or similar, not from the element's text, still identifies it.

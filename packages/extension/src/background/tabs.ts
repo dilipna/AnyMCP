@@ -141,6 +141,24 @@ export async function ensureContent(
 }
 
 /** Wait until the document in the tab is a different one than `previousUrl`/doc. Used after a navigating click. */
+/**
+ * After an action that was not recorded as leaving the page (a dropdown choice, a click that "just moves around"):
+ * did it start loading a new page anyway? A dropdown that submits its form on change (older server-rendered sites)
+ * does, and the next step must then wait for that page instead of running in the old one (2026-11-27,
+ * quotes.toscrape.com/search.aspx). Watches for `graceMs`; a tab that was still loading before the action only counts
+ * when its address changes.
+ */
+export async function navigationStarted(tabId: number, before: { url: string; status: string | undefined }, graceMs = 400): Promise<boolean> {
+  const deadline = Date.now() + graceMs;
+  for (;;) {
+    const t = await chrome.tabs.get(tabId).catch(() => null);
+    if (!t) throw new TabError("closed", "The tab was closed.");
+    if ((t.url && t.url !== before.url) || (before.status === "complete" && t.status === "loading")) return true;
+    if (Date.now() >= deadline) return false;
+    await sleep(50);
+  }
+}
+
 export async function waitForNewDocument(tabId: number, previous: { url: string; runIdBefore: string | null }, timeoutMs: number): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {

@@ -157,6 +157,25 @@ const parseLoading = (html: string) => {
   return m ? [norm(m[1]!)] : [];
 };
 
+const QUOTES_SEARCH = `${QUOTES}/search.aspx`;
+/**
+ * The quotes of an author with a tag, by posting the search form the way the page does: picking an author posts the
+ * form (the page comes back with that author's tags), then Search posts it again. Each step carries the page's
+ * __VIEWSTATE. Read-only: the form only filters quotes.
+ */
+async function quotesSearchTruth(author: string, tag: string): Promise<unknown[]> {
+  const vs = (html: string) => /name="__VIEWSTATE"[^>]*value="([^"]*)"/.exec(html)?.[1] ?? "";
+  const post = async (fields: Record<string, string>) => {
+    await sleep(PAUSE_MS);
+    return (await fetch(`${QUOTES}/filter.aspx`, { method: "POST", headers: { "user-agent": UA, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields) })).text();
+  };
+  await sleep(PAUSE_MS);
+  const start = await (await fetch(QUOTES_SEARCH, { headers: { "user-agent": UA } })).text();
+  const withTags = await post({ author, __VIEWSTATE: vs(start) });
+  const results = await post({ author, tag, submit_button: "Search", __VIEWSTATE: vs(withTags) });
+  return [...results.matchAll(/<span class="content">([\s\S]*?)<\/span>/g)].map((m) => norm(decode(m[1]!)));
+}
+
 const FILMS_URL = `${HOCKEY}/pages/ajax-javascript/`;
 /** The films of a year, from the same request the page makes (it returns JSON). */
 const filmsTruthUrl = (year: string) => `${FILMS_URL}?${new URLSearchParams({ ajax: "true", year })}`;
@@ -167,6 +186,8 @@ interface Run {
   args: Record<string, unknown>;
   expect: "items" | "stopped";
   truthUrl?: string;
+  /** An independent reading that needs more than one request (a form posted step by step), instead of truthUrl. */
+  truth?: () => Promise<unknown[]>;
 }
 interface SiteCase {
   origin: string;
@@ -505,6 +526,54 @@ const SITES: SiteCase[] = [
     ],
   },
   {
+    origin: QUOTES,
+    label: "Quotes to Scrape (search form: two dropdowns, the first reloads the page)",
+    structure: "two dropdowns made inputs: choosing an author posts the form and the page comes back with that author's tags; then a tag and Search (posted again); results are the matching quotes",
+    recordUrl: QUOTES_SEARCH,
+    readySelector: "select#author",
+    actions: async (page) => {
+      // real key presses, as a person choosing from a focused dropdown: the recorder ignores script-made events
+      await page.locator("select#author").focus();
+      await Promise.all([page.waitForURL(/filter\.aspx/), page.keyboard.press("a")]); // first author starting with A: Albert Einstein
+      await page.locator('select#tag option[value="life"]').waitFor({ state: "attached" });
+      for (let i = 0; i < 20 && !(await page.locator("[data-anymcp-banner]").count()); i++) await sleep(250); // recording resumed on the new page
+      await page.locator("select#tag").focus();
+      await page.keyboard.press("l"); // first of his tags starting with L: life (two quotes, so the list repeats)
+      await page.keyboard.press("Tab");
+      await Promise.all([page.waitForLoadState("load"), page.getByRole("button", { name: "Search" }).click()]);
+      await page.locator("span.content").first().waitFor({ timeout: 20_000 });
+      for (let i = 0; i < 20 && !(await page.locator("[data-anymcp-banner]").count()); i++) await sleep(250); // recording resumed on the results page
+    },
+    pickMode: "list",
+    pickSelector: "span.content",
+    successSelector: "div.quote",
+    edit: (spec) => {
+      const steps = spec.steps.map((x) => `${x.kind}:${x.label}`).join(", ");
+      if (steps !== "input:Author, input:Tag, click:Search") throw new Error(`unexpected steps: ${steps}`);
+      // review screen: the tags depend on the author, so "Accept any text instead" on the tag (recorded with
+      // Einstein's tags only); the author keeps its fixed choices
+      const tag = spec.params.find((p) => p.name === "tag");
+      if (!tag?.options?.includes("life")) throw new Error(`the tag input was not recorded from the dropdown: ${JSON.stringify(tag)}`);
+      delete tag.options;
+      spec.id = "quotes_search";
+      spec.title = "Quotes by author and tag";
+      spec.description = "Searches quotes.toscrape.com for the quotes of one author with one tag. Read-only.";
+      spec.outputs[0]!.name = "quotes";
+      spec.outputs[0]!.maxRows = 20;
+    },
+    outputKey: "quotes",
+    max: 20,
+    links: false,
+    parse: () => [],
+    test: { author: "Albert Einstein", tag: "life" },
+    runs: [
+      { args: { author: "Albert Einstein", tag: "thinking" }, expect: "items", truth: () => quotesSearchTruth("Albert Einstein", "thinking") },
+      { args: { author: "Mark Twain", tag: "truth" }, expect: "items", truth: () => quotesSearchTruth("Mark Twain", "truth") },
+      // a tag this author does not have: after choosing him, the tag dropdown has no such choice, so the run stops
+      { args: { author: "Albert Einstein", tag: "books" }, expect: "stopped" },
+    ],
+  },
+  {
     origin: HEROKU,
     label: "The Internet (large and deep page, 50 x 50 table)",
     structure: "a large page (about 180 KB, 2,500 table cells, elements nested 50 deep); the table's headers are the numbers 1 to 50; every column kept; no input",
@@ -726,7 +795,7 @@ async function main() {
           const out = Array.isArray(raw) ? (raw as unknown[]) : raw === undefined || raw === null ? [] : [raw]; // one value = a list of one
           const row: Record<string, unknown> = { args: r.args, expect: r.expect, status: env.status, reason: env.reasonCode, message: env.message, source: env.source ?? null, untrusted: env.untrustedContent, items: out.length, sample: out.slice(0, 2) };
           if (r.expect === "items") {
-            const truth = await fetchTruth(r.truthUrl!, c.parse);
+            const truth = r.truth ? await r.truth() : await fetchTruth(r.truthUrl!, c.parse);
             row.groundTruth = compare(out, truth, c.max);
             row.provenance = env.source?.origin === c.origin && (!c.links || (out as { url: string }[]).every((l) => l.url.startsWith(`${c.origin}/`)));
             row.pass = env.status === "success" && (row.groundTruth as { equal: boolean }).equal && row.provenance === true;

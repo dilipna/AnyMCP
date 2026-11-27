@@ -41,7 +41,7 @@ import type { ContentReply, PingResult, TerminalHit, ToContent } from "../shared
 import type { StoredToolVersion } from "../shared/types";
 import type { ApprovalCenter } from "./approvals";
 import { getGrants, getSettings, getToolVersion, upsertRun } from "./storage";
-import { TabError, acquireTab, ensureContent, send, tabUrl, waitComplete, waitForNewDocument } from "./tabs";
+import { TabError, acquireTab, ensureContent, navigationStarted, send, tabUrl, waitComplete, waitForNewDocument } from "./tabs";
 
 export interface RunRequest {
   executionId: string;
@@ -329,6 +329,11 @@ export class Orchestrator {
       let result: StepResult;
       if (step.op === "click" || step.op === "press") {
         result = await this.doClick(run, tabId, begin, step, timeoutMs, arm);
+      } else if (step.op === "fill") {
+        // a dropdown or checkbox may submit its form when it changes: then the next step belongs to the new page
+        const before = await tabState(tabId);
+        result = await this.rpc<StepResult>(run, tabId, begin, { kind: "step", step, watch: run.watch, timeoutMs, ...(arm?.length ? { arm } : {}) }, timeoutMs + 5000);
+        if (result.ok) await this.followNavigation(run, tabId, begin, before, timeoutMs);
       } else {
         result = await this.rpc<StepResult>(run, tabId, begin, { kind: "step", step, watch: run.watch, timeoutMs, ...(arm?.length ? { arm } : {}) }, timeoutMs + 5000);
       }
@@ -351,8 +356,16 @@ export class Orchestrator {
   }
 
   /** A click or key press that may replace the document. Never retried. */
+  /** If the action just taken started loading a new page, wait for it and re-attach before the next step. */
+  private async followNavigation(run: ActiveRun, tabId: number, begin: Extract<ToContent, { kind: "begin" }>, before: { url: string; status: string | undefined }, timeoutMs: number): Promise<void> {
+    if (!(await this.race(run, navigationStarted(tabId, before)))) return;
+    await this.race(run, waitForNewDocument(tabId, { url: before.url, runIdBefore: run.req.executionId as string | null }, timeoutMs));
+    await this.race(run, ensureContent(tabId, run.tool.origins, begin));
+  }
+
   private async doClick(run: ActiveRun, tabId: number, begin: Extract<ToContent, { kind: "begin" }>, step: Extract<Step, { op: "click" | "press" }>, timeoutMs: number, arm?: Locator[]): Promise<StepResult> {
-    const before = { url: (await tabUrl(tabId)) ?? "", runIdBefore: run.req.executionId as string | null };
+    const state = await tabState(tabId);
+    const before = { url: state.url, runIdBefore: run.req.executionId as string | null };
     let result: StepResult;
     try {
       result = await this.race(run, send<StepResult>(tabId, { kind: "step", step, watch: run.watch, timeoutMs, ...(arm?.length ? { arm } : {}) }, timeoutMs + 5000));
@@ -366,7 +379,9 @@ export class Orchestrator {
       const moved = await this.race(run, waitForNewDocument(tabId, before, timeoutMs));
       if (moved) await this.race(run, ensureContent(tabId, run.tool.origins, begin));
     } else if (result.ok) {
-      await this.race(run, ensureContent(tabId, run.tool.origins, begin)); // the click may still have replaced the document
+      // the click may still have replaced the document, or started to (a button that submits its form)
+      await this.followNavigation(run, tabId, begin, state, timeoutMs);
+      await this.race(run, ensureContent(tabId, run.tool.origins, begin));
     }
     return result;
   }
@@ -763,4 +778,10 @@ export function readsAfter(steps: Step[], index: number): Locator[] {
     } else if (sawRead && (st.op === "click" || st.op === "press" || st.op === "fill")) break;
   }
   return out;
+}
+
+/** The tab's address and loading status right before an action. */
+async function tabState(tabId: number): Promise<{ url: string; status: string | undefined }> {
+  const t = await chrome.tabs.get(tabId).catch(() => null);
+  return { url: t?.url ?? "", status: t?.status };
 }

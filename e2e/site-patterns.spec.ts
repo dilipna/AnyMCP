@@ -8,7 +8,7 @@
 //    timeout), and the tool editor's per-step timeout must be what decides how long (quotes.toscrape.com/js-delayed).
 
 import { expect, test, type Page } from "@playwright/test";
-import { FILTER_DELAY_MS, GROUPED, MARKET, PAYMENTS, SCORES, SHELF, SLOWER_LIST_DELAY_MS, layoutQuotesFor, slowListItems } from "anymcp-fixture";
+import { DIRECTORY, FILTER_DELAY_MS, GROUPED, MARKET, PAYMENTS, SCORES, SHELF, SLOWER_LIST_DELAY_MS, layoutQuotesFor, slowListItems } from "anymcp-fixture";
 import type { ResultEnvelope, ToolDefinition } from "anymcp-protocol";
 import { PATH_PART_PATTERN, buildDraft, type DraftSpec } from "../packages/extension/src/shared/draft";
 import type { TabCandidate } from "../packages/extension/src/shared/panel-api";
@@ -253,6 +253,59 @@ test("a click that changes nothing the tool reads (closing a cookie banner): the
   expect(tested.status, tested.message).toBe("success");
   expect(tested.output).toEqual({ price: "£4.20" });
   expect(Date.now() - started).toBeLessThan(built.definition!.limits.stepTimeoutMs);
+});
+
+test("a dropdown that submits its form: replay waits for the page it loads before the next dropdown", async () => {
+  // 2026-11-27, quotes.toscrape.com/search.aspx: choosing the author posts the form and the page comes back with that
+  // author's tags. Replay went on to the tag dropdown in the old page at once and stopped: "the requested choice is
+  // not in that dropdown"
+  const banner = async (page: Page) => {
+    for (let i = 0; i < 40 && !(await page.locator("[data-anymcp-banner]").count()); i++) await sleep(100); // recording resumed
+  };
+  const spec = await record("/autopost", "select[name=region]", "list", "li.resident", "h1", async (page) => {
+    await page.locator("select[name=region]").focus();
+    await Promise.all([page.waitForLoadState("load"), page.waitForURL(/autopost/), page.keyboard.press("n")]); // North: the form is posted
+    await page.locator("select[name=city] option", { hasText: "Birch" }).waitFor({ state: "attached" });
+    await banner(page);
+    await page.locator("select[name=city]").focus();
+    await page.keyboard.press("b"); // Birch
+    await page.keyboard.press("Tab");
+    await page.getByRole("button", { name: "Search" }).click();
+    await page.locator("li.resident").first().waitFor();
+    await banner(page);
+  });
+  expect(spec.steps.map((x) => `${x.kind}:${x.label}`)).toEqual(["input:Region", "input:City", "click:Search"]);
+  // the cities depend on the region, so the review's "Accept any text instead" is used on the city (recorded with
+  // North's cities only); the region keeps its fixed choices
+  const cityParam = spec.params.find((p) => p.name === "city");
+  expect(cityParam?.options).toEqual(["--", "Alder", "Birch"]);
+  delete cityParam!.options;
+  spec.id = "directory";
+  spec.title = "Residents of a city";
+  spec.description = "Residents of one city in the synthetic directory, chosen with two dropdowns.";
+  spec.outputs[0]!.name = "residents";
+  const built = buildDraft(spec, 1);
+  expect(built.errors).toEqual([]);
+  const tested = await saveAndTest(built.definition!, { region: "North", city: "Birch" });
+  expect(tested.status, tested.message).toBe("success");
+  expect(tested.output).toEqual({ residents: DIRECTORY.North!.Birch });
+  await enable(built.definition!);
+  const client = await s.mcp();
+  const alder = await s.run(client, "directory", { region: "North", city: "Alder" });
+  expect(alder.status, alder.message).toBe("success");
+  expect(alder.output).toEqual({ residents: DIRECTORY.North!.Alder });
+  const cedar = await s.run(client, "directory", { region: "South", city: "Cedar" });
+  expect(cedar.status, cedar.message).toBe("success");
+  expect(cedar.output).toEqual({ residents: DIRECTORY.South!.Cedar });
+  // a city the chosen region does not offer: the dropdown has no such choice, so the run stops without guessing
+  const wrong = await s.run(client, "directory", { region: "North", city: "Cedar" });
+  expect(wrong.status).toBe("precondition_failed");
+  expect(wrong.message).toMatch(/not in that dropdown/);
+  expect(wrong.actionMayHaveOccurred).toBe(false);
+  // the region keeps its recorded choices: anything else is refused before the browser is touched
+  const badRegion = await client.callTool({ name: "directory", arguments: { region: "West", city: "Alder" } }).catch((e: unknown) => ({ isError: true, e }));
+  expect((badRegion as { isError?: boolean }).isError).toBe(true);
+  await client.close();
 });
 
 test("layout table without classes: the list holds only the quotes, and a page without quotes stops", async () => {

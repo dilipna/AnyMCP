@@ -29,6 +29,26 @@ export function isEditableRoot(el: Element): el is HTMLElement {
 
 export const norm = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
 
+/**
+ * A label's own words, without the text of the controls inside it. `<label>Region <select>…</select></label>` is a
+ * common way to write a form; its textContent also holds every option ("Region --NorthSouth"), which became the
+ * field's name until 2026-11-27.
+ */
+export function labelText(label: Element): string {
+  let out = "";
+  const walk = (n: Node) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === Node.TEXT_NODE) out += c.textContent ?? "";
+      else if (c instanceof Element) {
+        if (c.matches("select,textarea,input,button,datalist")) out += " ";
+        else walk(c);
+      }
+    }
+  };
+  walk(label);
+  return norm(out);
+}
+
 /** The part of the page a value lives in: the parent of the matched elements' common container. */
 export function regionOf(els: Element[]): Element | null {
   if (!els.length) return null;
@@ -247,7 +267,7 @@ export function accessibleName(el: Element, role: Role | null = computeRole(el))
   if (aria) return aria;
 
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
-    const labels = [...(el.labels ?? [])].map((l) => norm(l.textContent)).filter(Boolean);
+    const labels = [...(el.labels ?? [])].map((l) => labelText(l)).filter(Boolean);
     if (labels.length) return labels.join(" ");
     if (el instanceof HTMLInputElement && ["button", "submit", "reset"].includes(el.type)) return norm(el.value) || (el.type === "submit" ? "Submit" : "");
     if (el instanceof HTMLInputElement && el.type === "image") return norm(el.alt);
@@ -306,7 +326,8 @@ function resolveLeaf(leaf: LocatorLeaf, args: Args, root: ParentNode): ResolveRe
       const controls = deepQueryAll(root, "input,textarea,select,[contenteditable]").filter((el) => {
         if (!isVisible(el)) return false;
         if (el.hasAttribute("contenteditable") && !isEditableRoot(el)) return false;
-        const labels = [...((el as HTMLInputElement).labels ?? [])].map((l) => norm(l.textContent));
+        // its own words; also the full text, as tools recorded before 2026-11-27 named such a field
+        const labels = [...((el as HTMLInputElement).labels ?? [])].flatMap((l) => [labelText(l), norm(l.textContent)]);
         const aria = norm(el.getAttribute("aria-label"));
         return [...labels, aria].some((l) => l && nameMatches(l, text, leaf.exact));
       });

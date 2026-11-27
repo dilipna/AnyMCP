@@ -306,6 +306,16 @@ export const MARKET = [
 ] as const;
 export const FILTER_DELAY_MS = 800;
 
+/**
+ * A search form in the style of older server-rendered sites (ASP.NET "AutoPostBack"): choosing a region SUBMITS the
+ * form at once and the page comes back with that region's cities; then a city and Search (posted again) list its
+ * residents. Replaying must wait for the page each dropdown loads (quotes.toscrape.com/search.aspx, 2026-11-27).
+ */
+export const DIRECTORY: Record<string, Record<string, string[]>> = {
+  North: { Alder: ["Ada Moss", "Ben Reed"], Birch: ["Cy Lake", "Di Fern", "Ed Wolf"] },
+  South: { Cedar: ["Fay Dale", "Gus Hill"], Dune: ["Hal Shore", "Ivy Sand"] },
+};
+
 export const SLOW_LIST_DELAY_MS = 1500;
 export const SLOWER_LIST_DELAY_MS = 6500;
 export const slowListItems = (page: string): string[] => [1, 2, 3, 4, 5].map((i) => `Item ${page}.${i}`);
@@ -715,6 +725,28 @@ for (const b of document.querySelectorAll("button[data-kind]")) b.addEventListen
   }, ${FILTER_DELAY_MS});
 });
 </script>`,
+          ),
+        );
+      }
+      if (path === "/autopost" && (req.method === "GET" || req.method === "POST")) {
+        const form = new URLSearchParams(req.method === "POST" ? await readBody(req) : "");
+        const region = form.get("region") ?? "";
+        const cities = Object.keys(DIRECTORY[region] ?? {});
+        const city = cities.includes(form.get("city") ?? "") ? form.get("city")! : "";
+        const people = form.get("go") && city ? DIRECTORY[region]![city]! : null;
+        const opt = (v: string, sel: string) => `<option${v === sel ? " selected" : ""}>${esc(v)}</option>`;
+        return send(
+          res,
+          200,
+          page(
+            "Directory",
+            `<h1>Directory</h1>
+<form method="post" action="/autopost">
+<label>Region <select name="region" onchange="this.form.submit()">${["--", ...Object.keys(DIRECTORY)].map((v) => opt(v, region || "--")).join("")}</select></label>
+<label>City <select name="city">${["--", ...cities].map((v) => opt(v, city || "--")).join("")}</select></label>
+<button type="submit" name="go" value="1">Search</button>
+</form>
+${people ? `<h2>Residents</h2><ul class="residents">${people.map((n) => `<li class="resident">${esc(n)}</li>`).join("")}</ul>` : ""}`,
           ),
         );
       }
