@@ -145,7 +145,7 @@ export class BridgeClient {
   private explain(e: unknown): string {
     const msg = String((e as Error)?.message ?? e);
     // Chrome 147+ may gate loopback WebSockets behind a "local network access" permission.
-    return `Could not reach the bridge at ${this.bridgeUrl}. Make sure it is running (npm run bridge). If Chrome asked about local network access, choose Allow. (${msg})`;
+    return `Could not reach the bridge at ${this.bridgeUrl}. Make sure the bridge is running in a terminal (Settings → Connection shows the command). If Chrome asked about local network access, choose Allow. (${msg})`;
   }
 
   private open(url: string): Promise<WebSocket> {

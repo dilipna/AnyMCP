@@ -20,7 +20,7 @@ export function setupSteps(state: PanelState, nav: { record: () => void; setting
       done: bridgeOk,
       // no button: when this step is open, the Connect steps are shown on this same screen, just above
       todo: c.paired
-        ? "This browser is paired, but the bridge is not running. Start it again (anymcp-bridge, or npm run bridge in the project folder)."
+        ? "This browser is paired, but the bridge is not running. Start it again in a terminal (Settings → Connection shows the command)."
         : "Follow the Connect steps above: start the bridge on this computer, then enter the 8-digit code it shows.",
     },
     {

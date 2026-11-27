@@ -14,6 +14,12 @@ Found by extending the public-site evaluation to four more practice pages (2026-
 `eval/results/public-sites-2026-11-23T19-55-49`); each is reproduced on a synthetic fixture page in
 `e2e/site-patterns.spec.ts`, which failed before these fixes and passes after.
 
+* **The panel told new users to run `npm run bridge` "in the AnyMCP folder"**, which works only in a copy of the source
+  code: someone who installed the extension from a release or the Chrome Web Store (including a store reviewer) has
+  no such folder. The Connect steps, the "not connected" warning and the connection error now give this version's
+  release command (`npx --package=<v0.1.3 release package> anymcp-bridge`, the address the bridge itself prints),
+  say that Node.js 20.19 or newer is needed and to use Command Prompt on Windows, and mention `npm run bridge` only for
+  the source code. Long commands now wrap instead of scrolling sideways.
 * **A list read too broadly could report a false success.** On a page laid out with a table and no class names
   (quotes.toscrape.com/tableful), the recorder's "others like it" pattern was `table > tbody > tr > td`: it also took
   in the tags row under each quote and a side cell, so results were wrong, and a tag page with no quotes returned

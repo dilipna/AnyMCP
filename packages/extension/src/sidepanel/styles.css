@@ -103,7 +103,7 @@ input[type=text], input[type=number], textarea, select { font: inherit; padding:
 textarea { min-height: 64px; resize: vertical; }
 input:disabled, select:disabled { opacity: .6; }
 .copy { display: flex; gap: var(--s2); align-items: stretch; }
-.copy code { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; overflow-x: auto; white-space: nowrap; }
+.copy code { flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty { text-align: center; padding: var(--s5) var(--s3); color: var(--muted); }
 .empty h3 { color: var(--text); margin-bottom: var(--s1); }
 ul.plain, ol.plain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s2); }

@@ -3,6 +3,7 @@
 // No panel API calls are used for the steps themselves; if a visible primary control does not work, this fails.
 
 import { expect, test } from "@playwright/test";
+import { ANYMCP_VERSION } from "anymcp-protocol";
 import { startStack, sleep, waitForState, type Stack } from "./harness";
 
 let s: Stack;
@@ -15,7 +16,8 @@ test("connect and pair using the on-screen steps only", async () => {
   const p = s.panel;
   await p.reload();
   await expect(p.getByRole("heading", { name: "Connect AnyMCP to your AI assistant" })).toBeVisible();
-  await expect(p.getByText("npm run bridge")).toBeVisible();
+  // the release's own command, which a store user can run; not `npm run bridge`, which needs the source code
+  await expect(p.getByLabel("Start the bridge", { exact: true })).toHaveText(`npx --package=https://github.com/dilipna/AnyMCP/releases/download/v${ANYMCP_VERSION}/dilipna-anymcp-bridge-${ANYMCP_VERSION}.tgz anymcp-bridge`);
   // before connecting an AI app, the panel says what that app will receive (Chrome Web Store disclosure rules)
   await expect(p.getByTestId("data-flow-notice")).toContainText("may send them to its model provider");
   await expect(p.getByTestId("data-flow-notice").getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "https://dilipna.github.io/AnyMCP/privacy-policy");

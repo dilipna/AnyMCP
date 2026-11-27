@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BRIDGE_START_COMMAND } from "../../shared/bridge-command";
 import type { PanelState } from "../../shared/types";
 import { ago, call } from "../api";
 import { Banner, CopyLine } from "../ui";
@@ -68,9 +69,9 @@ export function Connect({ state, compact = false }: { state: PanelState; compact
         {!compact && <p className="muted">AnyMCP has two parts that talk to each other on this computer only: this extension, and a small local program called the bridge. Three steps:</p>}
         <div className="stack">
           <h3>1 · Start the bridge</h3>
-          <p className="muted">It runs on your computer and lets your AI assistant call the tools you approve. Run this in a terminal, in the AnyMCP folder:</p>
-          <CopyLine id="bridge" label="Start the bridge" text="npm run bridge" />
-          <p className="muted">It prints a pairing code and the command for step 3.</p>
+          <p className="muted">It runs on your computer and lets your AI assistant call the tools you approve. It needs Node.js 20.19 or newer (from nodejs.org). Open a terminal (on Windows: Command Prompt) and run:</p>
+          <CopyLine id="bridge" label="Start the bridge" text={BRIDGE_START_COMMAND} />
+          <p className="muted">Type y if asked. It prints a pairing code and the command for step 3; leave it running. Working from the source code instead? Run npm run bridge in its folder.</p>
         </div>
         <div className="stack">
           <h3>2 · Pair this browser</h3>
@@ -116,7 +117,8 @@ export function Connect({ state, compact = false }: { state: PanelState; compact
 
       {c.state !== "connected" && (
         <Banner tone={c.state === "connecting" ? "info" : "warn"} title={c.state === "connecting" ? "Connecting to the bridge…" : "Not connected to the bridge"}>
-          <p>{c.error ?? "Start the bridge (npm run bridge). AnyMCP reconnects automatically."}</p>
+          <p>{c.error ?? "Start the bridge again in a terminal. AnyMCP reconnects automatically."}</p>
+          <CopyLine id="bridge-again" label="Start the bridge" text={BRIDGE_START_COMMAND} />
           <button type="button" className="btn small" onClick={() => void call({ type: "reconnect" })}>
             Reconnect now
           </button>
