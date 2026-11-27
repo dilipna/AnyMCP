@@ -22,7 +22,10 @@ app set up by hand. About 40 minutes. Write the result of each step in the table
    Screenshot: store shot 1 ("Getting started").
 3. In a terminal (on Windows, Command Prompt), start the bridge with the release's command from the quick start,
    for example `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v<version>/dilipna-anymcp-bridge-<version>.tgz anymcp-bridge`
-   (type `y` if asked). *Expected:* "AnyMCP bridge … is running" and an 8-digit pairing code. Leave it open.
+   (type `y` if asked). Testing a candidate before its release is published (that address does not exist yet, so
+   npm says "not found")? Start the candidate's own bridge file instead:
+   `node <repository>/release/anymcp-bridge-<version>.mjs` (made by `npm run package`).
+   *Expected:* "AnyMCP bridge … is running" and an 8-digit pairing code. Leave it open.
 4. Panel → **Pair this browser** → type the code → **Pair**. *Expected:* the header says **Bridge connected** and the
    checklist ticks its first step.
 
