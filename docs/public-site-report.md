@@ -12,7 +12,9 @@ Two more on 2026-11-25 that need clicks while recording (press Start; click a ye
 slow-page checks, revocation 11/11; `eval/results/public-sites-2026-11-25T01-50-00`, code of 8cceee9: source tree 99e53c98…).
 A twelfth the same day, a large page with a 50 x 50 table whose headings are numbers, exposed a false success (one
 column of 50 returned, status success), fixed the same day; then all twelve pages passed together (25/25 runs, both
-slow-page checks, revocation 12/12; `eval/results/public-sites-2026-11-25T06-19-46`, code of 39f4141: source tree 087ca478…). The first runs used
+slow-page checks, revocation 12/12; `eval/results/public-sites-2026-11-25T06-19-46`, code of 39f4141: source tree 087ca478…). A thirteenth on 2026-11-27, the AJAX version of the Web Scraper test shop, where a page button swaps the results in
+place: all thirteen passed together (29/29 runs, both slow-page checks, revocation 13/13; `eval/results/public-sites-2026-11-27T18-26-33`, code of
+e373de1: source tree 72b00260…). The first runs used
 Playwright Chromium 158 (with Claude Code) and, separately, Google Chrome 157.0.8103.52 (SDK client only). Read-only: pages are opened by address and read; no form is submitted, no account used, no
 message sent. About 25 page loads, paced. Raw results: `eval/results/public-sites-2026-11-14T05-49-41.{md,json}` (Chromium + Claude Code) and
 `eval/results/public-sites-2026-11-14T06-45-27.{md,json}` (Chrome). Re-runs on 2026-11-16 in Microsoft Edge and Brave
@@ -53,11 +55,12 @@ automated. In the product, the person uses **Allow a website** and confirms Chro
 | quotes.toscrape.com/js-delayed (2026-11-23) | quotes drawn by a 10-second timer after load; page in the path | `delayed_quotes_page` | CSS `span.text` | first test at the default 5 s step timeout → stopped safely after 5.3 s, nothing returned; version 2 with 15 s: page 3 (10), page 4 (10) | yes, 20/20 |
 | the-internet.herokuapp.com/dynamic_loading/2 (2026-11-25) | a click on Start, then text drawn 5 s later (exactly the default step timeout); no input | `loading_message` | CSS `div.example > div > h4` | first test at the default: success after 5.4 s (either outcome counts as honest here); version 2 with 12 s: the message | yes, 1/1 |
 | scrapethissite.com films (2026-11-25) | a click on a year link, made an input; the films table is filled by a request and drawn 1.5 s later; the address does not change | `films_of_year` | CSS `table.table` (the click: the link named by the year input) | 2012 (15), 2010 (13), 1999 → stopped safely (no such year link) | yes, 28/28 rows against the page's own JSON |
+| webscraper.io AJAX shop (2026-11-27) | a click on a page button (made an input) swaps the six product cards in place 0.2 s later; the address never changes; results are links | `laptops_ajax_page` | CSS `a.title` (the click: the button named by the page input) | page 3 (6), page 5 (6), page 1 (6: already shown, drawn again), page 99 → stopped safely (no such button) | yes, 18/18 items |
 | the-internet.herokuapp.com/large (2026-11-25) | a large page (about 180 KB, elements nested 50 deep); a 50 x 50 table whose headings are the numbers 1 to 50; every column kept; no input | `large_table` | CSS `#large-table` | the page (50 rows, 50 columns each) | yes, 50/50 rows, all 2,500 cells |
 | the-internet.herokuapp.com/tables (2026-11-23) | another site, built for test-automation practice; a data table with a column of action links; no input | `practice_table` | CSS `#table1` | the page (4 rows, 3 columns kept) | yes, 4/4 |
 
 * Removing each site removed its tool from the client (3/3 on 2026-11-14; 5/5 on 2026-11-18; 9/9 on 2026-11-23;
-  11/11, then 12/12, on 2026-11-25).
+  11/11, then 12/12, on 2026-11-25; 13/13 on 2026-11-27).
 * Empty pages: the hockey search shows its table even with no matches, so "zzqqxx" is a valid empty result. The shop
   shows nothing at all past its last page (no "no products" message), so AnyMCP cannot tell that from a wrong page
   and stops. On a site that does show such a message, marking it while recording with **Mark a message → "Means:
@@ -102,6 +105,11 @@ automated. In the product, the person uses **Allow a website** and confirms Chro
   fresh UUID on each load. The recorder skipped such ids on containers but not on the picked element itself, so a
   value with such an id was recorded by it and the tool stopped on its first test. Reproduced on a synthetic page
   (`/made-ids/<item>`), fixed: ids and class names with three digits in a row or a UUID shape are never used.
+* **Old results after a click, on a real site** (2026-11-27). The AJAX shop leaves the previous cards on screen for
+  0.2 s after a page button is clicked. With AnyMCP's new-content rule switched off for one run, asking for pages 3
+  and 5 returned page 1's cards with status success (`public-sites-2026-11-27T18-22-08`); with it on (the recorder
+  marks the swapped list as changed by the click), every page equals the site's own data. This is the defect first
+  reproduced on the synthetic filter page on 2026-11-25.
 * **Every tool here relies on CSS selectors**, because these practice pages have no labels, roles or test ids on
   their results. The review screen flags such tools ("may break if the site changes"); if the markup changes, the tool
   stops with `locator_missing` instead of guessing.
