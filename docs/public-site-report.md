@@ -16,7 +16,10 @@ slow-page checks, revocation 12/12; `eval/results/public-sites-2026-11-25T06-19-
 place: all thirteen passed together (29/29 runs, both slow-page checks, revocation 13/13; `eval/results/public-sites-2026-11-27T18-26-33`, code of
 e373de1: source tree 72b00260…). A fourteenth the same day, the quotes search form (choosing an author posts the form and reloads the page with that
 author's tags), exposed two defects, fixed the same day; then all fourteen passed together (32/32 runs, both slow-page
-checks, revocation 14/14; `eval/results/public-sites-2026-11-27T19-03-42`, code of cea701f: source tree d692426f…). The first runs used
+checks, revocation 14/14; `eval/results/public-sites-2026-11-27T19-03-42`, code of cea701f: source tree d692426f…). A fifteenth, the same hockey search with the words typed into the box (the most basic flow: type, click Search, a
+new page), passed at once; all fifteen then passed together in Google Chrome 158.0.8127.37 with Claude Code over HTTP
+and stdio (34/34 runs, both slow-page checks, revocation 15/15; `eval/results/public-sites-2026-11-27T23-51-11`, code of a42b4bd: source tree
+989f8f24…). The first runs used
 Playwright Chromium 158 (with Claude Code) and, separately, Google Chrome 157.0.8103.52 (SDK client only). Read-only: pages are opened by address and read; no form is submitted, no account used, no
 message sent. About 25 page loads, paced. Raw results: `eval/results/public-sites-2026-11-14T05-49-41.{md,json}` (Chromium + Claude Code) and
 `eval/results/public-sites-2026-11-14T06-45-27.{md,json}` (Chrome). Re-runs on 2026-11-16 in Microsoft Edge and Brave
@@ -58,12 +61,13 @@ automated. In the product, the person uses **Allow a website** and confirms Chro
 | the-internet.herokuapp.com/dynamic_loading/2 (2026-11-25) | a click on Start, then text drawn 5 s later (exactly the default step timeout); no input | `loading_message` | CSS `div.example > div > h4` | first test at the default: success after 5.4 s (either outcome counts as honest here); version 2 with 12 s: the message | yes, 1/1 |
 | scrapethissite.com films (2026-11-25) | a click on a year link, made an input; the films table is filled by a request and drawn 1.5 s later; the address does not change | `films_of_year` | CSS `table.table` (the click: the link named by the year input) | 2012 (15), 2010 (13), 1999 → stopped safely (no such year link) | yes, 28/28 rows against the page's own JSON |
 | webscraper.io AJAX shop (2026-11-27) | a click on a page button (made an input) swaps the six product cards in place 0.2 s later; the address never changes; results are links | `laptops_ajax_page` | CSS `a.title` (the click: the button named by the page input) | page 3 (6), page 5 (6), page 1 (6: already shown, drawn again), page 99 → stopped safely (no such button) | yes, 18/18 items |
+| scrapethissite.com hockey, typed (2026-11-27) | the search words are typed into the box (they became the input) and Search loads a new page; the start page already shows a table of all teams | `hockey_typed_search` | CSS `table.table` (fields: the box named "Search for Teams", the Search button) | rangers (21 rows), zzqqxx (0 rows) | yes, 21/21 and 0/0 |
 | quotes.toscrape.com/search.aspx (2026-11-27) | two dropdowns made inputs: choosing an author posts the form and the page comes back with that author's tags; then a tag and Search (posted again); the tag dropdown set to "Accept any text instead" in review, as its choices depend on the author | `quotes_search` | CSS `span.content` (fields: the dropdowns labelled "Author" and "Tag") | Einstein + thinking (1), Twain + truth (2), Einstein + books → stopped safely (he has no such tag) | yes, 3/3; truth by posting the form step by step |
 | the-internet.herokuapp.com/large (2026-11-25) | a large page (about 180 KB, elements nested 50 deep); a 50 x 50 table whose headings are the numbers 1 to 50; every column kept; no input | `large_table` | CSS `#large-table` | the page (50 rows, 50 columns each) | yes, 50/50 rows, all 2,500 cells |
 | the-internet.herokuapp.com/tables (2026-11-23) | another site, built for test-automation practice; a data table with a column of action links; no input | `practice_table` | CSS `#table1` | the page (4 rows, 3 columns kept) | yes, 4/4 |
 
 * Removing each site removed its tool from the client (3/3 on 2026-11-14; 5/5 on 2026-11-18; 9/9 on 2026-11-23;
-  11/11, then 12/12, on 2026-11-25; 13/13, then 14/14, on 2026-11-27).
+  11/11, then 12/12, on 2026-11-25; 13/13 to 15/15 on 2026-11-27).
 * Empty pages: the hockey search shows its table even with no matches, so "zzqqxx" is a valid empty result. The shop
   shows nothing at all past its last page (no "no products" message), so AnyMCP cannot tell that from a wrong page
   and stops. On a site that does show such a message, marking it while recording with **Mark a message → "Means:
