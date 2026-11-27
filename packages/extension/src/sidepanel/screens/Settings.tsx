@@ -122,7 +122,13 @@ export function Settings({ state }: { state: PanelState }) {
       <section className="card" aria-labelledby="about-h">
         <h2 id="about-h">About AnyMCP</h2>
         <p className="muted">Version {state.version}{state.isTestBuild ? " · TEST BUILD" : ""}</p>
-        <p className="muted">AnyMCP works on pages built from standard buttons, links, fields and tables. It has not been verified on arbitrary sites. It does not handle iframes, shadow DOM, file uploads or CAPTCHAs, and it never signs in for you. See docs/supported-capabilities.md.</p>
+        {/* matches docs/supported-capabilities.md: shadow DOM (web components) IS supported; until 2026-11-27 this said it was not */}
+        <p className="muted">
+          AnyMCP works on pages built from standard buttons, links, fields, lists and tables, including pages drawn by JavaScript and web components. It has not been verified on arbitrary sites. It does not handle iframes, file uploads or CAPTCHAs, and it never signs in for you.{" "}
+          <a href="https://dilipna.github.io/AnyMCP/supported-capabilities" target="_blank" rel="noopener noreferrer">What it supports</a>
+          {" · "}
+          <a href="https://dilipna.github.io/AnyMCP/known-limitations" target="_blank" rel="noopener noreferrer">Known limitations</a>
+        </p>
       </section>
     </div>
   );

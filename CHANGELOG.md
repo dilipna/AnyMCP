@@ -20,6 +20,9 @@ Found by extending the public-site evaluation to four more practice pages (2026-
   release command (`npx --package=<v0.1.3 release package> anymcp-bridge`, the address the bridge itself prints),
   say that Node.js 20.19 or newer is needed and to use Command Prompt on Windows, and mention `npm run bridge` only for
   the source code. Long commands now wrap instead of scrolling sideways.
+* **Settings → About said AnyMCP does not handle shadow DOM**, contradicting the supported capabilities and the store
+  listing (web components are supported). Corrected, and its pointer to "docs/supported-capabilities.md" (a file path
+  a store user cannot open) is now two links: what it supports, and the known limitations.
 * **A list read too broadly could report a false success.** On a page laid out with a table and no class names
   (quotes.toscrape.com/tableful), the recorder's "others like it" pattern was `table > tbody > tr > td`: it also took
   in the tags row under each quote and a side cell, so results were wrong, and a tag page with no quotes returned
