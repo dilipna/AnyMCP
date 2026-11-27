@@ -1,0 +1,243 @@
+{
+  "env": {
+    "anymcpVersion": "0.1.3",
+    "sourceTreeSha256": "71a81f3f8a65f8091e775a39173145695d16ee87f423178130b8c77e32956a54",
+    "git": {
+      "head": "430a87dee1cd6a7b47dc8858b9885ee512a9191e",
+      "dirty": true
+    },
+    "browser": "Playwright Chromium 158.0.8127.18",
+    "os": "Windows_NT 10.0.26300 x64",
+    "node": "v24.11.0",
+    "only": "ajax",
+    "finishedAt": "2026-11-27T18:22:08.532Z",
+    "authorization": "host access pre-granted in the test build (Chrome's prompt cannot be automated); AnyMCP's own per-site grant recorded through the panel"
+  },
+  "results": [
+    {
+      "site": "https://webscraper.io",
+      "label": "Web Scraper test shop (AJAX pages, swapped in place)",
+      "structure": "a click on a page button (made an input) swaps the six product cards in place 0.2 s later; the address never changes, so the cards shown before the click are still there right after it; results are links",
+      "recorded": {
+        "pickedAs": "link",
+        "pickedKind": "list",
+        "locator": {
+          "by": "css",
+          "selector": "a.title"
+        },
+        "entryPath": "/test-sites/e-commerce/ajax/computers/laptops",
+        "query": []
+      },
+      "tool": {
+        "id": "laptops_ajax_page",
+        "entry": {
+          "path": "/test-sites/e-commerce/ajax/computers/laptops"
+        },
+        "steps": [
+          "locate",
+          "click",
+          "waitFor",
+          "extract"
+        ],
+        "warnings": []
+      },
+      "test": {
+        "version": 1,
+        "status": "success",
+        "message": "Verified: 1 postcondition(s) observed on the page."
+      },
+      "listedByClient": true,
+      "runs": [
+        {
+          "args": {
+            "page": "3"
+          },
+          "expect": "items",
+          "status": "success",
+          "reason": "ok",
+          "message": "Verified: 1 postcondition(s) observed on the page.",
+          "source": {
+            "origin": "https://webscraper.io",
+            "path": "/test-sites/e-commerce/ajax/computers/laptops",
+            "capturedAt": "2026-11-27T18:21:52.433Z"
+          },
+          "untrusted": true,
+          "items": 6,
+          "sample": [
+            {
+              "text": "Asus VivoBook X4",
+              "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/60"
+            },
+            {
+              "text": "Prestigio SmartB",
+              "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/61"
+            }
+          ],
+          "groundTruth": {
+            "equal": false,
+            "gotCount": 6,
+            "wantCount": 6,
+            "mismatches": [
+              {
+                "i": 0,
+                "got": {
+                  "text": "Asus VivoBook X4",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/60"
+                },
+                "want": {
+                  "text": "Asus VivoBook Ma",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/45"
+                }
+              },
+              {
+                "i": 1,
+                "got": {
+                  "text": "Prestigio SmartB",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/61"
+                },
+                "want": {
+                  "text": "Asus VivoBook E5",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/71"
+                }
+              },
+              {
+                "i": 2,
+                "got": {
+                  "text": "Prestigio SmartB",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/62"
+                },
+                "want": {
+                  "text": "Lenovo ThinkPad",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/72"
+                }
+              }
+            ]
+          },
+          "provenance": true,
+          "pass": false
+        },
+        {
+          "args": {
+            "page": "5"
+          },
+          "expect": "items",
+          "status": "success",
+          "reason": "ok",
+          "message": "Verified: 1 postcondition(s) observed on the page.",
+          "source": {
+            "origin": "https://webscraper.io",
+            "path": "/test-sites/e-commerce/ajax/computers/laptops",
+            "capturedAt": "2026-11-27T18:21:56.048Z"
+          },
+          "untrusted": true,
+          "items": 6,
+          "sample": [
+            {
+              "text": "Asus VivoBook X4",
+              "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/60"
+            },
+            {
+              "text": "Prestigio SmartB",
+              "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/61"
+            }
+          ],
+          "groundTruth": {
+            "equal": false,
+            "gotCount": 6,
+            "wantCount": 6,
+            "mismatches": [
+              {
+                "i": 0,
+                "got": {
+                  "text": "Asus VivoBook X4",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/60"
+                },
+                "want": {
+                  "text": "Acer Aspire ES1-",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/81"
+                }
+              },
+              {
+                "i": 1,
+                "got": {
+                  "text": "Prestigio SmartB",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/61"
+                },
+                "want": {
+                  "text": "Lenovo V110-15IS",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/82"
+                }
+              },
+              {
+                "i": 2,
+                "got": {
+                  "text": "Prestigio SmartB",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/62"
+                },
+                "want": {
+                  "text": "Acer Aspire A315",
+                  "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/83"
+                }
+              }
+            ]
+          },
+          "provenance": true,
+          "pass": false
+        },
+        {
+          "args": {
+            "page": "1"
+          },
+          "expect": "items",
+          "status": "success",
+          "reason": "ok",
+          "message": "Verified: 1 postcondition(s) observed on the page.",
+          "source": {
+            "origin": "https://webscraper.io",
+            "path": "/test-sites/e-commerce/ajax/computers/laptops",
+            "capturedAt": "2026-11-27T18:21:59.542Z"
+          },
+          "untrusted": true,
+          "items": 6,
+          "sample": [
+            {
+              "text": "Asus VivoBook X4",
+              "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/60"
+            },
+            {
+              "text": "Prestigio SmartB",
+              "url": "https://webscraper.io/test-sites/e-commerce/ajax/product/61"
+            }
+          ],
+          "groundTruth": {
+            "equal": true,
+            "gotCount": 6,
+            "wantCount": 6,
+            "mismatches": []
+          },
+          "provenance": true,
+          "pass": true
+        },
+        {
+          "args": {
+            "page": "99"
+          },
+          "expect": "stopped",
+          "status": "precondition_failed",
+          "reason": "precondition_unmet",
+          "message": "Stopped before doing anything: expected that the button named ‹page› is on the page, but the page does not match.",
+          "source": null,
+          "untrusted": false,
+          "items": 0,
+          "sample": [],
+          "pass": true
+        }
+      ],
+      "afterRevoke": {
+        "listedByClient": false,
+        "grantKept": false
+      }
+    }
+  ],
+  "claude": "not run (pass --with-claude)"
+}

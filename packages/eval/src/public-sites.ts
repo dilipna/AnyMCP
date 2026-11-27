@@ -95,6 +95,21 @@ const shopUrl = (page: string) => `${SHOP}/test-sites/e-commerce/static/computer
 const parseShop = (html: string, pageUrl: string) =>
   [...html.matchAll(/<a href="([^"]+)" class="title" title="[^"]*" itemprop="name">([\s\S]*?)<\/a>/g)].map((m) => ({ text: decode(m[2]!), url: new URL(m[1]!, pageUrl).href }));
 
+const SHOP_AJAX = `${SHOP}/test-sites/e-commerce/ajax/computers/laptops`;
+/**
+ * The AJAX shop draws its cards in the browser from the items embedded in the page (data-items), six per page; a
+ * page button swaps them in place 0.2 s after the click, without changing the address. The page wanted travels in
+ * the truth address's fragment (#page=N), which is not sent to the server. Titles are cut to 16 characters by the
+ * site's own script; each links to /test-sites/e-commerce/ajax/product/<id>.
+ */
+const parseAjaxShop = (html: string, url: string) => {
+  const raw = /data-items='([^']*)'/.exec(html)?.[1];
+  if (!raw) return [];
+  const items = JSON.parse(htmlText(raw)) as { id: number; title: string }[];
+  const page = Number(new URL(url).hash.replace("#page=", "")) || 1;
+  return items.slice(6 * (page - 1), 6 * page).map((x) => ({ text: norm(x.title.substring(0, 16)), url: `${SHOP}/test-sites/e-commerce/ajax/product/${x.id}` }));
+};
+
 const COUNTRIES_URL = `${HOCKEY}/pages/simple/`;
 /** 250 country cards; each name follows a flag icon inside the heading. */
 const parseCountries = (html: string) => [...html.matchAll(/<h3 class="country-name">([\s\S]*?)<\/h3>/g)].map((m) => decode(m[1]!));
@@ -447,6 +462,47 @@ const SITES: SiteCase[] = [
     parse: (h) => parseHerokuTable(h),
     test: {},
     runs: [{ args: {}, expect: "items", truthUrl: HEROKU_TABLES }],
+  },
+  {
+    origin: SHOP,
+    label: "Web Scraper test shop (AJAX pages, swapped in place)",
+    structure: "a click on a page button (made an input) swaps the six product cards in place 0.2 s later; the address never changes, so the cards shown before the click are still there right after it; results are links",
+    recordUrl: SHOP_AJAX,
+    readySelector: "a.title",
+    actions: async (page) => {
+      const first = await page.locator("a.title").first().textContent();
+      await page.getByRole("button", { name: "2", exact: true }).click();
+      await page.waitForFunction((t) => document.querySelector("a.title")?.textContent !== t, first, { timeout: 20_000 });
+    },
+    pickMode: "list",
+    pickSelector: "a.title",
+    successSelector: "h1.page-header",
+    edit: (spec) => {
+      spec.id = "laptops_ajax_page";
+      spec.title = "Laptops on an AJAX shop page";
+      spec.description = "Clicks a page number on the AJAX version of the Web Scraper test shop and lists the laptops it then shows, each with its link. Read-only.";
+      spec.outputs[0]!.name = "laptops";
+      spec.outputs[0]!.maxRows = 10;
+      if (!spec.outputs[0]!.fresh) throw new Error("the recorder did not mark the swapped list as changed by the click");
+      // review screen: "Make “2” an input" on the recorded click
+      const i = spec.steps.findIndex((x) => x.kind === "click" && x.label === "2");
+      if (i < 0) throw new Error(`the click on 2 was not recorded: ${JSON.stringify(spec.steps.map((x) => `${x.kind}:${x.label}`))}`);
+      spec.params.push({ name: "page", description: "Page number, 1 to 20", type: "string", example: "2", maxLength: 3 });
+      spec.steps[i]!.asParam = "page";
+    },
+    outputKey: "laptops",
+    max: 10,
+    links: true,
+    parse: parseAjaxShop,
+    test: { page: "2" },
+    runs: [
+      { args: { page: "3" }, expect: "items", truthUrl: `${SHOP_AJAX}#page=3` },
+      { args: { page: "5" }, expect: "items", truthUrl: `${SHOP_AJAX}#page=5` },
+      // page 1 is already shown: the site still draws its cards again, and that counts as the new result
+      { args: { page: "1" }, expect: "items", truthUrl: `${SHOP_AJAX}#page=1` },
+      // no such button: the click's target is missing, so the run stops before reading anything
+      { args: { page: "99" }, expect: "stopped" },
+    ],
   },
   {
     origin: HEROKU,
