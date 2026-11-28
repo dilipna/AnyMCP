@@ -1,33 +1,87 @@
-// "This site": what AnyMCP can do on the tab the person is looking at, what access is granted, and the next step.
-// Built only from what Chrome reveals: a tab's address is visible to AnyMCP only on sites it may access.
+// "This site": Instant MCP for the tab the person is looking at (one click), what AnyMCP may do there, and the tools
+// they taught for it. Built only from what Chrome reveals: a tab's address is visible to AnyMCP after the person clicks
+// the AnyMCP toolbar icon (or its page menu item) on that tab, or on a site they allowed.
 
 import { useState } from "react";
 import type { PanelState } from "../shared/types";
 import { call } from "./api";
 import { Banner, originLabel } from "./ui";
 
+const ago = (iso: string) => {
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
+};
+
+/** Every tab where Instant is on, with Turn off. */
+export function InstantSessions({ state, exceptTab }: { state: PanelState; exceptTab?: number }) {
+  const list = state.instant.sessions.filter((s) => s.tabId !== exceptTab);
+  if (!list.length) return null;
+  return (
+    <section className="card" aria-labelledby="instant-on-h">
+      <h2 id="instant-on-h">{exceptTab === undefined ? "Instant MCP is on for" : "Instant MCP is also on for"}</h2>
+      <ul className="plain" aria-label="Sites your AI app can use now">
+        {list.map((s) => (
+          <li key={s.tabId} className="row between">
+            <span className="stack" style={{ gap: 0 }}>
+              <span className="mono">{originLabel(s.origin)}</span>
+              <small className="muted">{s.lastAction ? `Last: ${s.lastAction.text} (${ago(s.lastAction.at)})` : "No action yet"}</small>
+            </span>
+            <button type="button" className="btn small" onClick={() => void call({ type: "instant.stop", tabId: s.tabId })}>
+              Turn off
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function HereCard({ state, openTool, goTeach }: { state: PanelState; openTool: (id: string) => void; goTeach: () => void }) {
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const h = state.here;
-  if (h.kind === "other") return null; // a browser page or AnyMCP's own panel: nothing to say
+  const notice = state.instant.notice;
+  const bridgeNote =
+    state.instant.bridgeSupports === false ? (
+      <Banner tone="warn">Your bridge is older than 0.2.0, so your AI app does not see the Instant tools yet. Start the bridge from the 0.2.0 release (Settings → Connection).</Banner>
+    ) : null;
+
+  if (h.kind === "other") {
+    return (
+      <>
+        {notice && <Banner tone="bad">{notice}</Banner>}
+        <InstantSessions state={state} />
+      </>
+    );
+  }
 
   if (h.kind === "hidden") {
     return (
-      <section className="card" aria-labelledby="here-h">
-        <h2 id="here-h">This tab</h2>
-        <p style={{ margin: 0 }}>
-          AnyMCP cannot see which site this tab shows: you have not allowed it, and Chrome hides the address until you do. AnyMCP has no access to it.
-        </p>
-        <div>
-          <button type="button" className="btn small" onClick={goTeach}>Allow a website</button>
-        </div>
-      </section>
+      <>
+        <section className="card" aria-labelledby="here-h">
+          <h2 id="here-h">Instant MCP for this tab</h2>
+          <p style={{ margin: 0 }}>
+            To let your AI app use the site in this tab, click the <strong>AnyMCP icon in Chrome’s toolbar</strong> while the tab is showing (or right-click the page and choose
+            “AnyMCP: give my AI app this page”). Until then Chrome hides the tab from AnyMCP, and AnyMCP has no access to it.
+          </p>
+          {notice && <Banner tone="bad">{notice}</Banner>}
+        </section>
+        <InstantSessions state={state} />
+      </>
     );
   }
 
   const origin = h.origin;
   const site = originLabel(origin);
   const tools = state.tools.filter((t) => t.origins.includes(origin));
+
+  async function turnOn() {
+    setErr(null);
+    setBusy(true);
+    const r = await call({ type: "instant.start", tabId: h.kind === "site" ? h.tabId : undefined });
+    setBusy(false);
+    if (!r.ok) setErr(r.error);
+  }
 
   async function allow() {
     setErr(null);
@@ -37,46 +91,81 @@ export function HereCard({ state, openTool, goTeach }: { state: PanelState; open
     if (!r.ok) setErr(r.error);
   }
 
+  const session = state.instant.sessions.find((s) => s.tabId === h.tabId);
+
   return (
-    <section className="card" aria-labelledby="here-h">
-      <h2 id="here-h">
-        This site: <span className="mono">{site}</span>
-      </h2>
-      {h.anymcpTab && <p className="muted" style={{ margin: 0 }}>This is a tab AnyMCP opened to run tools. To teach a task, use a tab of your own.</p>}
-      {!h.allowed ? (
-        <>
-          <p style={{ margin: 0 }}>AnyMCP is <strong>not allowed</strong> on this site, so it cannot read or do anything here.</p>
-          <div>
-            <button type="button" className="btn small primary" onClick={() => void allow()}>Allow this site</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p style={{ margin: 0 }}>
-            AnyMCP may use this site, only through tools you enabled. Remove it any time in Settings → Allowed sites (its tools are turned off at once).
-          </p>
-          {tools.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>No tools for this site yet.</p>
-          ) : (
-            <ul className="plain" aria-label={`Tools for ${site}`}>
-              {tools.map((t) => (
-                <li key={t.id} className="row between">
-                  <button type="button" className="btn small" onClick={() => openTool(t.id)}>{t.title}</button>
-                  <small className="muted">
-                    {t.enabledVersion !== null ? `Available to your AI assistant${t.kind === "write" ? " · asks you before every change" : " · read-only"}` : "Not enabled"}
-                  </small>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!h.anymcpTab && (
-            <div>
-              <button type="button" className="btn small" onClick={goTeach}>Teach a task here</button>
+    <>
+      <section className={`card ${h.instant ? "instant-on" : ""}`} aria-labelledby="here-h">
+        <h2 id="here-h">
+          This site: <span className="mono">{site}</span>
+        </h2>
+        {h.closed ? (
+          <p style={{ margin: 0 }}>{h.closed}</p>
+        ) : h.anymcpTab ? (
+          <p className="muted" style={{ margin: 0 }}>This is a tab AnyMCP opened to run recorded tools. Use a tab of your own for Instant MCP.</p>
+        ) : h.instant ? (
+          <>
+            <p style={{ margin: 0 }}>
+              <strong>Instant MCP is on.</strong> Your AI app can read this page and click, type and move around {site} in this tab, using the <span className="mono">site_*</span> tools.
+              It asks you here before anything that looks like buying, sending, deleting, saving or submitting. Password and payment fields are never touched.
+            </p>
+            {session?.lastAction && <small className="muted">Last action: {session.lastAction.text} ({ago(session.lastAction.at)})</small>}
+            <div className="row">
+              <button type="button" className="btn small danger" onClick={() => void call({ type: "instant.stop", tabId: h.tabId })}>
+                Turn off for this tab
+              </button>
             </div>
-          )}
-        </>
-      )}
-      {err && <Banner tone="bad">{err}</Banner>}
-    </section>
+          </>
+        ) : (
+          <>
+            <p style={{ margin: 0 }}>
+              Give your AI app an MCP for this website, right now: it can read the page and click, type and move around {site} in <strong>this tab</strong>. Nothing to set up per site.
+            </p>
+            <div>
+              <button type="button" className="btn primary" disabled={busy} onClick={() => void turnOn()}>
+                {busy ? "Turning on…" : "Turn on Instant MCP"}
+              </button>
+            </div>
+            <small className="muted">
+              It asks you before anything that looks like buying, sending, deleting, saving or submitting, never touches password or payment fields, and stops when you
+              press Stop, close the tab or leave the site.
+            </small>
+          </>
+        )}
+        {(err || notice) && <Banner tone="bad">{err ?? notice}</Banner>}
+        {h.instant && bridgeNote}
+
+        {!h.closed && !h.anymcpTab && (
+          <details>
+            <summary>Recorded tools for {site}{tools.length ? ` (${tools.length})` : ""}</summary>
+            <div className="stack" style={{ marginTop: 6 }}>
+              <p className="muted" style={{ margin: 0 }}>
+                For a task you repeat, teach it once: it becomes its own reviewed, tested MCP tool that runs the same way every time{h.allowed ? "" : " (this needs a permanent permission for the site)"}.
+              </p>
+              {tools.length > 0 && (
+                <ul className="plain" aria-label={`Tools for ${site}`}>
+                  {tools.map((t) => (
+                    <li key={t.id} className="row between">
+                      <button type="button" className="btn small" onClick={() => openTool(t.id)}>{t.title}</button>
+                      <small className="muted">
+                        {t.enabledVersion !== null ? `Available to your AI assistant${t.kind === "write" ? " · asks you before every change" : " · read-only"}` : "Not enabled"}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="row">
+                {h.allowed ? (
+                  <button type="button" className="btn small" onClick={goTeach}>Teach a task here</button>
+                ) : (
+                  <button type="button" className="btn small" onClick={() => void allow()}>Allow this site permanently</button>
+                )}
+              </div>
+            </div>
+          </details>
+        )}
+      </section>
+      <InstantSessions state={state} exceptTab={h.tabId} />
+    </>
   );
 }

@@ -1,7 +1,10 @@
 # AnyMCP — progress file (for resuming)
 
-Product: **AnyMCP** (extension display name "AnyMCP Extension", formerly "MyCP"). "Teach a website task once, review
-it, and let your AI app run it as an MCP tool." Chrome MV3 extension + local bridge (the MCP server). Developer beta.
+Product: **AnyMCP** (extension display name "AnyMCP Extension", formerly "MyCP"). Headline since 2026-11-28 (owner):
+"AnyMCP is a Chrome extension that gives your AI app an instant MCP for any website, then and there, in the tab you are
+on." Code statement: "An instant MCP for any website, right there in your Chrome." **Instant mode** (nine site_* tools,
+one click per tab, decisions D17) is the main way; recorded tools ("teach once, review, run") are the second way.
+Chrome MV3 extension + local bridge (the MCP server). Developer beta.
 Priorities: honest execution > permission boundaries > recovery > simple install > evaluation > polish > extras.
 
 Repository: https://github.com/dilipna/AnyMCP (public; `main` pushed 2026-11-15, after one history rewrite that dropped
@@ -26,6 +29,11 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 ## Verified (2026-11-14 unless dated; re-run to confirm)
 | Check | Command | Result |
 |---|---|---|
+| Instant mode, synthetic site (2026-11-28, 0.2.0 candidate, uncommitted tree) | `npx playwright test e2e/instant.spec.ts e2e/instant-webapps.spec.ts` | 7/7 + 4/4 |
+| Instant mode, public practice sites + Claude Code (2026-11-28) | `npm run eval:instant -- --with-claude` | 18/18 checks equal to an independent reading; Claude Code (HTTP, only site_* tools) exact 5 Poetry titles in 3 calls (`instant-sites-2026-11-28T09-55-24`) |
+| Unit + integration (2026-11-28, 0.2.0 candidate) | `npm test` | 245/245 |
+| Browser suite + fixture evaluation (2026-11-28, 0.2.0 candidate) | `npm run test:e2e`; `npm run eval` | 92/92 (Chromium 158); 170/170, 0 false success, 0 unapproved (`fixture-chromium-2026-11-28T20-56-53`) |
+| Package (2026-11-28, 0.2.0) | `npm run package -- --verify`; `npm run package:check` | reproducible; packed bridge installs and serves the Instant tools over stdio |
 | Typecheck / unit + integration + property tests | `npm run typecheck` / `npm test` | clean / 212 pass (2026-11-27, cea701f) |
 | Browser suite | `npm run test:e2e` (Chromium 158); `ANYMCP_E2E_BROWSER=chrome` (157.0.8103.52), `=msedge` (Edge 157.0.4341.60), `=brave` (1.99.57) | 67/67 each (2026-11-16) |
 | Fixture evaluation | `npm run eval` | 170/170, 0 false success, 0 unapproved |
@@ -51,7 +59,16 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | CI 2026-11-23 | GitHub Actions run 45128313242 at 6d0b101 (all 5 jobs) | all green; 169/169, 67/67; artifacts byte-identical on every job and locally |
 | CI 2026-11-16 | GitHub Actions run 43929412593 at c4e474b (macOS 26 arm64, Ubuntu 26.04 Node 24 + 22 + 20.19, Windows Server 2025) | all green; artifacts byte-identical on every job and to the local build |
 
-## Next (state on 2026-11-26)
+## Next (state on 2026-11-28)
+**0.2.0 (Instant mode) replaces 0.1.3 as the store candidate** (owner, 2026-11-28: hold the store until Instant ships).
+Committed locally only; nothing pushed. Before anything else:
+1. Owner: `docs/manual-release-test.md` **Part 1b** (the real toolbar click and right-click item: automation cannot
+   do them; activeTab path is Prepared but untested) on a build from `npm run package`.
+2. Branded Chrome / Edge / Brave runs of the full suite and `eval:instant` for 0.2.0; CI on push (needs "push approved").
+3. Real screenshots of Instant mode for the store (shot list in docs/quick-start.md); the five renders are from 0.1.3.
+4. Then the release flow below, with 0.2.0 in place of 0.1.3 (release notes: `store/release-notes-0.2.0.md`).
+
+### Earlier plan (2026-11-26, for 0.1.3; superseded by the above)
 Released: v0.1.0, v0.1.1 and **v0.1.2** (2026-11-23) as GitHub PRE-RELEASES (verified, attested). **v0.1.3 is a
 release candidate, committed locally, not pushed** (it points README at a release that does not exist yet); all
 fixes before it are on `main` (f774b89, CI green). Target: Chrome Web Store the week of 2026-11-30.
@@ -68,7 +85,9 @@ fixes before it are on `main` (f774b89, CI green). Target: Chrome Web Store the 
 ## Decisions that matter (docs/decisions.md)
 - Extension is the source of truth for tools; the bridge only gets manifests. Nothing is fetched remotely.
 - `commitStarted` journaled before the consequential action; later uncertainty ⇒ `unknown_outcome`; never replayed.
-- Site access is requested per exact origin from an address the person types (no `tabs`/`activeTab` permission).
+- Site access for recorded tools: per exact origin from an address the person types. Instant mode (D17): `activeTab`
+  from a real click on the icon or the page menu item, for that one tab while it stays on its site. No `tabs`.
+- Instant consent: turning it on for a tab; heuristic approval for data-changing-looking actions; secrets never read.
 - Stored history never contains tool output or URL paths unless opted in.
 - Evaluation catalogue is frozen; any change bumps the protocol version (v2 = rename only).
 

@@ -70,7 +70,7 @@ test.describe("test build: the This site card", () => {
     await s?.close();
   });
 
-  test("follows the active tab: not allowed → allow → allowed with no tools; gone on a non-website tab", async () => {
+  test("follows the active tab: Instant first; a permanent site permission for recorded tools; gone on a non-website tab", async () => {
     const p = s.panel;
     await p.setViewportSize({ width: 420, height: 900 });
     await p.reload();
@@ -80,14 +80,15 @@ test.describe("test build: the This site card", () => {
     const host = s.fixture.origin.replace(/^https?:\/\//, "");
     const card = p.getByRole("region", { name: `This site: ${host}` });
     await expect(card).toBeVisible();
-    await expect(card).toContainText("not allowed");
+    await expect(card.getByRole("button", { name: "Turn on Instant MCP" })).toBeVisible();
+    await expect(card).toContainText("never touches password or payment fields");
     const r = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
 
-    await card.getByRole("button", { name: "Allow this site" }).click();
+    // recorded tools still need a permanent permission for the site; it lives behind the Instant section
+    await card.getByText(`Recorded tools for ${host}`).click();
+    await card.getByRole("button", { name: "Allow this site permanently" }).click();
     await waitForState(s, (x) => x.grants.some((g) => g.origin === s.fixture.origin));
-    await expect(card).toContainText("AnyMCP may use this site");
-    await expect(card).toContainText("No tools for this site yet.");
     await expect(card.getByRole("button", { name: "Teach a task here" })).toBeVisible();
 
     // the panel itself is not a website: the card steps aside
@@ -111,9 +112,9 @@ test("production build: Teach is not a dead end when Chrome hides every tab's ad
     await site.goto(`${fixture.origin}/orders`);
     const panel = await ctx.newPage();
     await panel.goto(`chrome-extension://${extId}/sidepanel.html`);
-    // home screen, with the website tab in front: "This tab" says AnyMCP cannot see it and has no access
+    // home screen, with the website tab in front: the card says how to give AnyMCP this tab (the toolbar icon)
     await site.bringToFront();
-    await expect(panel.getByRole("region", { name: "This tab" })).toContainText("cannot see which site this tab shows");
+    await expect(panel.getByRole("region", { name: "Instant MCP for this tab" })).toContainText("click the AnyMCP icon in Chrome’s toolbar");
     await panel.getByRole("button", { name: "Teach", exact: true }).click();
 
     // the open website tab is invisible to the extension (no host access yet) ...

@@ -109,3 +109,36 @@ Each entry: the decision, the alternatives rejected, the reason, and the cost.
   retries a call that certainly did not run. Every tool is served by the same HTTP handler.
 * **Cost:** a second process hop for stdio apps; a stdio app reads the token from `~/.anymcp` (same trust boundary as
   any program of the user).
+
+### D17. Instant mode: general tools the AI app drives, in the person's own tab (2026-11-28, owner decision)
+* **The decision:** the product's headline is now "AnyMCP is a Chrome extension that gives your AI app an instant MCP
+  for any website, then and there, in the tab you are on." One click on any page turns on a fixed set of general MCP
+  tools for that tab (`site_list`, `site_read`, `site_click`, `site_type`, `site_select`, `site_press_key`,
+  `site_go_to`, `site_scroll`, `site_wait_for`). Recorded tools stay, as the way to make a repeatable, reviewed tool.
+* **What it reverses, and what it keeps:**
+  * **D1** rejected "just let the model drive the browser". For Instant mode the model does choose what to click.
+    What D1 protected is kept where it still applies: the vocabulary is closed (nine tools, each performed by bundled
+    code; nothing the AI app sends is evaluated), recorded tools are unchanged, and the store's remote-code rule is
+    met because every execution path is in the package.
+  * **D9** said AnyMCP never acts in a tab the person is working in. Instant mode acts in exactly the tab the person
+    turned it on for ("then and there"); recorded tools still use their own tab.
+  * **D14** chose a typed address over `activeTab`. Instant mode adds `activeTab` (and `contextMenus` for the page
+    menu item): the toolbar icon is now handled in `action.onClicked` (instead of Chrome opening the panel by itself),
+    so a real click grants access to that one tab. Chrome keeps the grant across same-site navigation and drops it when
+    the tab moves to another site, which is exactly when an Instant session ends. Neither permission shows an install
+    warning. Recorded tools still need a permanent, typed per-site permission.
+* **Consent model (owner's choice of three):** turning Instant on for a tab is the consent; reading never asks; actions
+  that look like buying, paying, sending, posting, deleting, saving, submitting, signing up or out, a button that
+  submits a form that sends data (method other than GET), and Enter in a text area or rich text box ask in the panel
+  **every time**, bound to the element's fingerprint (the same binding rule as D4). Rejected: approving every action
+  (safest, but not "instant"); never asking.
+* **Why a fixed tool list, not per-site tools:** MCP clients read the list once when they connect and a stateless HTTP
+  server cannot tell them it changed, so per-site tools would appear only after the client reconnects. The bridge
+  therefore always lists the Instant tools and the extension decides at call time whether the site is on (D2 still
+  holds: the bridge cannot turn anything on).
+* **Honest outcomes carry over (D5):** an Instant action, once dispatched, is `unknown_outcome` if the browser goes
+  silent; it is never deduplicated by the bridge (two clicks on "Next" are two requests) and never retried by AnyMCP.
+* **Cost / residual risk:** the data-changing check is a word-and-form heuristic: an action it does not recognise runs
+  without asking (a setting that saves on change, a button with an unusual name). Page text reaches the model, so a
+  page can try to steer it (prompt injection); AnyMCP marks the text untrusted and keeps approvals and the one-site
+  boundary, but cannot stop a model from being misled. Both are in the known limitations and the threat model.

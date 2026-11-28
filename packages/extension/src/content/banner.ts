@@ -4,13 +4,13 @@
 
 let host: HTMLElement | null = null;
 
-export function showBanner(text: string, kind: "running" | "recording", onStop: () => void): void {
+export function showBanner(text: string, kind: "running" | "recording" | "instant", onStop: () => void): void {
   hideBanner();
   host = document.createElement("div");
   host.setAttribute("data-anymcp-banner", "");
   host.style.cssText = "all:initial;position:fixed;top:12px;right:12px;z-index:2147483647;";
   const root = host.attachShadow({ mode: "closed" });
-  const color = kind === "recording" ? "#b42318" : "#0b57d0";
+  const color = kind === "recording" ? "#b42318" : kind === "instant" ? "#6941c6" : "#0b57d0";
   root.innerHTML = `
     <style>
       .bar{font:600 13px/1.3 system-ui,sans-serif;display:flex;gap:10px;align-items:center;background:#fff;color:#1b1f24;

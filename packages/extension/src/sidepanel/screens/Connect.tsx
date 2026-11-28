@@ -10,9 +10,10 @@ const PRIVACY_POLICY_URL = "https://dilipna.github.io/AnyMCP/privacy-policy";
 export function DataFlowNotice() {
   return (
     <p className="muted" data-testid="data-flow-notice">
-      <strong>What your AI app receives:</strong> the tools you enable and, each time it runs one, the values that tool
-      reads from the page. Your AI app may send them to its model provider under its own policy. Nothing is sent to the
-      AnyMCP developer.{" "}
+      <strong>What your AI app receives:</strong> for a tab you turn Instant MCP on for, the text of its page each time the
+      app reads or acts there (never password or payment fields); for tools you enable, the values each run reads from
+      the page. Your AI app may send them to its model provider under its own policy. Nothing is sent to the AnyMCP
+      developer.{" "}
       <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer">Privacy policy</a>
     </p>
   );

@@ -9,6 +9,7 @@ import {
   ToolDefinitionZ,
   describeLocator,
   isCredentialQueryKey,
+  isReservedToolId,
   validateToolPolicy,
   type Condition,
   type Locator,
@@ -238,6 +239,7 @@ export function buildEntryQuery(parts: DraftQueryPart[] | undefined, params: Dra
 
 export function buildDraft(spec: DraftSpec, version: number): BuildResult {
   const errors: string[] = [];
+  if (isReservedToolId(spec.id)) errors.push(`Tool ids starting with “site_” or “anymcp_” belong to AnyMCP itself (Instant mode). Choose another id.`);
   const warnings: string[] = [];
   const params = spec.params;
   const steps: Step[] = [];

@@ -137,3 +137,41 @@ boundaries of what was built and verified.
     the recorder is back (the "AnyMCP is recording" banner returns) once the page can be used, usually well under a
     second, without waiting for slow images (checked with an image that takes 4 s). What you do before the banner
     returns is not recorded; wait for it after each new page.
+
+## Instant mode (0.2.0)
+
+33. **The real toolbar click is not automated.** Instant mode relies on Chrome's `activeTab` grant from a click on the
+    AnyMCP icon (or its right-click item). Automation cannot click Chrome's toolbar, so the browser suites and the
+    public-site evaluation use a test build with host access pre-granted, which stands in for that grant. The real
+    click path (icon → panel → Turn on; right-click → Instant on) is on the owner's manual release checklist and has
+    **not been verified yet** (Prepared but untested).
+34. **"Asks first" is a heuristic.** Approval is asked for clicks on controls whose name looks like buying, paying,
+    sending, posting, deleting, saving, submitting, signing up or out (English words), for submit buttons of forms that
+    send data (method other than GET), and for Enter in a text area or rich text box. Anything else runs without
+    asking, including a setting that saves the moment it changes (verified: `instant-webapps.spec`), a button with an
+    unusual or icon-only name, and a link that deletes something. It can also ask needlessly ("Remove filter").
+35. **Page text reaches the model.** A page can contain text written to steer an AI model (prompt injection). AnyMCP
+    marks page text untrusted and keeps the one-site boundary and the approvals, but cannot stop a model from being
+    misled into an action the heuristic does not catch (limitation 34).
+36. **Simulated input.** Clicks, typing and keys are DOM events (`isTrusted` is false). Enter does what the browser
+    would (default button or one-field form submit); Tab moves focus to the next focusable element; Escape and the
+    arrow keys are only dispatched to the page. Sites that ignore simulated events do not respond.
+37. **What a read can see.** The page is read top to bottom as text with control references, including open shadow
+    roots, closed roots of custom elements, slotted text, and same-site frames (frames: handled in code, not verified).
+    Frames from other websites are named but not read; canvas and WebGL drawings are invisible; images appear only by
+    their alt text. Very large pages are read up to about 40,000 elements; the text is returned in parts of about
+    15,000 characters (`part`). Elements hidden with `display: none`, `hidden`, `aria-hidden` or `visibility: hidden`
+    are left out, so a menu shown only on hover stays out of the reading until it is opened.
+38. **Timing.** After an action, AnyMCP waits for the page to stop changing (0.4 s of quiet, at most 2.5 s; a page that
+    starts loading within 0.6 s is waited for, up to 30 s) and then reads it. Apps that draw content later than that
+    (or right after the tab opens) can be read as "Loading…": the AI app should call `site_wait_for` or read again. A
+    navigation that starts more than 0.6 s after a click is not noticed by that call.
+39. **One call at a time,** across all sites and recorded tools (`bridge_busy` otherwise).
+40. **Sessions are short-lived by design.** Instant ends when the tab moves to another website (Chrome withdraws the
+    grant), when the tab closes, on Stop, when the extension is reloaded or updated, and when Chrome restarts. Turning
+    it on again takes another click.
+41. **Version pairing.** A bridge older than 0.2.0 does not list the Instant tools (the panel says so); an extension
+    older than 0.2.0 answers Instant calls with a clear refusal. The Instant tools are listed in every connected AI app
+    even when no site is on (they then explain how to turn one on).
+42. **Run history for Instant calls** keeps only the tool, site and outcome unless "Keep results in run history" is on;
+    the panel's "last action" note (which can contain a control's name) lives in session storage until Chrome closes.

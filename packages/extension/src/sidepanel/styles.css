@@ -66,6 +66,7 @@ main { padding: var(--s3); display: flex; flex-direction: column; gap: var(--s3)
 
 /* ---- primitives ---- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.card.instant-on { border-color: #6941c6; box-shadow: inset 4px 0 0 #6941c6; }
 .card.flat { padding: var(--s2) var(--s3); }
 .row { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }

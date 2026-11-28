@@ -165,7 +165,7 @@ export function readLink(el: Element): { text: string; url: string } | { blocked
   return { text, url: u.href };
 }
 
-function sameOriginHref(href: string, origins: string[]): boolean {
+export function sameOriginHref(href: string, origins: string[]): boolean {
   try {
     return origins.includes(new URL(href, location.href).origin);
   } catch {
@@ -307,7 +307,7 @@ export function isChecked(el: Element): boolean {
   return el instanceof HTMLInputElement ? el.checked : el.getAttribute("aria-checked") === "true";
 }
 
-const isDisabled = (el: Element) => (el as HTMLInputElement).disabled === true || el.getAttribute("aria-disabled") === "true";
+export const isDisabled = (el: Element) => (el as HTMLInputElement).disabled === true || el.getAttribute("aria-disabled") === "true";
 
 /** The text a person sees for one choice of a dropdown. */
 export function optionLabel(o: HTMLOptionElement): string {
@@ -408,7 +408,7 @@ async function fillEditable(el: HTMLElement, value: string): Promise<StepResult>
   return { ok: true };
 }
 
-async function fillElement(el: Element, value: string): Promise<StepResult> {
+export async function fillElement(el: Element, value: string): Promise<StepResult> {
   if (isEditableRoot(el)) return fillEditable(el, value);
   if (el instanceof HTMLSelectElement) return fillSelect(el, value);
   const toggle = toggleKind(el);
@@ -466,7 +466,7 @@ export function pressRefusal(el: Element, origins: string[]): string | null {
  * the key events AnyMCP does exactly what the browser would have done: click the form's default button, or submit a
  * form that has no button and at most one text field. Nothing happens if the page cancelled the key.
  */
-function pressEnter(el: HTMLElement): StepResult {
+export function pressEnter(el: HTMLElement): StepResult {
   el.scrollIntoView({ block: "center" });
   el.focus();
   const init = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true } as KeyboardEventInit;

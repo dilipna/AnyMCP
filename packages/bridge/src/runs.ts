@@ -131,7 +131,8 @@ export class RunManager {
       const env = await inflight.promise;
       return { ...env, deduplicated: true };
     }
-    if (manifest.kind === "write") {
+    // Instant actions are not deduplicated: clicking “Next” twice is two legitimate requests.
+    if (manifest.kind === "write" && !manifest.instant) {
       const prior = this.recentWrites.get(key);
       if (prior && Date.now() - prior.at < WRITE_DEDUPE_MS && (prior.status === "success" || prior.status === "unknown_outcome")) {
         return quick(
@@ -204,7 +205,7 @@ export class RunManager {
     });
     if (this.current === ctx) this.current = null;
     this.byKey.delete(ctx.key);
-    if (ctx.manifest.kind === "write") this.recentWrites.set(ctx.key, { executionId: ctx.executionId, status: env.status, at: Date.now() });
+    if (ctx.manifest.kind === "write" && !ctx.manifest.instant) this.recentWrites.set(ctx.key, { executionId: ctx.executionId, status: env.status, at: Date.now() });
     if (!this.closed) this.store.upsertRun(env);
     ctx.resolve(env);
   }
@@ -216,14 +217,16 @@ export class RunManager {
    */
   private settleByPhase(ctx: RunCtx, reasonCode: ReasonCode, message: string): void {
     if (ctx.settled) return;
-    const risky = ctx.manifest.kind === "write" && phaseIndex(ctx.phase) >= phaseIndex("approval_requested");
+    // An Instant action may run as soon as the extension receives it (most need no approval), so once dispatched its
+    // outcome is unknown unless the extension reports it.
+    const risky = ctx.manifest.kind === "write" && (ctx.manifest.instant === true || phaseIndex(ctx.phase) >= phaseIndex("approval_requested"));
     const env = makeEnvelope({
       executionId: ctx.executionId,
       tool: { id: ctx.manifest.id, version: ctx.manifest.version },
       status: risky ? "unknown_outcome" : "interrupted",
       reasonCode,
       message: risky
-        ? `${message} The action had reached the approval step, so it may or may not have happened. AnyMCP will not replay it. Check the website, then use anymcp_get_run for the extension's final record.`
+        ? `${message} ${ctx.manifest.instant ? "The browser had received the action" : "The action had reached the approval step"}, so it may or may not have happened. AnyMCP will not replay it. Check the website, then use anymcp_get_run for the extension's final record.`
         : `${message} Nothing was changed on the website. It is safe to retry.`,
       actionMayHaveOccurred: risky ? "unknown" : false,
       startedAt: ctx.startedAt,

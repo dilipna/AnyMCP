@@ -1,6 +1,6 @@
 {
   "name": "anymcp-monorepo",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "private": true,
   "description": "AnyMCP: turn approved website workflows into reusable AI tools.",
   "license": "MIT",
@@ -29,6 +29,7 @@
     "spike:lna": "tsx scripts/lna-spike.ts",
     "smoke:stdio": "tsx scripts/stdio-smoke.ts",
     "eval:public": "tsx packages/eval/src/public-sites.ts",
+    "eval:instant": "tsx packages/eval/src/instant-sites.ts",
     "package:check": "node scripts/verify-npm-package.mjs"
   },
   "devDependencies": {

@@ -92,13 +92,15 @@ const manifest = {
   name: target === "e2e" ? "AnyMCP Extension (test build)" : "AnyMCP Extension",
   short_name: "AnyMCP",
   version,
-  description: "Teach a website task once, review it, and let your AI app run it as an MCP tool. Needs the local AnyMCP bridge.",
+  description: "An instant MCP for any website, right there in your Chrome. Your AI app reads and uses the page. Needs the local AnyMCP bridge.",
   minimum_chrome_version: "116",
   icons: { 16: "icons/icon-16.png", 32: "icons/icon-32.png", 48: "icons/icon-48.png", 128: "icons/icon-128.png" },
   action: { default_title: "AnyMCP", default_icon: { 16: "icons/icon-16.png", 32: "icons/icon-32.png" } },
   side_panel: { default_path: "sidepanel.html" },
   background: { service_worker: "background.js", type: "module" },
-  permissions: ["storage", "sidePanel", "scripting", "alarms"],
+  // activeTab: clicking the toolbar icon or the page menu item lets AnyMCP use THAT tab while it stays on its site (Instant).
+  // contextMenus: the "AnyMCP: give my AI app this page" item. Neither shows a permission warning at install.
+  permissions: ["storage", "sidePanel", "scripting", "alarms", "activeTab", "contextMenus"],
   // Sites are granted ONE AT A TIME at runtime (chrome.permissions.request from a user click).
   optional_host_permissions: ["http://*/*", "https://*/*"],
   // e2e only: loopback, plus (optionally) specific hosts for an authorised external read-only check, e.g.

@@ -2,6 +2,7 @@
 
 import type { Condition, Locator, NamedCondition, Step, ToolDefinition } from "anymcp-protocol";
 import type { Binding, CommitAction, StepResult, Watch } from "../content/engine";
+import type { ActResult, CheckResult, InstantAction, PageSnapshot } from "../content/instant";
 
 // ---- service worker -> content script ----
 export type ToContent =
@@ -17,10 +18,19 @@ export type ToContent =
   | { kind: "outline" }
   | { kind: "record.start"; origin: string }
   | { kind: "record.stop" }
-  | { kind: "record.pick"; mode: "text" | "table" | "list" | "success" | null };
+  | { kind: "record.pick"; mode: "text" | "table" | "list" | "success" | null }
+  // ---- Instant mode (content/instant.ts) ----
+  | { kind: "instant.banner"; show: boolean; origin: string }
+  | { kind: "instant.read"; origin: string; find?: string; part?: number; did?: string; settleMs?: number }
+  | { kind: "instant.check"; origin: string; action: InstantAction }
+  | { kind: "instant.act"; origin: string; action: InstantAction; expected: string | null }
+  | { kind: "instant.scroll"; direction: "down" | "up" | "top" | "bottom" }
+  | { kind: "instant.wait"; text: string; timeoutMs: number };
 
 export type FromContent =
   | { kind: "content.stop"; runId: string }
+  /** The person pressed Stop on the Instant banner in this tab. */
+  | { kind: "instant.stop" }
   | { kind: "record.event"; event: unknown }
   | { kind: "record.pick.done"; pick: unknown }
   | { kind: "record.stop-requested" };
@@ -40,6 +50,13 @@ export type ContentReply =
   | { results: { id: string; passed: boolean; detail?: string }[] }
   | { terminal: TerminalHit | null }
   | { outline: string[] }
-  | { ok: true };
+  | { ok: true }
+  | PageSnapshot
+  | ActResult
+  | CheckResult
+  | { did: string }
+  | { found: boolean };
+
+export type { ActResult, CheckResult, InstantAction, PageSnapshot };
 
 export type { Condition, ToolDefinition };

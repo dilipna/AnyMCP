@@ -37,6 +37,9 @@ export type PanelRequest =
   | { type: "record.pick"; mode: PickMode }
   | { type: "record.removePick"; id: string; list: "outputs" | "signals" }
   | { type: "record.spec" }
+  /** Turn Instant on for a tab (the active tab when no id is given). */
+  | { type: "instant.start"; tabId?: number }
+  | { type: "instant.stop"; tabId: number }
   // ---- test builds only (compiled out of production) ----
   | { type: "__test.setup"; definitions: ToolDefinition[]; origins: string[] }
   | { type: "__test.state" }

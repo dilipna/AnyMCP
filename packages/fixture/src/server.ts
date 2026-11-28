@@ -734,6 +734,11 @@ for (const b of document.querySelectorAll("button[data-kind]")) b.addEventListen
         await sleep(SLOW_IMAGE_MS);
         return send(res, 200, '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#888"/></svg>', "image/svg+xml");
       }
+      if (path === "/long-list" && req.method === "GET") {
+        // a long page (Instant mode: reading in parts, scrolling): 300 items, about 20,000 characters of text
+        const items = Array.from({ length: 300 }, (_, i) => `<li>Item ${i + 1}: a synthetic line of text that makes this page long enough to scroll.</li>`).join("");
+        return send(res, 200, page("Long list", `<h1>Long list</h1><ul aria-label="Items">${items}</ul><p>End of the list.</p>`));
+      }
       if (path === "/heavy-page" && req.method === "GET") {
         return send(res, 200, page("Heavy page", `<h1>Heavy page</h1><img src="/slow-image.svg" alt="banner" width="40" height="40"><label>Note <input name="note"></label>`));
       }

@@ -35,9 +35,15 @@ export function ApprovalSheet({ req }: { req: ApprovalRequest }) {
       <div className="bar" aria-hidden="true">
         <i style={{ width: `${total > 0 ? (left / total) * 100 : 0}%` }} />
       </div>
-      <p id="ap-d" className="muted">
-        Your AI assistant asked to run <strong>{req.toolTitle}</strong> (v{req.toolVersion}) on <span className="mono">{req.origin.replace(/^https?:\/\//, "")}</span>.
-      </p>
+      {req.instant ? (
+        <p id="ap-d" className="muted">
+          Your AI assistant wants to do this on <span className="mono">{req.origin.replace(/^https?:\/\//, "")}</span> (Instant MCP). AnyMCP asks because {req.instant.reason}.
+        </p>
+      ) : (
+        <p id="ap-d" className="muted">
+          Your AI assistant asked to run <strong>{req.toolTitle}</strong> (v{req.toolVersion}) on <span className="mono">{req.origin.replace(/^https?:\/\//, "")}</span>.
+        </p>
+      )}
       <div className="action">{req.actionText}</div>
 
       <details open>
@@ -59,7 +65,7 @@ export function ApprovalSheet({ req }: { req: ApprovalRequest }) {
       </details>
 
       <Banner tone="info">
-        This approval is for <strong>this one run only</strong>. If the page, these values or the button change before the click, AnyMCP cancels it and does nothing.
+        This approval is for <strong>this one {req.instant ? "action" : "run"} only</strong>. If the page, these values or the button change before the click, AnyMCP cancels it and does nothing.
       </Banner>
       {err && <Banner tone="bad">{err}</Banner>}
       <div className="row">

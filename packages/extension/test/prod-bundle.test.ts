@@ -19,7 +19,8 @@ describe("production extension bundle", () => {
     const m = JSON.parse(read("manifest.json"));
     expect(m.manifest_version).toBe(3);
     expect(m.name).toBe("AnyMCP Extension");
-    expect(m.permissions.sort()).toEqual(["alarms", "scripting", "sidePanel", "storage"]);
+    // activeTab + contextMenus (0.2.0, Instant mode): use the ONE tab the person clicked AnyMCP on; no install warning
+    expect(m.permissions.sort()).toEqual(["activeTab", "alarms", "contextMenus", "scripting", "sidePanel", "storage"]);
     expect(m.host_permissions).toEqual([]); // no host access at install
     expect(m.optional_host_permissions).toEqual(["http://*/*", "https://*/*"]); // granted one origin at a time at runtime
     expect(m.content_scripts).toBeUndefined(); // injected on demand, never declared on all sites

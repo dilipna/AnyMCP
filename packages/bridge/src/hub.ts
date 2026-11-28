@@ -17,6 +17,7 @@ import {
   ANYMCP_VERSION,
   PROTOCOL_VERSION,
   hmacSha256Hex,
+  INSTANT_FEATURE,
   parseJsonMessage,
   randomHex,
   timingSafeEqualStr,
@@ -33,6 +34,7 @@ interface Conn {
   stage: Stage;
   extensionId: string;
   originId: string;
+  features: string[];
   nonce: string;
   queue: Promise<void>;
   helloTimer?: ReturnType<typeof setTimeout>;
@@ -93,6 +95,11 @@ export class ExtensionHub extends EventEmitter<HubEvents> {
     return this.active?.stage === "ready" && this.active.ws.readyState === 1;
   }
 
+  /** Whether the connected extension can run Instant tools (0.2.0+). False when none is connected. */
+  get supportsInstant(): boolean {
+    return this.connected && !!this.active?.features.includes(INSTANT_FEATURE);
+  }
+
   listTools(): ToolManifest[] {
     return [...this.tools.values()];
   }
@@ -130,6 +137,7 @@ export class ExtensionHub extends EventEmitter<HubEvents> {
       ws,
       stage: "hello",
       extensionId: "",
+      features: [],
       originId: origin.replace("chrome-extension://", "").replace(/\/$/, ""),
       nonce: "",
       queue: Promise.resolve(),
@@ -187,6 +195,7 @@ export class ExtensionHub extends EventEmitter<HubEvents> {
       if (msg.type !== "hello") return this.reject(conn, "bad_message", "Expected hello.");
       if (msg.extensionId !== conn.originId) return this.reject(conn, "origin_mismatch", "Extension id does not match its origin.");
       conn.extensionId = msg.extensionId;
+      conn.features = msg.features ?? [];
       if (msg.mode === "pair") {
         const r = this.pairing.consume(msg.pairingCode ?? "");
         if (!r.ok) {

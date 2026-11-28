@@ -6,80 +6,84 @@
 ## Item
 
 * **Name:** AnyMCP Extension (the manifest name)
-* **Summary (≤ 132 characters, equals the manifest `description`, 111 characters):**
-  `Teach a website task once, review it, and let your AI app run it as an MCP tool. Needs the local AnyMCP bridge.`
+* **Summary (≤ 132 characters, equals the manifest `description`, 127 characters):**
+  `An instant MCP for any website, right there in your Chrome. Your AI app reads and uses the page. Needs the local AnyMCP bridge.`
 * **Category:** Developer Tools
 * **Language:** English
 * **Visibility:** [OWNER: Unlisted for the first submission is recommended]
 
 ## Detailed description
 
-> **Teach a website task once, review it, and let your AI app run it as an MCP tool.**
+> **AnyMCP is a Chrome extension that gives your AI app an instant MCP for any website, then and there, in the tab you are on.**
 >
-> AnyMCP is for developers who use AI apps that support the Model Context Protocol (MCP), such as Claude Code. You
-> show the extension a task on a website you choose, for example "list the books in a category", review exactly
-> what the resulting tool may read and change, test it, and enable it. Your AI app can then call it and gets a
-> structured result that says whether the task really worked.
+> AnyMCP is for people who use AI apps that support the Model Context Protocol (MCP), such as Claude Code. Open any
+> website, click the AnyMCP icon and choose Turn on Instant MCP (or right-click the page). Your AI app can at once read
+> that page and click, type, choose options and move around the site, in that same tab, with your own sign-ins.
+> Nothing to record or set up per site.
 >
 > **Requires the AnyMCP bridge**, a small free program you run on your computer (Node.js 20.19 or newer). The bridge
-> is the MCP server your AI app connects to; the extension does nothing useful without it. Setup is manual: start the
+> is the MCP server your AI app connects to; the extension does nothing useful without it. Setup is once: start the
 > bridge with one command from the project's GitHub releases page, pair it with a one-time code, and add it to your AI
 > app's settings.
 >
 > **How it works**
-> 1. Start the bridge and pair it with the extension.
-> 2. Allow one website: enter its address and confirm Chrome's prompt.
-> 3. Open the site, press Teach, and do the task once. Pick what to return (a value, a list, a table).
-> 4. Review a summary generated from what AnyMCP enforces: where it runs, what it reads, what it may change, when it
->    asks for approval, how success is checked. Test it, then enable it.
-> 5. Ask your AI app to use it. Every run is listed with what happened.
+> 1. Start the bridge and pair it with the extension (once).
+> 2. On any website, click the AnyMCP icon and choose Turn on Instant MCP.
+> 3. Ask your AI app to use the site. It sees the page as text with numbered controls and uses tools such as
+>    site_read, site_click and site_type.
+> 4. For a task you repeat, you can also teach it once: it becomes its own reviewed, tested tool.
 >
 > **You stay in control**
-> * Sites are allowed one at a time; removing a site disables its tools at once.
-> * Tools that change data ask for your approval in the browser **every time**, showing the exact action and values.
-> * A visible banner and a Stop button are shown while AnyMCP works.
+> * Instant is on for one tab and one site at a time. It ends when you press Stop, close the tab or leave the site.
+> * Anything that looks like buying, paying, sending, posting, deleting, saving or submitting asks for your approval in
+>   the browser every time, showing the exact action.
+> * A visible banner with a Stop button is shown on the page while your AI app may use it.
+> * Password and payment fields are never read or filled. Your sign-ins stay in your browser.
 > * If AnyMCP cannot confirm a result it says so ("unknown outcome") and never repeats an action by itself.
-> * Password and payment fields are never recorded, read or filled. Your sign-ins stay in your browser.
 >
 > **Good to know**
-> * AnyMCP calls no AI model and has no account. Results go to the AI app you connect, which may send them to its
->   model provider under its own policy.
-> * It does not work on every website. It handles standard pages: buttons, links, text boxes, dropdowns, checkboxes,
->   rich text boxes (as plain text), lists and tables, including pages drawn by JavaScript and web components. It does
->   not support iframes, file uploads, CAPTCHAs or sign-in. If a site changes, a tool stops instead of guessing.
+> * AnyMCP calls no AI model and has no account. Page content goes to the AI app you connect, which may send it to its
+>   model provider under its own policy. Websites can contain text written to mislead AI models: AnyMCP marks page text
+>   as untrusted, but your AI app decides what to do with it.
+> * It works on ordinary web pages: text, links, buttons, text boxes, dropdowns, checkboxes, lists, tables, and pages
+>   drawn by JavaScript. Chrome does not let any extension use browser pages or the Chrome Web Store, and AnyMCP cannot
+>   see inside frames from other websites, canvas drawings, file uploads or CAPTCHAs. Some sites ignore simulated
+>   clicks and keys.
 > * Developer beta: not audited, not production software.
 >
 > AnyMCP is independent, open-source software (MIT) and is not affiliated with Google or Anthropic.
 
 ## Single purpose
 
-"Let the user teach, review and run approved website tasks as tools for their own MCP-compatible AI app."
+"Give the user's own MCP-compatible AI app tools to read and use the websites the user chooses, in the user's browser."
 
 ## Permission justifications (dashboard "Privacy practices" tab)
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the tools you create, your allowed-site list, settings, the bridge pairing and run history on your computer. |
-| `sidePanel` | The whole interface (tools, teaching, review, approval prompt, run history, settings) is the side panel. |
-| `scripting` | Injects the content script that performs a tool's steps or records a task, only into a site you allowed and only while a tool runs or you record. No content script is declared for all sites. |
+| `storage` | Saves your settings, the bridge pairing, the tools you teach, your allowed-site list and run history on your computer; remembers which tabs you turned Instant on for until Chrome closes. |
+| `sidePanel` | The whole interface (Instant MCP for this site, approval prompt, run history, teaching, settings) is the side panel. |
+| `activeTab` | When you click the AnyMCP icon or its page menu item on a tab, AnyMCP may use that one tab while it stays on that site, so you can turn Instant MCP on for it. No access to other tabs, and none at all until you click. |
+| `contextMenus` | Adds one item to the page's right-click menu: "AnyMCP: give my AI app this page (Instant MCP)". |
+| `scripting` | Injects the content script that reads the page and performs the requested click or typing, only into a tab you turned Instant on for (or a site you allowed for taught tools). No content script is declared for all sites. |
 | `alarms` | Wakes the extension every 30 seconds so it can reconnect to the bridge on your computer after Chrome suspends it. |
-| Optional host permissions `http://*/*`, `https://*/*` | **None granted at install.** Requested for **one exact site at a time** when the user enters its address under "Allow a website" and confirms Chrome's prompt. Needed to read and act on pages of the site the user chose. |
+| Optional host permissions `http://*/*`, `https://*/*` | **None granted at install.** Requested for **one exact site at a time**, only if the user chooses "Allow this site permanently" for taught tools, through Chrome's prompt. Instant mode does not need it. |
 | Host permissions (required) | **None.** |
-| Remote code | **No.** Tools are data created by the user and interpreted by a fixed set of seven operations bundled in the extension. Nothing is downloaded. |
+| Remote code | **No.** All code is bundled in the extension. The AI app can only ask for a fixed set of actions (read the page, click, type, choose, press a key, scroll, open an address on the same site), each performed by bundled code; taught tools are data interpreted by seven bundled operations. Nothing is downloaded or evaluated. |
 
-**Data usage (dashboard):** *Website content*: handled only on sites the user allowed, to provide the feature; passed
-to the bridge on the same computer and to the AI app the user connected; not collected by the publisher. *Web
-history*: not collected (the extension cannot see the addresses of tabs on sites the user did not allow).
-*Authentication information, personally identifiable information, health, financial, location, personal
-communications, user activity*: not collected. Not sold, not used for unrelated purposes, not used for
-creditworthiness. [OWNER: confirm each answer in the dashboard.]
+**Data usage (dashboard):** *Website content*: handled only in tabs the user turned Instant on for and on sites the
+user allowed, to provide the feature; passed to the bridge on the same computer and to the AI app the user connected;
+not collected by the publisher. *Web history*: not collected (the extension sees a tab's address only after the user
+clicks AnyMCP on it, or for a site the user allowed). *Authentication information, personally identifiable information,
+health, financial, location, personal communications, user activity*: not collected (password and payment fields are
+never read). Not sold, not used for unrelated purposes, not used for creditworthiness. [OWNER: confirm each answer in
+the dashboard.]
 
 **In-product disclosure and consent** (Disclosure Requirements policy). Before the user connects an AI app (the
-Connect step on first run, and Settings) the side panel states what that app will receive (the enabled tools and each
-run's values read from the page), that the app may pass them to its model provider, and that nothing reaches the
-developer, with a link to the privacy policy. Next to each tool's Enable button it says the same for that tool; enabling
-is the user's affirmative choice, per tool. Site access is requested per site through Chrome's own prompt. Both
-notices are checked by `e2e/ui-journey.spec.ts`.
+Connect step on first run, and Settings) the side panel states what that app will receive and that it may pass it to
+its model provider, with a link to the privacy policy. The Turn on Instant MCP card says, before the click, that the AI
+app can then read the page and act in that tab, and what asks first; turning it on is the user's affirmative choice, per
+tab. Next to each taught tool's Enable button it says the same for that tool.
 
 **Limited Use.** The privacy policy carries the affirmative Limited Use statement (section "Children, sale of data,
 advertising"); tick the Limited Use certification in the dashboard's Privacy practices tab.
@@ -87,15 +91,15 @@ advertising"); tick the Limited Use certification in the dashboard's Privacy pra
 **Local companion.** The extension connects to a program the user runs on the same computer (`ws://127.0.0.1`).
 Stated in the description and in the privacy policy.
 
-**Why no `tabs` or `activeTab`:** neither is needed. The user names the site to allow, and Chrome then reveals the
-addresses of that site's tabs only. This keeps the extension unable to see browsing history.
+**Why `activeTab` and not `tabs` or all-sites access:** `activeTab` gives access to one tab only after the user clicks
+AnyMCP on it, and Chrome drops it when the tab moves to another site. The extension still cannot see browsing history.
 
 ## Assets
 
 | Asset | Status |
 |---|---|
 | Icon 128×128 | in the ZIP (`icons/icon-128.png`), generated by the build |
-| Screenshots 1280×800 | 5 images, `store/screenshots/01-…05-*.png`: renders of the real extension's side-panel page with synthetic data, each labelled as a render (`scripts/store-assets.ts`). Real screenshots of the docked panel in a Chrome window are still recommended (automation cannot capture it; shot list in `docs/quick-start.md`) |
+| Screenshots 1280×800 | `store/screenshots/01-…05-*.png` are renders from an earlier version and do not show Instant mode yet. [OWNER: replace with real screenshots of the docked panel showing Turn on Instant MCP; shot list in `docs/quick-start.md`] |
 | Small promo tile 440×280 | `store/screenshots/promo-small-440x280.png` |
 | Privacy policy URL | https://dilipna.github.io/AnyMCP/privacy-policy (GitHub Pages from `docs/privacy-policy.md`; not reviewed by a lawyer) |
 | Homepage URL | https://github.com/dilipna/AnyMCP |
@@ -106,25 +110,25 @@ addresses of that site's tabs only. This keeps the extension unable to see brows
 
 ## Test instructions (dashboard "Test instructions" tab)
 
-No account or credentials are needed; everything below uses a public practice site and reads only.
+No account or credentials are needed; everything below uses a public practice site.
 
 > AnyMCP needs its local companion program (the "bridge") to do anything. To test:
 > 1. Install Node.js 20.19 or newer. In a terminal (on Windows, Command Prompt) run:
->    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz anymcp-bridge`
+>    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge`
 >    and type `y` if asked. It prints an 8-digit pairing code. Leave it running.
-> 2. Click the AnyMCP toolbar icon to open the side panel. In Getting started, step "Pair this browser", enter the
->    code and press Pair. The header shows "Bridge connected".
-> 3. Teach → Allow a website → enter `https://books.toscrape.com` → Allow this site → accept Chrome's prompt.
-> 4. Open `https://books.toscrape.com/catalogue/category/books/travel_2/index.html`. Teach → Start recording next to
->    that tab → Pick a list → click one book title → Mark a message → click the yellow "Warning!" box → Stop
->    recording → Review the tool.
-> 5. Give the tool a name, Save as draft, then Run test: the result lists the books with their links. Enable for my
->    AI assistant makes it available to an MCP client (optional; for example Claude Code, using the command shown in
->    Settings → Show the client command).
+> 2. Click the AnyMCP toolbar icon to open the side panel. In Getting started, enter the code and press Pair. The
+>    header shows "Bridge connected".
+> 3. Open `https://books.toscrape.com` in a tab, click the AnyMCP toolbar icon, and press Turn on Instant MCP. A purple
+>    banner appears on the page.
+> 4. Connect an MCP client (for example Claude Code, with the command shown in Settings → Show the client command) and
+>    ask it: "Use site_read and site_click to open the Poetry category and list the first five titles."
+> 5. Press Stop on the banner (or Turn off in the panel): the client is told Instant is off.
 > Settings → Revoke all access undoes everything. Source and documentation: https://github.com/dilipna/AnyMCP
 
 ## Likely reviewer questions
 
-Broad *optional* host patterns (requested per site at runtime), the localhost companion program, and the remote-code
-rule (answered: nothing is fetched or evaluated). Prepare `docs/demo-script.md` (public-site variant) and a short
-screencast.
+The `activeTab` + content-script combination that lets a local AI app act in a tab (answered: only a tab the user
+clicked AnyMCP on, with a visible banner and Stop, and approval before data-changing actions), the localhost companion
+program, broad *optional* host patterns (requested per site at runtime, only for taught tools), and the remote-code rule
+(answered: a fixed set of bundled actions; nothing is fetched or evaluated). Prepare a short screencast of the Instant
+flow.

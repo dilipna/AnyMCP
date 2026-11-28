@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/client/stdio";
 import { makeDraftNoteTool, makeFindOrderTool } from "anymcp-fixture/tools";
-import type { ResultEnvelope } from "anymcp-protocol";
+import { INSTANT_TOOL_NAMES, type ResultEnvelope } from "anymcp-protocol";
 import { startBridge, type BridgeHandle } from "../src/bridge";
 import { FakeExtension, okEnvelope, pairedExtension, sleep } from "./helpers";
 
@@ -98,7 +98,7 @@ describe("anymcp-bridge --stdio", () => {
     await ext.syncTools([makeFindOrderTool()]);
 
     const { client } = await stdioClient(home, bridge.mcpPort, bridge.extPort);
-    expect(await listNames(client)).toEqual(["anymcp_get_run", "anymcp_status", "find_order"]);
+    expect(await listNames(client)).toEqual(["anymcp_get_run", "anymcp_status", "find_order", ...INSTANT_TOOL_NAMES].sort());
     const find = (await client.listTools()).tools.find((t) => t.name === "find_order")!;
     expect(find.annotations?.readOnlyHint).toBe(true);
     expect(find.outputSchema).toBeTruthy();
@@ -126,11 +126,11 @@ describe("anymcp-bridge --stdio", () => {
     expect(await waitFor(() => listNames(client), (n) => n.includes("draft_customer_note"))).toContain("draft_customer_note");
     // ...and a disabled one disappears
     await ext.syncTools([makeDraftNoteTool()]);
-    expect(await waitFor(() => listNames(client), (n) => !n.includes("find_order"))).toEqual(["anymcp_get_run", "anymcp_status", "draft_customer_note"]);
+    expect(await waitFor(() => listNames(client), (n) => !n.includes("find_order"))).toEqual(["anymcp_get_run", "anymcp_status", "draft_customer_note", ...INSTANT_TOOL_NAMES].sort());
 
     // status explains the connection without revealing secrets
     const st = await client.callTool({ name: "anymcp_status", arguments: {} });
-    expect(st.structuredContent).toEqual({ extension: "connected", enabledTools: 1, bridgeVersion: expect.any(String) });
+    expect(st.structuredContent).toEqual({ extension: "connected", enabledTools: 1, instant: false, bridgeVersion: expect.any(String) });
     expect(JSON.stringify(st)).not.toContain(bridge.token());
     expect(JSON.stringify(st)).not.toContain(bridge.pairingCode());
   }, 60_000);

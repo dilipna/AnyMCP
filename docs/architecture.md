@@ -13,7 +13,7 @@ AnyMCP bridge = THE MCP SERVER (Node, packages/bridge)
    ▼
 AnyMCP extension service worker (packages/extension/src/background)
    │  re-checks: tool enabled, exact tested version (definition hash), policy, site allowed (AnyMCP grant AND Chrome permission), arguments
-   │  opens/reuses a tab it owns on the tool's site; injects the content script there only
+   │  RECORDED TOOLS: opens/reuses a tab it owns on the tool's site; injects the content script there only (Instant mode: see below)
    ▼
 content script in the allowed page: one step at a time; reads values; approval re-checked right before a data-changing action
    │
@@ -31,6 +31,33 @@ result envelope → extension → bridge → MCP client: status, reason, actionM
 * **Where rules are enforced:** arguments in the bridge *and* again in the extension; enabled/version/site/policy in
   the extension; "exactly one element" and sensitive-field refusals in the content script; approval binding in the
   extension and re-checked in the page immediately before the action. MCP tool annotations are hints only.
+
+## Instant mode (0.2.0)
+
+```
+person: toolbar icon (action.onClicked → activeTab on THAT tab) → panel "Turn on Instant MCP"   or   page right-click item
+   │  background/instant.ts: session = { tab, origin } in chrome.storage.session; banner + Stop injected; per-tab badge
+   ▼
+MCP client calls site_read / site_click / site_type / … (the bridge ALWAYS lists them: protocol/src/instant.ts)
+   │  bridge: schema check, one call at a time, never deduplicated, silence after dispatch = unknown_outcome
+   ▼
+extension: which session (`site` argument or the only one) → tab still exists and still on that origin?
+   │  content/instant.ts check: element still there? refused (secret field, private area, other site)? looks like it
+   │  changes data? → ApprovalCenter (bound to the element's fingerprint, withdrawn if it changes)
+   ▼
+content/instant.ts act → background waits for a new page (if one started) or for the page to settle → snapshot
+   │
+   ▼
+envelope { status, message (what was done), actionMayHaveOccurred, source, output: page as text, untrustedContent: true }
+```
+
+* **Snapshot:** `snapshot()` walks the DOM (open and custom-element shadow roots, slots, same-site frames), skips what is
+  hidden or marked private, writes text lines (headings `#`, list items `-`, table rows `| a | b |`) and replaces
+  every control with a token `[e12 kind "name" state]`. References live in a WeakMap for the life of the document.
+* **Sessions end** on Stop (banner or panel), tab closed, the tab's origin changing or its address becoming hidden
+  (Chrome withdrew `activeTab`), revoke-all, removing the site, or Chrome restarting (session storage).
+* **What reuses recorded-tool code:** fill, Enter and toggle semantics (`engine.ts`), sensitive-field detection,
+  approval center and sheet, run history (generic message unless results are kept).
 
 ## Components
 

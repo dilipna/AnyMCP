@@ -1,8 +1,32 @@
 # Supported capabilities (precise list)
 
-AnyMCP does **not** claim to work on every website. This is what is implemented and tested, and what is not.
+AnyMCP works on ordinary web pages in two ways: **Instant mode** (any site you turn on, no setup) and **recorded tools** (a task taught once). Neither claims to work on every website. This is what is implemented and tested, and what is not.
 
-## Tested
+## Instant mode (0.2.0): any website, no recording
+
+Turned on by the person for one tab (toolbar icon → Turn on Instant MCP, or the page's right-click item). The AI app
+then uses nine general tools on that tab's site. Evidence labels as in [compatibility.md](compatibility.md).
+
+| capability | supported | evidence |
+|---|---|---|
+| Read a page | text with headings, list items, table rows (`\| a \| b \|`), image alt text, and every control as `[e12 kind "name" state]` (links with their address, text boxes with their value, dropdowns with their choices, checkboxes with their state); `find` filters lines; parts of ~15,000 characters | Verified end to end (synthetic site, 8 public practice pages, Claude Code) |
+| Click | any visible element by reference: buttons, links, tabs, options, custom (ARIA) dropdown openers and choices, generic elements a site made clickable; waits for the page or the new page | Verified end to end |
+| Type | text inputs, text areas, rich text boxes (including editors that keep their own model); optional Enter | Verified end to end |
+| Choose | `<select>` by visible option text; checkbox, switch, option button to `true`/`false` (never a blind toggle) | Verified end to end |
+| Keys | Enter (as the browser would), Escape, Tab, ArrowDown, ArrowUp | Enter verified; others mock-level (dispatched only) |
+| Open an address | same site only; other sites refused | Verified end to end |
+| Scroll, wait for text | window or the largest scrolling box; wait up to 60 s | Verified end to end (scroll: synthetic long page, the tab really moves; wait: public pages) |
+| Pages drawn by JavaScript, single-page apps, shadow DOM | read and used | Verified end to end (synthetic SPA and web component; quotes.toscrape.com/js, AJAX table) |
+| Same-site frames | read and used | Prepared but untested |
+| Approval before data-changing actions | heuristic: see known-limitations 34 | Verified end to end (save button, chat Enter; decline and approve) |
+| Password / payment / private fields | never read or filled; no reference given | Verified end to end |
+
+Not available in Instant mode: other websites from the same session (turn Instant on there too), file uploads,
+drag-and-drop, hover-only menus, canvas/WebGL interfaces, frames from other websites, CAPTCHAs, sign-in on your behalf.
+
+## Recorded tools
+
+### Tested
 
 * **Where:** `http://127.0.0.1:<port>` — the synthetic *Acme Support Portal* fixture (this repository).
 * **Browsers:** Playwright Chromium 158 and branded Google Chrome 157.0.8103.52 on Windows 11, via the DevTools

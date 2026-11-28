@@ -2,89 +2,143 @@
 
 [![CI](https://github.com/dilipna/AnyMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/dilipna/AnyMCP/actions/workflows/ci.yml)
 
-*Teach a website task once, review it, and let your AI app run it as an MCP tool.*
+*An instant MCP for any website, right there in your Chrome.*
 
-**AnyMCP lets your AI app use website tasks that you teach once in your own Chrome and approve: a Chrome extension
-records the task, and a small local bridge offers it to your AI app as an MCP tool.**
+**AnyMCP is a Chrome extension that gives your AI app an instant MCP for any website, then and there, in the tab you
+are on.** Open a site, click the AnyMCP icon, choose **Turn on Instant MCP**, and your AI app (Claude Code or any MCP
+client) can read that page and click, type, choose options and move around the site in that same tab, with your own
+sign-ins. Nothing to record, configure or build per site. A small local bridge, set up once, is the MCP server.
 
-> **Status: developer beta**, available as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.3); not on the Chrome Web Store or the npm registry.
-> Verified on Windows 11 with Chromium 158
-> and Chrome 157 and 158, on a synthetic test site and fifteen practice pages on five public practice sites, with Claude Code as a real client; the
-> automated suites also pass on macOS and Linux in CI. It is not production software, has not
-> had a security review, and does not work on every website. See [docs/compatibility.md](docs/compatibility.md).
+> **Status: developer beta**, version 0.2.0 (release candidate, not published yet; the latest published pre-release is
+> [v0.1.2](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2), which has no Instant mode). Not on the Chrome Web
+> Store or the npm registry. Instant mode is verified on Windows 11 with Chromium 158 on a synthetic test site and on
+> eight pages of five public practice sites, with the official MCP SDK client and with Claude Code as real clients
+> ([results](eval/results/)). It is not production software and has not had a security review. "Any website" means
+> ordinary web pages; the exceptions are listed below and in [docs/known-limitations.md](docs/known-limitations.md).
 
-## The problem
+## Instant mode in 30 seconds
 
-AI apps that speak the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) can call tools, but most
-websites offer no API, and letting a model drive your browser freely is unpredictable and hard to review.
-AnyMCP sits in between: **you** show the extension a task once on a site you choose, review exactly what the
-resulting tool may read and change, test it, and enable it. Your AI app can then call it like any other MCP tool
-and gets back a structured result that says whether the task really worked.
+```
+you:      open https://books.toscrape.com  →  click the AnyMCP icon  →  Turn on Instant MCP
+          (a purple "Your AI app can use books.toscrape.com" banner with Stop appears on the page)
+you → AI: "open the Poetry category and list the first five titles"
+AI app:   site_read   → the page as text, every control numbered: [e14 link "Poetry" → /catalogue/category/books/poetry_23/index.html]
+          site_click  { ref: "e14" }  → the Poetry page, read after it loads
+AI → you: the five titles, exactly as the page shows them
+```
+
+(The reference numbers above are illustrative.) That exchange is from a real run: Claude Code, given only the Instant tools, on a page it had never seen, answered with
+the same five titles an independent reading of the page gives (`eval/results/instant-sites-*.md`).
+
+| Instant tool | What it does |
+|---|---|
+| `site_list` | Which websites you turned Instant on for (one tab each). |
+| `site_read` | The page as text: headings, paragraphs, lists, tables, and every control as `[e12 button "Search"]`. `find` filters lines; long pages come in parts. |
+| `site_click` | Clicks a control by its reference, waits for the page (or the new page) to settle, returns it. |
+| `site_type` | Replaces the text of a text box, optionally presses Enter. |
+| `site_select` | Chooses a dropdown option, or sets a checkbox, switch or option button. |
+| `site_press_key` | Enter, Escape, Tab, ArrowDown, ArrowUp. |
+| `site_go_to` | Opens an address on the same site. |
+| `site_scroll` | Scrolls, so pages that load more as you scroll show it. |
+| `site_wait_for` | Waits until some text appears. |
+
+The bridge always lists these tools, so an AI session that is already running can use a site the moment you turn it
+on. Every result is a structured envelope (status, what was done, whether an action may have happened, source address)
+and page text is marked untrusted.
+
+### What asks you first, and what never happens
+
+* **Turning Instant on is your consent** for the AI app to read and act in that one tab, on that one site. It ends
+  when you press **Stop** (on the page banner or in the panel), close the tab, or the tab leaves the site.
+* **Asks every time**, in the side panel, showing the exact action: clicks on anything that looks like buying, paying,
+  sending, posting, deleting, saving, submitting, signing up or out; a button that submits a form that sends data; and
+  Enter in a message box. The approval is bound to that element and is withdrawn if it changes.
+* **Never:** reading or filling password, payment or other secret fields; following links or forms to another website;
+  touching parts of a page marked private (`data-anymcp-ignore`); repeating an action by itself.
+* The "looks like it changes data" check is a word-and-form **heuristic** (owner decision, 2026-11-28): an action it
+  does not recognise runs without asking. Turn Instant on only for sites where you accept that.
+
+### "Any website": what that does and does not include
+
+Works on ordinary web pages (http and https). **Verified** (see Evidence): text, links, buttons, text boxes, dropdowns,
+checkboxes and option buttons, custom (ARIA) dropdowns, tables, pages drawn by JavaScript, content loaded after a click,
+single-page apps that change the address without loading a page, rich text editors that keep their own model, a
+button inside a web component's shadow root, and a sign-in page (whose password box stays off-limits). **Handled in
+code, not yet verified:** frames from the same site. **Not possible for any extension:** Chrome's own pages (`chrome://`), the Chrome Web Store, and the PDF viewer. **Not supported:** the inside of
+frames from other websites, canvas- or WebGL-drawn interfaces, file uploads, CAPTCHAs, and sites that ignore simulated
+(untrusted) clicks and keys. Signing in is yours to do: AnyMCP uses the session you already have.
+
+## The second way: teach a task once (recorded tools)
+
+For a task you repeat, you can still teach it once: AnyMCP records it, you review exactly what the tool may read and
+change, test it and enable it, and your AI app gets a fixed, named tool (for example `books_in_category`) that runs the
+same way every time in a tab AnyMCP opens, and stops if the site changes instead of guessing. Recorded tools need a
+permanent permission for their site. Details: [docs/supported-capabilities.md](docs/supported-capabilities.md).
 
 ## What it is (and is not)
 
 | Part | What it does |
 |---|---|
-| **AnyMCP extension** (Chrome, MV3) | Where tools are recorded, reviewed, tested, enabled and run, in a tab of your own signed-in browser. It is the source of truth for tools, allowed sites and approvals. |
-| **AnyMCP bridge** (Node.js program on your computer) | **The MCP server.** Your AI app connects to it over **HTTP** (127.0.0.1, bearer token) or **stdio** (the app starts it). It relays calls to the extension over an authenticated local WebSocket. Needed because an extension cannot be an MCP server by itself. |
-| **Your AI app** (an MCP client, e.g. Claude Code) | Discovers the enabled tools, calls them, and uses the results. **It supplies the model.** AnyMCP calls no AI model and needs no account or API key. |
+| **AnyMCP extension** (Chrome, MV3) | Instant MCP for the tab you choose, recorded tools, approvals, run history. Source of truth for what may run where. |
+| **AnyMCP bridge** (Node.js program on your computer) | **The MCP server.** Your AI app connects over **HTTP** (127.0.0.1, bearer token) or **stdio**. It relays calls to the extension over an authenticated local WebSocket. Needed because an extension cannot be an MCP server by itself. Set up once. |
+| **Your AI app** (an MCP client, e.g. Claude Code) | Decides what to do and calls the tools. **It supplies the model.** AnyMCP calls no AI model and needs no account or API key. |
 
-**Not** included: an "extension only" mode, automatic tool generation by AI, a hosted service, or a promise that any
-website becomes a reliable API. A tool is a fixed, reviewed recipe (seven operations: find, fill, click, press Enter,
-wait, read, check). If the site changes, the tool stops and says so instead of guessing.
+**Not** included: a hosted service, an account, or an AI model of its own.
 
 ## How a call flows
 
 ```
- AI app (MCP client)           e.g. Claude Code: "list the books in the mystery category"
-      │  MCP over HTTP (127.0.0.1 + bearer token)  or  stdio (the app starts the bridge)
+ AI app (MCP client)           "list the Poetry books"  →  site_read, site_click { ref: "e14" }
+      │  MCP over HTTP (127.0.0.1 + bearer token)  or  stdio
       ▼
- AnyMCP bridge (MCP server)    checks arguments against the tool's schema, one run at a time
+ AnyMCP bridge (MCP server)    checks the arguments against the tool's schema, one call at a time
       │  authenticated WebSocket (127.0.0.1, paired with a one-time code)
       ▼
- AnyMCP extension              tool enabled? site still allowed? definition unchanged?
-      │  opens/reuses a tab it owns, on that site only
+ AnyMCP extension              Instant on for this site's tab? element still there? looks like it changes data → ask you
+      │  acts in YOUR tab (Instant) or a tab it owns (recorded tools), on that site only
       ▼
- the website you allowed       the steps run; the result is read from the page and verified
+ the website                   the click happens; the page (or the new page) is read once it settles
       │
-      ▼  structured result: status, verification, the values read (marked untrusted), source address
+      ▼  structured result: status, what was done, the page as text (marked untrusted), source address
  back to the AI app            (and to its model provider, under that provider's policy)
 ```
 
 Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/privacy-policy.md](docs/privacy-policy.md).
 
-## Demonstrated use case
+## Evidence
 
-Read-only lookups on public pages, recorded through the real recorder and then called from MCP clients
-([report](docs/public-site-report.md), raw results in [eval/results/](eval/results/)):
+* **Instant mode, public practice sites:** 8 pages on 5 sites, nothing recorded first; 18 of 18 checks equalled an
+  independent reading of the same page (links, a search typed and submitted with Enter, quotes drawn by JavaScript, a
+  test shop, a dropdown, a sign-in page whose password box stays off-limits, text drawn 5 s after a click, a table
+  filled by a request), plus the Claude Code run above (`npm run eval:instant -- --with-claude`, results in
+  [eval/results/](eval/results/)).
+* **Instant mode, synthetic site:** `e2e/instant.spec.ts` (real Chromium, real bridge, official MCP client): turn on
+  from the panel, read, search, follow a link in the same tab, decline and approve a "Save draft note" click (the
+  site's own write log is the judge), password and payment fields off-limits, other websites refused, Stop and closing
+  the tab end it. `e2e/instant-webapps.spec.ts`: a single-page app (custom dropdown, Enter with no form, a link that
+  only changes the address), a web component's shadow-DOM button after a dropdown, checkbox and option button (results
+  equal the site's own data, in order), a rich text editor with its own model, Enter in a chat box asking first
+  (declined: nothing sent; approved: sent once, by the site's own log), and a setting that saves itself running without
+  asking (the documented limit of the heuristic).
+* **Recorded tools:** fifteen practice pages, 34/34 runs equal to an independent reading
+  ([report](docs/public-site-report.md)).
 
-* **"Books in a category"** on `books.toscrape.com`: the category is part of the address; every result comes back
-  as `{ text, url }` with the book's link. Claude Code (HTTP) returned the right titles and exact URLs.
-* **"Search hockey team seasons"** on `scrapethissite.com`: a search whose words are in the address; results are
-  table rows. Claude Code returned the right rows over **stdio** through the packaged bridge.
-* **"Quotes on a page"** on `quotes.toscrape.com/js/`: the page draws its content with JavaScript after loading.
+These show these pages work today; they say nothing about every other site.
 
-Six more practice pages pass the same way: the Web Scraper test shop, a 250-entry countries page, one book's price
-(a single value), quotes laid out in a table with no class names, quotes drawn 10 seconds after the page loads, and a
-data table on a test-automation practice site, plus two that need clicks (press Start and wait; click a year and
-read the table a request fills in; click a page number that swaps the results in place; a search form whose first dropdown reloads the page; words typed into a search box), and a large page with a 50 x 50 table. All 34 SDK-client runs on the fifteen pages equalled an independent reading of the same page or stopped safely. That shows these pages work today; it
-says nothing about other sites.
+## Quick start (about 5 minutes, once)
 
-## Quick start (about 10 minutes)
+Requirements: **Chrome ≥ 116** (Edge and Brave also pass the test suites), **Node.js ≥ 20.19**. No account or paid
+service.
 
-Requirements: **Chrome ≥ 116** (Microsoft Edge and Brave also pass the test suites), **Node.js ≥ 20.19**. No
-account or paid service.
-
-**No build needed (easiest):** from the [v0.1.3 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.3)
-download `anymcp-extension-0.1.3.zip` and unzip it (that folder is what you load in step 1). Start the bridge with one
-command; npm fetches it from the same release (type `y` if it asks to install):
+**From the 0.2.0 release** (once it is published): download `anymcp-extension-0.2.0.zip` from the
+[releases page](https://github.com/dilipna/AnyMCP/releases), unzip it, and start the bridge with one command:
 
 ```bash
-npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz anymcp-bridge
+npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge
 ```
 
-It prints a pairing code and how to connect your AI app. The bridge is not on the npm registry: use this release
-address, not a package name. To check the files first, see "Checking a download" in [SECURITY.md](SECURITY.md).
+The bridge is not on the npm registry: use this release address, not a package name. To check the files first, see
+"Checking a download" in [SECURITY.md](SECURITY.md).
 
 **From source** (needs git):
 
@@ -96,31 +150,30 @@ npm run bridge         # starts the bridge; prints a pairing code and how to con
 ```
 
 1. **Install the extension:** `chrome://extensions` → *Developer mode* → *Load unpacked* → the unzipped folder
-   (from source: `packages/extension/dist/prod`). Click the AnyMCP toolbar icon to open the side panel.
-2. **Pair:** in the side panel enter the 8-digit code the bridge printed.
+   (from source: `packages/extension/dist/prod`).
+2. **Pair:** click the AnyMCP toolbar icon to open the side panel and enter the 8-digit code the bridge printed.
 3. **Connect your AI app:** *Settings → Show the client command*. Claude Code: run the printed
    `claude mcp add --transport http anymcp … --header "Authorization: Bearer …"`. Apps that start MCP servers
    themselves (stdio): paste the printed `mcpServers` entry.
-4. **Allow a website:** *Teach → Allow a website* → paste its address (e.g. `https://books.toscrape.com`) →
-   confirm Chrome's prompt.
-5. **Try a read-only task:** open the site, *Start recording*, *Pick a list* on the results, *Mark a message* on
-   something that proves the page loaded, stop, review, test, enable. Then ask your AI app to use the tool.
+4. **Use any website:** open it, click the AnyMCP icon, press **Turn on Instant MCP** (or right-click the page →
+   *AnyMCP: give my AI app this page*). Ask your AI app to use it.
 
-The home screen's **Getting started** checklist shows which of these steps are done, and its **This site** card
-says what AnyMCP may do on the tab you are looking at (or that it cannot see that site at all). Step by step:
-[docs/quick-start.md](docs/quick-start.md). Something wrong: [docs/troubleshooting.md](docs/troubleshooting.md).
+Step by step: [docs/quick-start.md](docs/quick-start.md). Something wrong: [docs/troubleshooting.md](docs/troubleshooting.md).
 
-**Stop / update / uninstall:** Ctrl+C stops the bridge (a stdio bridge stops when its app quits). Update with
-`git pull && npm ci && npm run build`, then reload the extension. Uninstall: remove the extension, remove `anymcp`
-from your AI app's MCP settings, delete `~/.anymcp` (pairing secret and client token).
+**Stop / update / uninstall:** Stop on the page banner ends Instant for that tab; Ctrl+C stops the bridge (a stdio
+bridge stops when its app quits). Update with `git pull && npm ci && npm run build`, then reload the extension.
+Uninstall: remove the extension, remove `anymcp` from your AI app's MCP settings, delete `~/.anymcp`.
 
 ## Safety model in one paragraph
 
-You allow sites one at a time (Chrome asks you to confirm); a tool only runs on its own site, only when enabled,
-and only the exact version you tested. Tools that change data ask for approval **in the browser on every run**,
-bound to the exact action and page values; a write is never repeated automatically, and an uncertain one is
-reported as `unknown_outcome`. Password and payment fields are never recorded, read or filled. Page text returned
-to your AI app is marked untrusted. Details and the limits of all this: [docs/threat-model.md](docs/threat-model.md).
+Instant is on only for a tab you turned it on for, only on that tab's site, only until you stop it, with a banner on
+the page the whole time; Chrome's `activeTab` grant (from your click) is the only access it uses, and Chrome withdraws
+it when the tab leaves the site. Actions that look like they change data ask in the browser every time, bound to the
+exact element; password and payment fields are never read or filled; other websites are refused; an uncertain outcome
+is reported as `unknown_outcome` and never retried by AnyMCP. Page text returned to your AI app is marked untrusted, but
+**a page can still contain text written to steer an AI model**: your AI app decides what to do with what it reads, so
+keep the approvals on and watch what it does. Recorded tools keep their stricter model (reviewed recipe, per-run
+approval for every write). Details and limits: [docs/threat-model.md](docs/threat-model.md).
 
 ## Commands
 
@@ -130,8 +183,9 @@ to your AI app is marked untrusted. Details and the limits of all this: [docs/th
 | `npm run bridge` | run the bridge from source |
 | `npm test` | unit and integration tests |
 | `npm run test:e2e` | browser tests: real Chromium + built extension + bridge + MCP client (`ANYMCP_E2E_BROWSER=chrome` for branded Chrome) |
-| `npm run eval` | frozen evaluation on the synthetic fixture |
-| `npm run eval:public` | read-only validation on fifteen practice pages (five public practice sites) (`-- --with-claude` also drives Claude Code) |
+| `npm run eval` | frozen evaluation of recorded tools on the synthetic fixture |
+| `npm run eval:instant` | Instant mode on eight public practice pages (`-- --with-claude` also drives Claude Code) |
+| `npm run eval:public` | recorded tools on fifteen public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run package` | reproducible extension ZIP + npm package of the bridge in `release/` (nothing is published) |
 | `npm run package:check` | install the packed bridge outside the checkout and run it |
 
@@ -139,8 +193,8 @@ to your AI app is marked untrusted. Details and the limits of all this: [docs/th
 
 [docs/index.md](docs/index.md) lists everything. Most useful: [compatibility](docs/compatibility.md) ·
 [known limitations](docs/known-limitations.md) · [architecture](docs/architecture.md) ·
-[privacy policy](docs/privacy-policy.md) ([hosted](https://dilipna.github.io/AnyMCP/privacy-policy)) · [security](SECURITY.md) · [naming check](docs/naming-check.md) ·
-[changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md).
+[privacy policy](docs/privacy-policy.md) ([hosted](https://dilipna.github.io/AnyMCP/privacy-policy)) · [security](SECURITY.md) ·
+[decisions](docs/decisions.md) · [naming check](docs/naming-check.md) · [changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md).
 
 ## Licence
 

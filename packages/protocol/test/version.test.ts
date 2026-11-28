@@ -19,7 +19,7 @@ describe("one version, one name everywhere", () => {
   it("the product names are used consistently", () => {
     expect(PRODUCT_NAME).toBe("AnyMCP");
     expect(EXTENSION_DISPLAY_NAME).toBe("AnyMCP Extension");
-    expect(PRODUCT_STATEMENT).toBe("Teach a website task once, review it, and let your AI app run it as an MCP tool.");
+    expect(PRODUCT_STATEMENT).toBe("An instant MCP for any website, right there in your Chrome.");
     const readme = readFileSync(resolve(root, "README.md"), "utf8");
     expect(readme).toContain(PRODUCT_STATEMENT);
     expect(readme).not.toMatch(/SiteTools/i); // the old working name must not survive anywhere user-facing

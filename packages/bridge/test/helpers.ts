@@ -36,6 +36,8 @@ export class FakeExtension {
   secret = "";
   private waiters: { type: string; resolve: (m: BridgeToExt) => void }[] = [];
   closed = false;
+  /** What the extension says it can do in hello (0.2.0 sends ["instant"]; older ones send nothing). */
+  features: string[] | undefined = undefined;
 
   constructor(readonly bridge: BridgeHandle, readonly id: string = EXT_ID, readonly origin: string = `chrome-extension://${id}`) {}
 
@@ -85,13 +87,13 @@ export class FakeExtension {
   }
 
   async pair(code: string): Promise<void> {
-    this.send({ type: "hello", protocol: 1, extensionId: this.id, extensionVersion: "test", mode: "pair", pairingCode: code });
+    this.send({ type: "hello", protocol: 1, extensionId: this.id, extensionVersion: "test", mode: "pair", pairingCode: code, ...(this.features ? { features: this.features } : {}) });
     await this.waitFor("ready");
   }
 
   async auth(secret: string): Promise<void> {
     this.secret = secret;
-    this.send({ type: "hello", protocol: 1, extensionId: this.id, extensionVersion: "test", mode: "auth" });
+    this.send({ type: "hello", protocol: 1, extensionId: this.id, extensionVersion: "test", mode: "auth", ...(this.features ? { features: this.features } : {}) });
     await this.waitFor("ready");
   }
 
@@ -107,8 +109,9 @@ export class FakeExtension {
   }
 }
 
-export async function pairedExtension(bridge: BridgeHandle, id = EXT_ID): Promise<FakeExtension> {
+export async function pairedExtension(bridge: BridgeHandle, id = EXT_ID, features?: string[]): Promise<FakeExtension> {
   const ext = new FakeExtension(bridge, id);
+  ext.features = features;
   await ext.open();
   await ext.pair(bridge.pairingCode());
   return ext;

@@ -3,7 +3,41 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
-## 0.1.3 — release candidate (not yet published; date set on publication)
+## 0.2.0 — release candidate (not yet published; date set on publication)
+
+**Instant MCP for any website.** The headline changes to: *AnyMCP is a Chrome extension that gives your AI app an
+instant MCP for any website, then and there, in the tab you are on* (owner decision, 2026-11-28; `docs/decisions.md`
+D17). This is the build intended for the Chrome Web Store, instead of 0.1.3, which was never published; every 0.1.3
+change below is part of 0.2.0.
+
+* **Instant mode.** On any page, click the AnyMCP icon and **Turn on Instant MCP** (or right-click the page →
+  *AnyMCP: give my AI app this page*). Your AI app can at once use nine general tools on that tab's site:
+  `site_list`, `site_read` (the page as text, every control numbered like `[e12 button "Search"]`), `site_click`,
+  `site_type`, `site_select`, `site_press_key`, `site_go_to`, `site_scroll`, `site_wait_for`. Nothing is recorded or
+  set up per site; they act in that same tab, with your sign-ins.
+* **Consent once per tab; approval for actions that look like they change data.** Turning Instant on is the consent.
+  Reading never asks. Clicks on controls named like buying, paying, sending, posting, deleting, saving, submitting or
+  signing up/out, submit buttons of forms that send data, and Enter in a text area or rich text box ask in the panel
+  every time, bound to that element. Password, payment and private fields are never read or filled; other websites are
+  refused. A purple banner with **Stop** stays on the page; Instant ends on Stop, when the tab closes or leaves the site.
+* **Data:** in Instant mode the text of the page in a tab you turned on is given to your AI app each time it reads or
+  acts there (privacy policy, "Instant mode"). Run history keeps only the tool, site and outcome unless you keep results.
+* **Permissions:** adds `activeTab` (a click on the AnyMCP icon or its menu item lets AnyMCP use that one tab while it
+  stays on its site) and `contextMenus` (the page menu item). Neither shows an install warning. The toolbar icon now
+  opens the panel from the extension's click handler, so that the click grants `activeTab`.
+* **Bridge:** always lists the Instant tools, so a running AI session can use a site the moment it is turned on; never
+  deduplicates Instant actions; reports an action whose browser went silent as `unknown_outcome`. Page text is returned
+  as plain text between markers, flagged untrusted. `anymcp_status` says whether the connected extension has Instant.
+* **Compatibility:** extension and bridge must both be 0.2.0 for Instant mode. A 0.2.0 bridge with an older extension
+  answers Instant calls with a clear refusal; a 0.2.0 extension with an older bridge says so in the panel. Recorded
+  tools work across 0.1.2–0.2.0. Recorded tool ids may no longer start with `site_` or `anymcp_`.
+* **Panel:** the home screen leads with **This site** (Turn on / Turn off, last action), lists every tab Instant is on
+  for, and shows "AI using <site>" with Stop in the header while an Instant call runs. **Getting started** is four steps.
+* **Evidence:** `e2e/instant.spec.ts` (6) and `e2e/instant-webapps.spec.ts` (4) in real Chromium; eight pages on five
+  public practice sites, 18/18 checks equal to an independent reading, and Claude Code with only the Instant tools
+  (`npm run eval:instant -- --with-claude`, `eval/results/instant-sites-2026-11-28T09-55-24`).
+
+## 0.1.3 — release candidate, superseded by 0.2.0 (never published)
 
 The build intended for the Chrome Web Store (instead of 0.1.2). Extension and bridge 0.1.2 and 0.1.3 work together
 (same protocol version; the bridge's code is unchanged since 0.1.2, only the version it reports). Tools recorded with 0.1.3 can carry a new

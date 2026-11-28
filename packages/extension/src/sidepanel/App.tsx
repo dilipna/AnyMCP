@@ -8,7 +8,7 @@ import { Settings } from "./screens/Settings";
 import { Tools } from "./screens/Tools";
 import { HereCard } from "./Here";
 import { SetupChecklist } from "./Setup";
-import { Loading } from "./ui";
+import { Loading, originLabel } from "./ui";
 
 type View = "tools" | "record" | "runs" | "settings";
 const TABS: { id: View; label: string }[] = [
@@ -65,7 +65,18 @@ export function App() {
               </button>
             </>
           )}
-          {!state.active && state.recording?.status === "recording" && (
+          {!state.active && state.instant.busy && (
+            <>
+              <span className={`pill ${awaiting ? "warn" : "run"}`}>
+                <span className="dot" aria-hidden="true" />
+                {awaiting ? "Needs your approval" : `AI using ${state.instant.busy.origin ? originLabel(state.instant.busy.origin) : "a site"}`}
+              </span>
+              <button type="button" className="btn danger small" onClick={() => void call({ type: "run.stop" })}>
+                Stop
+              </button>
+            </>
+          )}
+          {!state.active && !state.instant.busy && state.recording?.status === "recording" && (
             <span className="pill run"><span className="dot" aria-hidden="true" />Recording</span>
           )}
         </div>
@@ -93,8 +104,8 @@ export function App() {
                 <button type="button" className="btn small" onClick={() => void call({ type: "reconnect" })}>Reconnect now</button>
               </div>
             )}
-            {!selected && <SetupChecklist state={state} nav={{ record: () => setView("record"), settings: () => setView("settings") }} />}
             {!selected && <HereCard state={state} openTool={setSelected} goTeach={() => setView("record")} />}
+            {!selected && <SetupChecklist state={state} nav={{ record: () => setView("record"), settings: () => setView("settings") }} />}
             <Tools state={state} selected={selected} setSelected={setSelected} goRecord={() => setView("record")} />
           </>
         )}

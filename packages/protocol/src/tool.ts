@@ -220,6 +220,8 @@ export interface ToolManifest {
   input: ObjectSchema;
   /** Advertised output schema. `required` is relaxed to what a valid empty result also contains. */
   output: ObjectSchema;
+  /** An Instant-mode tool (protocol/src/instant.ts); absent for recorded tools. */
+  instant?: boolean;
 }
 
 /**

@@ -7,13 +7,14 @@
 //  - nothing consequential is retried automatically
 
 import "../shared/zod-init";
-import { ANYMCP_VERSION, newExecutionId, toolDefinitionHash, type ResultEnvelope, type RunRecord } from "anymcp-protocol";
+import { ANYMCP_VERSION, isInstantToolName, newExecutionId, toolDefinitionHash, type ResultEnvelope, type RunRecord } from "anymcp-protocol";
 import type { FromContent } from "../shared/messages";
 import { REQUEST_TAG, type PanelRequest, type PanelResponse, type TabCandidate } from "../shared/panel-api";
 import { isTrustedPanelSender } from "../shared/sender";
 import type { HereView, PanelState, TestOutcomeView } from "../shared/types";
 import { ApprovalCenter } from "./approvals";
 import { BridgeClient, DEFAULT_BRIDGE_URL } from "./bridge-client";
+import { InstantManager, closedToExtensions } from "./instant";
 import { Orchestrator } from "./orchestrator";
 import { RecordingManager } from "./recording";
 import * as store from "./storage";
@@ -56,9 +57,13 @@ const TEST_HOOKS_STARTED = () => (TEST_HOOKS ? TEST_HOOKS.startedAt : 0);
 const panelPorts = new Set<chrome.runtime.Port>();
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
 let lastTest: TestOutcomeView | null = null;
+/** Why the last right-click "give my AI app this page" did not work (shown once in the panel). */
+let instantNotice: string | null = null;
 
 /** The active tab, as far as Chrome reveals it (only sites AnyMCP may access have a visible address). */
 async function hereView(grants: Record<string, unknown>): Promise<HereView> {
+  // The address is visible when the person allowed the site, or when they clicked AnyMCP's toolbar icon or menu item
+  // on this tab (Chrome's activeTab grant, kept while the tab stays on that site).
   try {
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     if (!tab) return { kind: "other" };
@@ -67,7 +72,8 @@ async function hereView(grants: Record<string, unknown>): Promise<HereView> {
     const u = new URL(url);
     if (u.protocol !== "https:" && u.protocol !== "http:") return { kind: "other" };
     const owned = Object.values(await getOwnedTabs()).includes(tab.id ?? -1);
-    return { kind: "site", origin: u.origin, allowed: !!grants[u.origin], anymcpTab: owned };
+    const instantOn = tab.id !== undefined && !!(await instant.sessionFor(tab.id));
+    return { kind: "site", tabId: tab.id ?? -1, origin: u.origin, allowed: !!grants[u.origin], anymcpTab: owned, instant: instantOn, closed: closedToExtensions(u) };
   } catch {
     return { kind: "other" };
   }
@@ -89,7 +95,21 @@ async function buildState(): Promise<PanelState> {
     recording,
     lastTest,
     here,
+    instant: {
+      sessions: await instant.views(),
+      busy: instant.busy ? { tool: instant.busy.tool, origin: instant.busy.origin } : null,
+      bridgeSupports: bridge.connected ? bridgeHasInstant() : null,
+      notice: instantNotice,
+    },
   };
+}
+
+/** Bridges before 0.2.0 do not list the Instant tools. */
+function bridgeHasInstant(): boolean {
+  const v = bridge.view().bridgeVersion;
+  if (!v) return false;
+  const [maj = 0, min = 0] = v.split(".").map((n) => Number.parseInt(n, 10));
+  return maj > 0 || min >= 2;
 }
 
 function broadcast() {
@@ -121,9 +141,14 @@ const recordingMgr = new RecordingManager(broadcast);
 
 const bridge: BridgeClient = new BridgeClient({
   onRunRequest: (m) => {
+    if (isInstantToolName(m.toolId)) {
+      void instant.handle(m).then((env) => bridge.sendResult(env));
+      return;
+    }
     void orchestrator.start({ executionId: m.executionId, toolId: m.toolId, version: m.version, definitionHash: m.definitionHash, args: m.args, trigger: "mcp" });
   },
   onRunCancel: (m) => {
+    instant.cancel(m.executionId);
     if (orchestrator.active?.req.executionId === m.executionId) orchestrator.stop(m.reason === "bridge_shutdown" ? "bridge_shutdown" : "client_cancelled");
   },
   onReady: () => {
@@ -137,6 +162,7 @@ const bridge: BridgeClient = new BridgeClient({
     // An approval prompt that can no longer be answered over the bridge is withdrawn: never leave a stale prompt armed.
     const a = orchestrator.active;
     if (a && a.req.trigger === "mcp" && a.record.state === "awaiting_approval") orchestrator.stop("bridge_shutdown");
+    if (approvals.current()?.instant) instant.cancelBusy();
   },
   onChange: broadcast,
 });
@@ -150,6 +176,14 @@ const orchestrator: Orchestrator = new Orchestrator({
   setBadge,
 });
 
+const instant: InstantManager = new InstantManager({
+  approvals,
+  sendEvent: (id, phase, detail) => bridge.sendEvent(id, phase, detail),
+  onChange: broadcast,
+  setBadge,
+  otherRunActive: () => !!orchestrator.active,
+});
+
 async function recoverInterrupted() {
   if (orchestrator.active) return;
   const runs: RunRecord[] = await store.getRuns();
@@ -159,13 +193,38 @@ async function recoverInterrupted() {
 }
 
 async function startup() {
-  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
+  // The toolbar icon is handled in action.onClicked (below) instead of Chrome opening the panel by itself: only a real
+  // click event gives AnyMCP Chrome's activeTab grant on the tab the person is looking at (Instant mode).
+  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => undefined);
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create(
+      { id: INSTANT_MENU, title: "AnyMCP: give my AI app this page (Instant MCP)", contexts: ["page", "frame", "selection", "link", "editable", "image"] },
+      () => void chrome.runtime.lastError,
+    );
+  });
   await chrome.alarms.create("anymcp-keepalive", { periodInMinutes: 0.5 });
   await recoverInterrupted();
   await bridge.init();
 }
 
 // ---------------------------------------------------------------- listeners (top level, synchronous)
+const INSTANT_MENU = "anymcp-instant";
+
+// Toolbar icon: open the panel (this must happen inside the click), which then shows what AnyMCP can do on this tab.
+chrome.action.onClicked.addListener((tab) => {
+  if (tab.windowId !== undefined) void chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => undefined);
+  broadcast();
+});
+
+// Right-click on any page, "AnyMCP: give my AI app this page": Instant on for this tab, right away.
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== INSTANT_MENU || !tab || tab.id === undefined) return;
+  if (tab.windowId !== undefined) void chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => undefined);
+  void instant.start(tab.id).then((r) => {
+    instantNotice = r.ok ? null : r.error;
+    broadcast();
+  });
+});
 chrome.runtime.onInstalled.addListener(() => void startup());
 chrome.runtime.onStartup.addListener(() => void startup());
 chrome.alarms.onAlarm.addListener((a) => {
@@ -181,11 +240,15 @@ chrome.runtime.onConnect.addListener((port) => {
 
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   void recordingMgr.onTabUpdated(tabId, info.status, tab.url);
+  void instant.onTabUpdated(tabId, info, tab);
   if (tab.active && (info.url || info.status === "complete")) broadcast(); // "This site" follows the active tab
 });
 chrome.tabs.onActivated.addListener(() => broadcast());
 chrome.windows.onFocusChanged.addListener(() => broadcast());
-chrome.tabs.onRemoved.addListener((tabId) => void recordingMgr.onTabRemoved(tabId));
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void recordingMgr.onTabRemoved(tabId);
+  void instant.onTabRemoved(tabId);
+});
 
 chrome.runtime.onMessage.addListener((msg: unknown, sender, sendResponse: (r: PanelResponse) => void) => {
   const m = msg as { [REQUEST_TAG]?: true; req?: PanelRequest } & Partial<FromContent>;
@@ -201,7 +264,8 @@ chrome.runtime.onMessage.addListener((msg: unknown, sender, sendResponse: (r: Pa
   // ---- from one of our content scripts ----
   if (sender.id === chrome.runtime.id && sender.tab && m && "kind" in m) {
     const c = m as FromContent;
-    if (c.kind === "content.stop") {
+    if (c.kind === "instant.stop") void instant.stop(sender.tab.id!);
+    else if (c.kind === "content.stop") {
       if (orchestrator.active?.req.executionId === c.runId) orchestrator.stop("user_stopped");
     } else if (c.kind === "record.event") void recordingMgr.onEvent(c.event as never, sender.tab.id);
     else if (c.kind === "record.pick.done") void recordingMgr.onPick(c.pick as never, sender.tab.id);
@@ -244,6 +308,7 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
     // ---- complete revocation: tools off, site access removed, bridge unpaired, token rotated ----
     case "revoke.all": {
       orchestrator.stop("user_stopped");
+      await instant.stopAll();
       await store.disableAllTools();
       const grants = await store.getGrants();
       for (const origin of Object.keys(grants)) await chrome.permissions.remove({ origins: [`${origin}/*`] }).catch(() => false);
@@ -264,6 +329,7 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
     case "origin.revoke": {
       await chrome.permissions.remove({ origins: [`${req.origin}/*`] }).catch(() => false);
       await store.removeGrant(req.origin);
+      for (const s of await instant.sessions()) if (s.origin === req.origin) await instant.stop(s.tabId);
       for (const row of await store.listToolRows()) if (row.origins.includes(req.origin)) await store.disableTool(row.id);
       await syncIfConnected();
       return ok();
@@ -282,7 +348,7 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
       return ok({ hash });
     }
     case "tool.test": {
-      if (orchestrator.active) return fail("A run is already in progress.");
+      if (orchestrator.active || instant.busy) return fail("A run is already in progress.");
       const v = await store.getToolVersion(req.id, req.version);
       if (!v) return fail("That tool version does not exist.");
       const env = await orchestrator.start({ executionId: newExecutionId(), toolId: req.id, version: req.version, args: req.args, trigger: "test" });
@@ -308,6 +374,7 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
 
     // ---- runs / approvals ----
     case "run.stop": {
+      instant.cancelBusy();
       const r = orchestrator.stop("user_stopped");
       return ok(r);
     }
@@ -351,8 +418,9 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
       return ok(tabs.filter((t) => !t.url && !t.pendingUrl).length);
     }
     case "record.start": {
-      if (orchestrator.active) return fail("Wait for the running tool to finish before recording.");
+      if (orchestrator.active || instant.busy) return fail("Wait for the running tool to finish before recording.");
       if (Object.values(await getOwnedTabs()).includes(req.tabId)) return fail("That is a tab AnyMCP uses to run tools. Open the website in a tab of your own and record there.");
+      if (await instant.sessionFor(req.tabId)) return fail("Instant MCP is on for that tab. Turn it off for that tab first, then record there.");
       const r = await recordingMgr.start(req.tabId);
       return r.ok ? ok() : fail(r.error);
     }
@@ -376,6 +444,24 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
     }
     case "record.spec":
       return ok(await recordingMgr.toSpec());
+
+    // ---- Instant mode ----
+    case "instant.start": {
+      let tabId = req.tabId;
+      if (tabId === undefined) {
+        const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        tabId = tab?.id;
+      }
+      if (tabId === undefined) return fail("There is no tab to use.");
+      const r = await instant.start(tabId);
+      instantNotice = null;
+      broadcast();
+      return r.ok ? ok({ origin: r.origin }) : fail(r.error);
+    }
+    case "instant.stop":
+      await instant.stop(req.tabId);
+      broadcast();
+      return ok();
 
     default:
       return fail("Unknown request.");

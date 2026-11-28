@@ -1,4 +1,4 @@
-// "Getting started": the five steps from installing to a first real result, each with its live status.
+// "Getting started": the four steps from installing to a first real result, each with its live status.
 // Every status is derived from real state (bridge connection, grants, enabled tools, runs) — nothing is assumed.
 
 import type { PanelState } from "../shared/types";
@@ -30,21 +30,14 @@ export function setupSteps(state: PanelState, nav: { record: () => void; setting
       action: { label: "Show how", go: nav.settings },
     },
     {
-      title: "Allow a website",
-      done: state.grants.length > 0,
-      todo: "Choose the one site AnyMCP may use. Chrome asks you to confirm. You can remove it any time.",
-      action: { label: "Allow a website", go: nav.record },
-    },
-    {
-      title: "Teach, test and enable a tool",
-      done: state.tools.some((t) => t.enabledVersion !== null),
-      todo: "Do a task once on that site (start with something read-only, like a search), review what the tool may read and change, test it, then enable it.",
-      action: { label: "Teach a workflow", go: nav.record },
+      title: "Turn on Instant MCP on a website",
+      done: state.instant.sessions.length > 0 || state.runs.some((r) => r.toolId.startsWith("site_")) || state.tools.some((t) => t.enabledVersion !== null),
+      todo: "Open any website in a tab, click the AnyMCP icon in Chrome's toolbar, and choose Turn on Instant MCP (or right-click the page and choose AnyMCP). Your AI app can use it at once.",
     },
     {
       title: "Ask your AI assistant to use it",
       done: state.runs.some((r) => r.trigger === "mcp"),
-      todo: "Ask your assistant to do the task. Each run appears under Runs with what happened and whether it was verified.",
+      todo: "Ask your assistant to do something on that site, for example: “use site_read and tell me what this page offers”. Each call appears under Runs.",
     },
   ];
 }
@@ -57,8 +50,8 @@ export function SetupChecklist({ state, nav }: { state: PanelState; nav: { recor
     <section className="card" aria-labelledby="setup-h">
       <h2 id="setup-h">Getting started</h2>
       <p className="muted">
-        {steps.filter((s) => s.done).length} of {steps.length} done. AnyMCP lets your AI assistant run website tasks you taught and approved; it does not
-        call an AI model itself.
+        {steps.filter((s) => s.done).length} of {steps.length} done. AnyMCP gives your AI assistant an MCP for any website you turn on, right in your own Chrome; it
+        does not call an AI model itself.
       </p>
       <ol className="plain setup">
         {steps.map((s, i) => (

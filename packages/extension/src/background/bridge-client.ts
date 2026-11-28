@@ -12,6 +12,7 @@ import {
   ANYMCP_VERSION,
   PROTOCOL_VERSION,
   hmacSha256Hex,
+  INSTANT_FEATURE,
   parseJsonMessage,
   randomHex,
   toToolManifest,
@@ -111,7 +112,7 @@ export class BridgeClient {
           clearTimeout(timer);
           resolve({ ok: false, error: "The bridge closed the connection." });
         };
-        this.sendRaw(ws, { type: "hello", protocol: PROTOCOL_VERSION, extensionId: chrome.runtime.id, extensionVersion: ANYMCP_VERSION, mode: "pair", pairingCode: code.replace(/\s+/g, "") });
+        this.sendRaw(ws, { type: "hello", protocol: PROTOCOL_VERSION, extensionId: chrome.runtime.id, extensionVersion: ANYMCP_VERSION, features: [INSTANT_FEATURE], mode: "pair", pairingCode: code.replace(/\s+/g, "") });
       });
       if (!result.ok) {
         this.closeSocket();
@@ -213,7 +214,7 @@ export class BridgeClient {
     ws.onmessage = (ev) => void this.onMessage(ev.data, pairing);
     ws.onclose = () => this.onClosed();
     ws.onerror = () => undefined;
-    this.sendRaw(ws, { type: "hello", protocol: PROTOCOL_VERSION, extensionId: chrome.runtime.id, extensionVersion: ANYMCP_VERSION, mode: "auth" });
+    this.sendRaw(ws, { type: "hello", protocol: PROTOCOL_VERSION, extensionId: chrome.runtime.id, extensionVersion: ANYMCP_VERSION, features: [INSTANT_FEATURE], mode: "auth" });
   }
 
   private onClosed() {

@@ -68,7 +68,7 @@ try {
   );
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
   await client.close();
-  check("serves MCP over stdio from the installed package", JSON.stringify(names) === JSON.stringify(["anymcp_get_run", "anymcp_status"]), names.join(", "));
+  check("serves MCP over stdio from the installed package", JSON.stringify(names) === JSON.stringify(["anymcp_get_run", "anymcp_status", "site_click", "site_go_to", "site_list", "site_press_key", "site_read", "site_scroll", "site_select", "site_type", "site_wait_for"]) /* bridge tools + the always-listed Instant tools (0.2.0) */, names.join(", "));
 } finally {
   rmSync(dir, { recursive: true, force: true });
   rmSync(home, { recursive: true, force: true });

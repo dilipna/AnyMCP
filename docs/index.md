@@ -4,13 +4,13 @@ Start with the [README](https://github.com/dilipna/AnyMCP#readme). Then, by ques
 
 | If you want to know… | Read |
 |---|---|
-| How do I install it and make a first tool? | [quick-start.md](quick-start.md) · [troubleshooting.md](troubleshooting.md) |
+| How do I install it and give my AI app a website (Instant MCP)? | [quick-start.md](quick-start.md) · [troubleshooting.md](troubleshooting.md) |
 | What has been tested where, and with which AI apps? | [compatibility.md](compatibility.md) (evidence labels) |
 | What exactly works, and what doesn't? | [supported-capabilities.md](supported-capabilities.md) · [known-limitations.md](known-limitations.md) |
 | How is it built, and why those choices? | [architecture.md](architecture.md) · [decisions.md](decisions.md) |
 | What data goes where? | [privacy-policy.md](privacy-policy.md) (hosted at https://dilipna.github.io/AnyMCP/privacy-policy) |
 | Is it safe? What isn't it protected against? | [threat-model.md](threat-model.md) · [SECURITY.md](https://github.com/dilipna/AnyMCP/blob/main/SECURITY.md) |
-| What was measured, and how? | [public-site-report.md](public-site-report.md) · [evaluation-protocol.md](evaluation-protocol.md) → `eval/results/` |
+| What was measured, and how? | [public-site-report.md](public-site-report.md) · [evaluation-protocol.md](evaluation-protocol.md) → `eval/results/` (Instant mode: `instant-sites-*`, from `npm run eval:instant`) |
 | How does it differ from existing projects? | [comparison.md](comparison.md) (every cell tagged V-doc / V-code / M / U) |
 | What must happen before it's published? | [release-checklist.md](release-checklist.md) · [manual-release-test.md](manual-release-test.md) (a person, before each store submission) · [naming-check.md](naming-check.md) |
 | Store submission material | [store/listing.md](https://github.com/dilipna/AnyMCP/blob/main/store/listing.md) · [privacy-policy.md](privacy-policy.md) |

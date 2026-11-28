@@ -64,6 +64,17 @@ never uses the primary profile; browser-to-mcp supports no logins; the real-prof
 or unreviewed actions. AnyMCP runs in the user's real profile (in a tab it owns), which makes signed-in sites
 usable but also means the blast radius is the user's real sessions. That trade-off is stated, not hidden.
 
+**Since 0.2.0 (Instant mode, 2026-11-28): AnyMCP is now also in the "generic actions in your own browser" group.**
+Instant mode gives the AI app general tools (read the page, click, type, choose, keys, open an address, scroll, wait)
+on any site the person turns on, like the real-profile bridges above (BrowserMCP, Claude in Chrome, Playwright MCP's
+extension mode, hangwin/mcp-chrome). The cells above describe those projects as read on 2026-11-11 and were not
+re-checked for this change. Design differences of Instant mode, **not claims of better safety or reliability** (no
+head-to-head comparison was run): access starts from a click on one tab and covers that tab's site only (Chrome's
+`activeTab`; no permission for all sites); the tool list is fixed and always present, and the site is chosen per call;
+actions that look like they change data ask in the browser every time, by a heuristic that can miss things (known
+limitation 34); password and payment fields are never read; the page is given to the model as text with numbered
+controls, not as screenshots. The reviewed, typed tools of Improvement 2 remain as the second way.
+
 **Not claimed.** "First", "best", "most secure", "state of the art", "more reliable". No head-to-head benchmark
 was run, so no performance comparison is made. Both overlapping projects ship result verification too — it is
 not an AnyMCP differentiator.

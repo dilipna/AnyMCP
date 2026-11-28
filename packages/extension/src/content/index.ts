@@ -5,6 +5,7 @@
 import type { ContentReply, FromContent, PingResult, ToContent } from "../shared/messages";
 import { hideBanner, showBanner } from "./banner";
 import { NO_WATCH, captureOutline, commit, evalConditions, peekBinding, prepareCommit, runStep, terminalNow, type RunContext } from "./engine";
+import { act, check, scroll, settle, snapshot, waitForText } from "./instant";
 import { startRecording, stopRecording, setPickMode, isRecording } from "./recorder";
 
 declare global {
@@ -66,6 +67,24 @@ if (!window.__anymcpContent) {
         case "record.pick":
           setPickMode(raw.mode);
           return sendResponse({ ok: true });
+
+        // ---- Instant mode ----
+        case "instant.banner":
+          if (raw.show) {
+            if (!run && !isRecording()) showBanner(`Your AI app can use ${location.host} (AnyMCP Instant)`, "instant", () => post({ kind: "instant.stop" }));
+          } else if (!run && !isRecording()) hideBanner();
+          return sendResponse({ ok: true });
+        case "instant.read":
+          if (raw.settleMs) await settle(raw.settleMs);
+          return sendResponse(snapshot(raw.origin, { find: raw.find, part: raw.part, did: raw.did }));
+        case "instant.check":
+          return sendResponse(check(raw.action, raw.origin));
+        case "instant.act":
+          return sendResponse(await act(raw.action, raw.origin, raw.expected));
+        case "instant.scroll":
+          return sendResponse({ did: await scroll(raw.direction) });
+        case "instant.wait":
+          return sendResponse({ found: await waitForText(raw.text, raw.timeoutMs) });
       }
     })();
     return true; // async response

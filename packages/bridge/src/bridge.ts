@@ -85,6 +85,7 @@ export async function startBridge(opts: BridgeOptions = {}): Promise<BridgeHandl
   const handler = createBridgeMcpHandler(hub, runs, () => ({
     extension: hub.connected ? "connected" : store.state.extension ? "paired_not_connected" : "not_paired",
     enabledTools: hub.listTools().length,
+    instant: hub.supportsInstant,
     bridgeVersion: ANYMCP_VERSION,
   }));
   const httpServer: Server = createMcpHttpServer({

@@ -35,4 +35,6 @@ export interface ApprovalRequest {
   bindingHash: string;
   requestedAt: string;
   expiresAt: string;
+  /** An Instant-mode action (no recorded tool): the sheet explains why this one action asks. */
+  instant?: { reason: string };
 }

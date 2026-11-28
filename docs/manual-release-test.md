@@ -1,8 +1,9 @@
 # Manual release test (a person, in a real Chrome window)
 
 Run this before every Chrome Web Store submission, on the exact build that will be submitted. It covers what the
-automated suites cannot: Chrome's own "allow this site" prompt, the side panel docked in a real window, and a real AI
-app set up by hand. About 40 minutes. Write the result of each step in the table at the end (OK, or what you saw).
+automated suites cannot: the real toolbar click that turns Instant MCP on (Chrome's `activeTab` grant), the page's
+right-click item, Chrome's own "allow this site" prompt, the side panel docked in a real window, and a real AI app set
+up by hand. About 40 minutes. Write the result of each step in the table at the end (OK, or what you saw).
 
 **Never share** the bridge token (the long value after `Bearer`) or a pairing code in a screenshot, issue or chat.
 
@@ -28,6 +29,27 @@ app set up by hand. About 40 minutes. Write the result of each step in the table
    *Expected:* "AnyMCP bridge … is running" and an 8-digit pairing code. Leave it open.
 4. Panel → **Pair this browser** → type the code → **Pair**. *Expected:* the header says **Bridge connected** and the
    checklist ticks its first step.
+
+## Part 1b: Instant MCP with a real toolbar click (not automatable; required for 0.2.0)
+
+I1. Open `https://books.toscrape.com` in a tab of the test profile. Click the **AnyMCP icon** in the toolbar.
+   *Expected:* the side panel opens; the **This site** card names books.toscrape.com with a **Turn on Instant MCP**
+   button (not "AnyMCP cannot see this tab").
+I2. Press **Turn on Instant MCP**. *Expected:* no Chrome permission prompt; a purple banner "Your AI app can use
+   books.toscrape.com (AnyMCP Instant)" with **Stop** on the page; the card says "Instant MCP is on"; the icon shows
+   a purple **AI** badge on that tab. Screenshot: new store shot ("Turn on Instant MCP").
+I3. After Part 3's step 12 (AI app connected), ask: *"Use the AnyMCP site tools: open the Poetry category and list the
+   first five titles."* *Expected:* the five titles the Poetry page shows; the tab itself moved to the Poetry page; the
+   card shows the last action.
+I4. Click a book link yourself, then ask the AI app to read the page. *Expected:* it reads the book page (same site).
+I5. Type `https://quotes.toscrape.com` in that tab's address bar. *Expected:* the banner is gone and the panel no
+   longer lists the tab; the AI app is told Instant is not on.
+I6. On a new tab with any other site, right-click the page → **AnyMCP: give my AI app this page (Instant MCP)**.
+   *Expected:* the panel opens and Instant is on for that tab straight away.
+I7. Press **Stop** on the banner. *Expected:* the banner disappears; the AI app is told Instant is not on.
+I8. On `https://the-internet.herokuapp.com/login`, turn Instant on and ask the AI app to read the page. *Expected:*
+   the password box is listed as off-limits with no reference. Open `chrome://extensions` and click the AnyMCP icon:
+   *Expected:* the card does not offer Instant there.
 
 ## Part 2: allow a website, teach a tool
 

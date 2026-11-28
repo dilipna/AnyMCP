@@ -22,6 +22,8 @@ export const ToolManifestZ = z.object({
   budgetMs: z.number().int().min(1000).max(900_000),
   input: ObjectSchemaZ,
   output: ObjectSchemaZ,
+  /** An Instant-mode tool (general, works on any site the person turned on); absent for recorded tools. */
+  instant: z.boolean().optional(),
 });
 
 // ---- extension -> bridge ----
@@ -33,6 +35,8 @@ export const ExtToBridgeZ = z.discriminatedUnion("type", [
     extensionVersion: z.string().max(32),
     mode: z.enum(["pair", "auth"]),
     pairingCode: z.string().max(16).optional(),
+    /** What this extension can do beyond recorded tools, e.g. "instant". Older extensions send nothing. */
+    features: z.array(z.string().max(32)).max(16).optional(),
   }),
   z.object({ type: z.literal("auth.response"), hmac: z.string().max(128) }),
   z.object({ type: z.literal("tools.sync"), syncId: z.string().max(64), tools: z.array(ToolManifestZ).max(100) }),

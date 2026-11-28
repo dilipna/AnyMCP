@@ -121,9 +121,29 @@ export interface TestOutcomeView {
  * so "hidden" means: not allowed (or a browser page). AnyMCP never asks for broader access to find out.
  */
 export type HereView =
-  | { kind: "site"; origin: string; allowed: boolean; anymcpTab: boolean }
+  | { kind: "site"; tabId: number; origin: string; allowed: boolean; anymcpTab: boolean; /** Instant is on for this tab. */ instant: boolean; /** Why Instant cannot be turned on here (a page closed to extensions). */ closed: string | null }
   | { kind: "hidden" }
   | { kind: "other" };
+
+/** One tab the person opened up to their AI app with Instant mode. */
+export interface InstantSessionView {
+  tabId: number;
+  origin: string;
+  title: string;
+  startedAt: string;
+  /** What the AI app last did there (page text may appear in it; session storage only, gone when Chrome restarts). */
+  lastAction: { at: string; text: string } | null;
+}
+
+export interface InstantView {
+  sessions: InstantSessionView[];
+  /** The Instant tool running now, if any. */
+  busy: { tool: string; origin: string | null } | null;
+  /** The connected bridge knows the Instant tools (0.2.0+). Null when not connected. */
+  bridgeSupports: boolean | null;
+  /** Why the last attempt from the page's right-click menu did not work. */
+  notice: string | null;
+}
 
 export interface PanelState {
   version: string;
@@ -139,4 +159,5 @@ export interface PanelState {
   lastTest: TestOutcomeView | null;
   /** The tab the person is looking at, as far as Chrome lets AnyMCP see it. */
   here: HereView;
+  instant: InstantView;
 }

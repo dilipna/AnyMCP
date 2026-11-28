@@ -26,6 +26,9 @@ Evidence labels used below:
 | Firefox, Safari | Not supported | different extension platforms |
 | Docked side panel in a real window | Prepared but untested | tests render the same panel page in a tab |
 | Chrome's "allow this site" prompt | Prepared but untested | cannot be automated; the form that requests it is tested |
+| Instant mode (0.2.0), Playwright Chromium 158 | Verified end to end | 2026-11-28: `e2e/instant.spec.ts` 6/6 and `e2e/instant-webapps.spec.ts` 4/4 (synthetic site); eight pages on five public practice sites 18/18 checks equal to an independent reading, and Claude Code 2.1.207 over HTTP with only the Instant tools returning the exact five Poetry titles (`eval/results/instant-sites-2026-11-28T09-55-24`) |
+| Instant mode: the real toolbar click (`activeTab`) and the page's right-click item | Prepared but untested | automation cannot click Chrome's toolbar; tests pre-grant host access instead; on the manual release checklist (Part 1b) |
+| Instant mode in branded Chrome, Edge, Brave; macOS, Linux | Prepared but untested | not run yet for 0.2.0 |
 
 ## Installing the bridge
 

@@ -1,6 +1,6 @@
 # Quick start
 
-From nothing to a working, read-only tool your AI app can call. About 15 minutes the first time.
+From nothing to your AI app using any website you turn on (Instant MCP). About 5 minutes the first time; then one click per site.
 
 **You need:** Chrome 116 or newer · Node.js 20.19 or newer · an MCP client (an "AI app" that supports MCP,
 for example Claude Code). No account, API key or paid service. Verified end to end on Windows 11. The automated test
@@ -9,8 +9,8 @@ suites also pass on macOS and Linux, but nobody has followed this guide there ye
 
 ## 1. Get AnyMCP
 
-**Easiest, no build:** from the [v0.1.3 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.3) download
-`anymcp-extension-0.1.3.zip` and unzip it. That folder is the extension (step 2). The bridge needs no download: step 3
+**Easiest, no build** (once 0.2.0 is published; until then build from source): from the [v0.2.0 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0) download
+`anymcp-extension-0.2.0.zip` and unzip it. That folder is the extension (step 2). The bridge needs no download: step 3
 starts it straight from the same release. To check the files first, see "Checking a download" in
 [SECURITY.md](https://github.com/dilipna/AnyMCP/blob/main/SECURITY.md).
 
@@ -28,7 +28,7 @@ npm run build
 ## 2. Install the extension
 
 1. Open `chrome://extensions` and turn on **Developer mode** (top right).
-2. **Load unpacked** → choose the unzipped `anymcp-extension-0.1.3` folder (from source: `packages/extension/dist/prod`).
+2. **Load unpacked** → choose the unzipped `anymcp-extension-0.2.0` folder (from source: `packages/extension/dist/prod`).
 3. Click the AnyMCP toolbar icon (pin it from the puzzle-piece menu if you do not see it). The side panel opens on
    **Tools**, with a **Getting started** checklist.
 
@@ -43,7 +43,7 @@ Without a build, run this in a terminal (on Windows, use Command Prompt: PowerSh
 release; type `y` if it asks to install:
 
 ```bash
-npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz anymcp-bridge
+npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge
 ```
 
 The bridge is not on the npm registry, so use this release address rather than a package name. To install it once
@@ -74,7 +74,7 @@ In the side panel: **Settings → Show the client command**.
   app's MCP settings. Copy it exactly as printed; its form depends on how you started the bridge. Started with
   `npx --package=…`, it starts the same release again through npx (on Windows through `cmd /c`):
   ```json
-  { "mcpServers": { "anymcp": { "command": "npx", "args": ["-y", "--package=https://github.com/dilipna/AnyMCP/releases/download/v0.1.3/dilipna-anymcp-bridge-0.1.3.tgz", "anymcp-bridge", "--stdio"] } } }
+  { "mcpServers": { "anymcp": { "command": "npx", "args": ["-y", "--package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz", "anymcp-bridge", "--stdio"] } } }
   ```
   Installed or built, it names Node and the bridge file:
   ```json
@@ -86,7 +86,28 @@ In the side panel: **Settings → Show the client command**.
 Ask your app to call **`anymcp_status`**: it says whether the browser is paired and connected and how many tools are
 enabled. The checklist's "Connect your AI assistant" step turns green after your app's first request.
 
-## 5. Allow a website
+## 5. Instant MCP on any website (the main way)
+
+1. Open any website in a tab, for example `https://books.toscrape.com` (a public sandbox made for scraping practice).
+2. Click the **AnyMCP icon** in Chrome's toolbar. The side panel's **This site** card names the site.
+3. Press **Turn on Instant MCP**. A purple banner, "Your AI app can use books.toscrape.com (AnyMCP Instant)", with a
+   **Stop** button appears on the page. (Shortcut: right-click the page → **AnyMCP: give my AI app this page**.)
+4. Ask your AI app, for example: *"Use the AnyMCP site tools: open the Poetry category and list the first five
+   titles."* It calls `site_read` (the page as text, with every control numbered like `[e14 link "Poetry"]`) and
+   `site_click`, in that same tab.
+
+Anything that looks like buying, paying, sending, posting, deleting, saving or submitting opens an **Approve this
+action?** sheet in the panel first. Password and payment fields are never read or filled, and other websites are
+refused. Instant ends when you press **Stop**, close the tab or the tab moves to another site. *Status: verified with
+the official MCP client and Claude Code; the real toolbar click is on the manual release checklist (automation cannot
+click it).*
+
+## 6. Optional: teach a repeatable task (recorded tools)
+
+For a task you will repeat, a recorded tool runs the same reviewed steps every time. It needs a permanent permission
+for its site.
+
+### Allow a website
 
 AnyMCP can only use sites you allow, one at a time, and Chrome only lets it see the address of a tab once the site
 is allowed. The home screen's **This site** card always says where you stand on the tab in front of you.
@@ -95,7 +116,7 @@ is allowed. The home screen's **This site** card always says where you stand on 
 made for scraping practice) → **Allow this site** → confirm Chrome's prompt. It is allowed on every page of that site
 and nowhere else. Remove it any time in **Settings → Allowed sites** (its tools are disabled at once).
 
-## 6. Teach a read-only tool
+### Teach a read-only tool
 
 Example: "the books in a category", with links.
 
@@ -112,7 +133,7 @@ Example: "the books in a category", with links.
 7. Read **What this tool can do** (generated from what AnyMCP enforces), then **Save as draft**.
 8. **Run test** with `category = travel_2` → you should see a verified result. Then **Enable for my AI assistant**.
 
-## 7. Use it from your AI app
+### Use it from your AI app
 
 Ask, for example: *"Use the AnyMCP books_in_category tool for the category mystery_3 and list the titles with their
 links."* The app receives a structured result: `status: "success"`, the books as `{ text, url }`, the source page,
@@ -138,7 +159,9 @@ happened, step by step.
 Chrome's docked side panel cannot be captured by automation here, so these are still to be taken by a person, at
 1280×800, in a clean profile with only public sandbox data visible:
 
-1. The side panel docked next to `books.toscrape.com`, showing **Getting started** with steps 1–3 done.
+1. The side panel docked next to `books.toscrape.com`, showing the **This site** card with **Turn on Instant MCP**.
+1b. The same page with Instant on: the purple banner on the page and "Instant MCP is on" with the last action in the panel.
+1c. An **Approve this action?** sheet for an Instant action (for example "Click the button “Save draft note”" on the synthetic fixture, `npm run dev`).
 2. **Teach → Allow a website** with `https://books.toscrape.com` typed in, and Chrome's permission prompt open.
 3. Recording on the category page, with the banner and **What you picked** listing "List: 20 items…".
 4. **Review your tool** showing **Start page** (category as an input) and **What this tool can do**.

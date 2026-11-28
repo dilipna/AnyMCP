@@ -1,0 +1,241 @@
+{
+  "env": {
+    "anymcpVersion": "0.1.3",
+    "sourceTreeSha256": "26bdfd26d87c38d8dc9fcc3cf8310685644456b6cf0b3a8c9af882ed818d8479",
+    "git": {
+      "head": "d4412a0e4064bed34334e9648e876bf2597dca2d",
+      "dirty": true
+    },
+    "browser": "Playwright Chromium 158.0.8127.18",
+    "os": "Windows_NT 10.0.26300 x64",
+    "node": "v24.11.0",
+    "finishedAt": "2026-11-28T09:55:23.939Z",
+    "authorization": "host access pre-granted in the test build, standing in for the activeTab grant a click on the AnyMCP icon gives (automation cannot click the toolbar)"
+  },
+  "results": [
+    {
+      "label": "Books: read the home page, click a category",
+      "origin": "https://books.toscrape.com",
+      "what": "static listing; links",
+      "checks": [
+        {
+          "step": "read",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "all 20 items from the independent reading are in what the AI app received (home page titles)",
+          "ms": 2320
+        },
+        {
+          "step": "click Mystery",
+          "tool": "site_click",
+          "status": "success",
+          "pass": true,
+          "detail": "all 20 items from the independent reading are in what the AI app received (Mystery titles)",
+          "ms": 2485
+        }
+      ]
+    },
+    {
+      "label": "Hockey teams: type a search and press Enter",
+      "origin": "https://www.scrapethissite.com",
+      "what": "search form (GET); results are table rows",
+      "checks": [
+        {
+          "step": "read",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "search box found as e8",
+          "ms": 530
+        },
+        {
+          "step": "type Boston + Enter",
+          "tool": "site_type",
+          "status": "success",
+          "pass": true,
+          "detail": "all 21 items from the independent reading are in what the AI app received (Boston rows)",
+          "ms": 2789
+        }
+      ]
+    },
+    {
+      "label": "Quotes drawn by JavaScript: read, then Next",
+      "origin": "https://quotes.toscrape.com",
+      "what": "content drawn by JavaScript after load",
+      "checks": [
+        {
+          "step": "read page 1",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "all 10 items from the independent reading are in what the AI app received (page 1 quotes)",
+          "ms": 2252
+        },
+        {
+          "step": "click Next",
+          "tool": "site_click",
+          "status": "success",
+          "pass": true,
+          "detail": "all 10 items from the independent reading are in what the AI app received (page 2 quotes)",
+          "ms": 2415
+        }
+      ]
+    },
+    {
+      "label": "Test shop: read laptops, open page 2 by address",
+      "origin": "https://webscraper.io",
+      "what": "product cards; site_go_to on the same site",
+      "checks": [
+        {
+          "step": "read page 1",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "all 6 items from the independent reading are in what the AI app received (page 1 products)",
+          "ms": 2232
+        },
+        {
+          "step": "go to page 2",
+          "tool": "site_go_to",
+          "status": "success",
+          "pass": true,
+          "detail": "all 6 items from the independent reading are in what the AI app received (page 2 products)",
+          "ms": 2985
+        },
+        {
+          "step": "refuse another website",
+          "tool": "site_go_to",
+          "status": "denied",
+          "pass": true,
+          "detail": "denied (wrong_origin)",
+          "ms": 72
+        }
+      ]
+    },
+    {
+      "label": "Dropdown: choose an option",
+      "origin": "https://the-internet.herokuapp.com",
+      "what": "a real <select>",
+      "checks": [
+        {
+          "step": "read",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "dropdown e3; options Option 1, Option 2",
+          "ms": 2235
+        },
+        {
+          "step": "select Option 2",
+          "tool": "site_select",
+          "status": "success",
+          "pass": true,
+          "detail": "the page now shows Option 2 selected",
+          "ms": 1135
+        }
+      ]
+    },
+    {
+      "label": "Sign-in page: password field is off-limits",
+      "origin": "https://the-internet.herokuapp.com",
+      "what": "username + password form",
+      "checks": [
+        {
+          "step": "read",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "username box has a reference; the password box has none and is marked off-limits",
+          "ms": 528
+        }
+      ]
+    },
+    {
+      "label": "Click Start, wait for text drawn 5 s later",
+      "origin": "https://the-internet.herokuapp.com",
+      "what": "click, then content that appears later",
+      "checks": [
+        {
+          "step": "read",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "Start is e3",
+          "ms": 528
+        },
+        {
+          "step": "click Start",
+          "tool": "site_click",
+          "status": "success",
+          "pass": true,
+          "detail": "Click the button “Start”.",
+          "ms": 1155
+        },
+        {
+          "step": "wait for Hello World!",
+          "tool": "site_wait_for",
+          "status": "success",
+          "pass": true,
+          "detail": "“Hello World!” appeared on the page.",
+          "ms": 2976
+        }
+      ]
+    },
+    {
+      "label": "Oscar winners: click a year, the table is filled by a request",
+      "origin": "https://www.scrapethissite.com",
+      "what": "click; content loaded without the address changing",
+      "checks": [
+        {
+          "step": "read",
+          "tool": "site_read",
+          "status": "success",
+          "pass": true,
+          "detail": "2015 is e8",
+          "ms": 562
+        },
+        {
+          "step": "click 2015",
+          "tool": "site_click",
+          "status": "success",
+          "pass": true,
+          "detail": "Click the link “2015”.",
+          "ms": 596
+        },
+        {
+          "step": "2015 films in the page",
+          "tool": "site_wait_for",
+          "status": "success",
+          "pass": true,
+          "detail": "all 16 items from the independent reading are in what the AI app received (2015 films)",
+          "ms": 523
+        }
+      ]
+    }
+  ],
+  "claude": {
+    "transport": "http",
+    "prompt": "Use the AnyMCP Instant tools (site_*) on the website the user has open. Go to the book category called Poetry on that site and list the titles of the first 5 books shown there, exactly as the page shows them. Reply with only the 5 titles, one per line, nothing else.",
+    "exit": 0,
+    "turns": 5,
+    "ms": 19456,
+    "answer": [
+      "A Light in the ...",
+      "The Black Maria",
+      "Shakespeare's Sonnets",
+      "Olio",
+      "You can't bury them ..."
+    ],
+    "truth": [
+      "A Light in the ...",
+      "The Black Maria",
+      "Shakespeare's Sonnets",
+      "Olio",
+      "You can't bury them ..."
+    ],
+    "missing": [],
+    "instantCalls": 3,
+    "pass": true
+  }
+}

@@ -30,7 +30,7 @@ function AllowedSites({ state }: { state: PanelState }) {
   return (
     <section className="card" aria-labelledby="sites-h">
       <h2 id="sites-h">Allowed sites</h2>
-      <p className="muted">AnyMCP can only read or act on sites listed here, and only through tools you enabled. Removing a site disables its tools.</p>
+      <p className="muted">Sites allowed permanently, for recorded tools (Instant MCP needs no entry here: it is turned on per tab). Removing a site disables its tools and turns Instant off on its tabs.</p>
       {state.grants.length === 0 ? (
         <p className="muted">No sites allowed yet.</p>
       ) : (

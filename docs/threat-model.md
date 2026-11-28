@@ -15,7 +15,8 @@ how, where the test is, and — equally important — what it does **not** defen
 
 * **The user** — trusted, but can be rushed or confused → explicit review, plain-language prompts, per-run approval.
 * **The AI assistant / MCP client** — semi-trusted: it can be wrong or manipulated → it can only call enabled
-  tools with schema-valid arguments; it cannot approve, create, edit or enable tools.
+  tools and the Instant tools with schema-valid arguments; it cannot approve, create, edit or enable tools, and it
+  cannot turn Instant on for a tab (only the person can, by a click in the browser).
 * **Web page content** — untrusted: may contain instructions, spoofed UI, redirects, duplicate controls.
 * **Other local processes / other web pages** — may probe the loopback ports.
 * **A malicious or compromised website the user visits** — may try to reach the bridge or extension.
@@ -43,10 +44,31 @@ how, where the test is, and — equally important — what it does **not** defen
 | T17 | The pairing code is read from disk | While unpaired, the running bridge writes its current single-use code to `pairing.json` (owner-only on POSIX) next to `state.json`, which already holds stronger secrets; removed once paired and on exit; only the bridge that owns the ports writes it | `stdio.integration.test.ts` (pairing file) |
 | T18 | Arguments named like built-in object properties (`constructor`, `__proto__`, `toString`) slip past validation, are read from `Object.prototype`, or make two different argument sets hash the same | Arguments and schema fields are looked up as own properties only; canonical JSON keeps every own key (null-prototype objects) | `fuzz.test.ts` (found and fixed four such defects on 2026-11-16) |
 
+### Instant mode (0.2.0)
+
+In Instant mode the AI app chooses what to click and type in a tab the person turned on, so the model is now in the
+loop for actions. The boundaries below do not depend on the model behaving.
+
+| # | Threat | Mitigation (in code) | Evidence |
+|---|---|---|---|
+| T19 | The AI app (or text on a page steering it) acts on a site the person did not choose | Only a person's click in the browser turns Instant on, for one tab and its exact origin; every call re-checks that the tab still exists and still shows that origin; `site_go_to`, links and form actions to another origin are refused; a click that lands on another site ends the session | `instant.spec` (other website refused); `instant-sites` eval (test shop: refused) |
+| T20 | Prompt injection makes the AI app buy, send, delete or submit | Clicks on controls named like data-changing actions, submit buttons of forms that send data (method other than GET), and Enter in a text area or rich text box need a per-action approval in the panel, bound to the element's fingerprint and withdrawn if it changes (as T3) | `instant.spec` (Save draft note: decline = 0 writes, approve = 1, by the site's log); `instant-webapps.spec` (chat Enter: decline = nothing sent) |
+| T21 | Secrets leak through page reading | Password, payment, one-time-code and similar fields: value never read, no reference given, filling refused; `data-anymcp-ignore` parts left out; link addresses lose credential-looking parameters | `instant.spec` (account page); `instant-sites` eval (sign-in page) |
+| T22 | A stale reference makes the AI app click the wrong thing after the page changed | References are tied to the element in this document; a removed element is reported `stale_element`, never re-found by guessing | `instant.spec` (unknown reference) |
+| T23 | A lost connection hides whether an action happened | Once an Instant action is dispatched, a silent browser is `unknown_outcome`; the bridge never deduplicates or retries Instant actions, and AnyMCP never repeats one | `instant.integration.test.ts` |
+| T24 | Stored history leaks what the AI app saw or typed | Instant run records keep tool, site and outcome only (generic message), unless the person opts into keeping results | `instant.spec` (history scanned for typed text and page text) |
+| T25 | A web page forges "Stop" or approval | The banner's Stop accepts only trusted clicks and lives in a closed shadow root; approvals only from the extension's own panel (T4) | `sender.test.ts`; banner code |
+
 ## Residual risks — what AnyMCP does not protect against
 
 * **The assistant being fooled.** AnyMCP cannot stop a model from *believing* text it read in a result. It marks
-  the data untrusted and limits what a tool can do, but a read tool's output can still influence the model.
+  the data untrusted and limits what a tool can do, but a read tool's output can still influence the model. **In
+  Instant mode this matters more**: a page can try to steer the AI app into actions on the same site. Approvals catch
+  actions that look like they change data; an action the heuristic does not recognise (an unusually named button, a
+  setting that saves the moment it changes, a GET link that deletes) runs without asking. Turn Instant on only for
+  sites where you accept that, and keep an eye on the banner and the panel's last action.
+* **The data-changing heuristic.** It is based on the control's name and its form's method, in English. It can ask
+  needlessly (a "Remove filter" button) and can miss things (see above). It is not a guarantee.
 * **Malicious or buggy tool definitions the user approves.** The review shows what a tool can read and change,
   derived from its structure. A user who approves a harmful workflow can run it. Definitions cannot be imported
   from the assistant or the web in this release, which removes the main supply-chain path.

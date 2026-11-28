@@ -35,6 +35,27 @@ appears in the list. Use **Teach → Allow a website**: paste the site's address
 tab. Plain `http://` is accepted only for `localhost` / `127.0.0.1`. Tabs that AnyMCP itself uses to run tools are not
 offered for recording.
 
+## Instant: "Chrome has not let AnyMCP see this tab" / no Turn on button
+
+Chrome shows AnyMCP a tab only after you click the AnyMCP icon (or its right-click item) **on that tab**. If the panel
+was already open when you switched tabs, click the icon again while the tab you want is in front. Browser pages
+(`chrome://`), the Chrome Web Store and the PDF viewer can never be used by any extension.
+
+## Instant turned itself off
+
+By design it ends when you press Stop, close the tab, the tab moves to another website (Chrome withdraws its
+permission then), the extension is reloaded or updated, or Chrome restarts. Click the icon and turn it on again.
+
+## My AI app has no site_* tools, or they say the extension is too old
+
+The Instant tools need a 0.2.0 bridge **and** a 0.2.0 extension. The panel warns when the bridge is older; restart the
+bridge from the 0.2.0 release and reconnect your AI app (most apps read the tool list when they connect).
+
+## An Instant action asked for approval that I did not expect (or did not ask when I expected)
+
+The check is a heuristic on the control's name and its form (known limitation 34): "Remove filter" can ask; an
+icon-only button or a setting that saves the moment it changes does not.
+
 ## Pairing fails
 
 * *"That pairing code is not correct."* Enter the 8 digits exactly as the bridge printed them (spaces are fine).
