@@ -14,7 +14,7 @@ or `anymcp-bridge --help`). **Never include your bridge token, pairing secret or
 
 ## Supported versions
 
-The latest release (0.2.0 once published; until then 0.1.2, a developer-beta pre-release) and the latest commit on the default branch.
+The latest release (0.2.0, a developer-beta pre-release) and the latest commit on the default branch.
 
 ## Checking a download
 

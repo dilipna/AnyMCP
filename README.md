@@ -9,9 +9,8 @@ are on.** Open a site, click the AnyMCP icon, choose **Turn on Instant MCP**, an
 client) can read that page and click, type, choose options and move around the site in that same tab, with your own
 sign-ins. Nothing to record, configure or build per site. A small local bridge, set up once, is the MCP server.
 
-> **Status: developer beta**, version 0.2.0 (release candidate, not published yet; the latest published pre-release is
-> [v0.1.2](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2), which has no Instant mode). Not on the Chrome Web
-> Store or the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
+> **Status: developer beta**, version 0.2.0, available as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0) (2026-11-29). Not on the
+> Chrome Web Store or the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
 > eight pages of five public practice sites, with the official MCP SDK client and with Claude Code (HTTP and stdio) as real clients
 > ([results](eval/results/)). It is not production software and has not had a security review. "Any website" means
 > ordinary web pages; the exceptions are listed below and in [docs/known-limitations.md](docs/known-limitations.md).
@@ -138,8 +137,8 @@ These show these pages work today; they say nothing about every other site.
 Requirements: **Chrome ≥ 116** (Edge and Brave also pass the test suites), **Node.js ≥ 20.19**. No account or paid
 service.
 
-**From the 0.2.0 release** (once it is published): download `anymcp-extension-0.2.0.zip` from the
-[releases page](https://github.com/dilipna/AnyMCP/releases), unzip it, and start the bridge with one command:
+**No build needed (easiest):** from the [v0.2.0 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0) download `anymcp-extension-0.2.0.zip`, unzip it,
+and start the bridge with one command:
 
 ```bash
 npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge

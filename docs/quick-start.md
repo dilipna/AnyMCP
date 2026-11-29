@@ -9,7 +9,7 @@ suites also pass on macOS and Linux, but nobody has followed this guide there ye
 
 ## 1. Get AnyMCP
 
-**Easiest, no build** (once 0.2.0 is published; until then build from source): from the [v0.2.0 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0) download
+**Easiest, no build:** from the [v0.2.0 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0) download
 `anymcp-extension-0.2.0.zip` and unzip it. That folder is the extension (step 2). The bridge needs no download: step 3
 starts it straight from the same release. To check the files first, see "Checking a download" in
 [SECURITY.md](https://github.com/dilipna/AnyMCP/blob/main/SECURITY.md).

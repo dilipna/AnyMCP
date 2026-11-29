@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
-## 0.2.0 — release candidate (not yet published; date set on publication)
+## 0.2.0 — 2026-11-29 (developer beta, GitHub pre-release)
 
 **Instant MCP for any website.** The headline changes to: *AnyMCP is a Chrome extension that gives your AI app an
 instant MCP for any website, then and there, in the tab you are on* (owner decision, 2026-11-28; `docs/decisions.md`

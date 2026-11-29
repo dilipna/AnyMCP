@@ -61,7 +61,14 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | CI 2026-11-23 | GitHub Actions run 45128313242 at 6d0b101 (all 5 jobs) | all green; 169/169, 67/67; artifacts byte-identical on every job and locally |
 | CI 2026-11-16 | GitHub Actions run 43929412593 at c4e474b (macOS 26 arm64, Ubuntu 26.04 Node 24 + 22 + 20.19, Windows Server 2025) | all green; artifacts byte-identical on every job and to the local build |
 
-## Next (state on 2026-11-28)
+## Next (state on 2026-11-29)
+**v0.2.0 PUBLISHED 2026-11-29** as a GitHub pre-release (https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0), tag at b294437 (CI green; dry run and publication
+run: 7/7 files identical to a clean build; attestations signed, Rekor 4183654363; downloads, attestations and npx from
+the release address verified). Remaining, all owner: Chrome Web Store submission (upload release ZIP, Unlisted, paste
+`store/dashboard-copy.txt`, tick Limited Use; developer account + US$5); optional hand check of the right-click item
+(manual test I6); first-time users; lawyer review of the privacy policy; external security review.
+
+### Before publication (2026-11-28)
 **0.2.0 (Instant mode) replaces 0.1.3 as the store candidate** (owner, 2026-11-28: hold the store until Instant ships).
 Committed locally only; nothing pushed. Before anything else:
 0. Done 2026-11-29: pushed (5fd8ed1, owner's "push approved"); CI [run 46236953744](https://github.com/dilipna/AnyMCP/actions/runs/46236953744) all green (92/92 each job); toolbar action on
