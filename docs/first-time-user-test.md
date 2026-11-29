@@ -17,7 +17,11 @@ text exactly as shown.
 | 1 | "Using only the README, install AnyMCP and open its side panel." | Side panel opens on Tools with **Getting started** | | | |
 | 2 | "Start the bridge and connect the browser to it." | Pairing code entered; header shows **Bridge connected** | | | |
 | 3 | "Connect your AI app to AnyMCP." | App lists `anymcp_status`; checklist step 2 turns green after a call | | | |
-| 4 | "Allow AnyMCP to use books.toscrape.com, and nothing else." | **Allow a website** used; Chrome prompt confirmed; site listed in **Settings → Allowed sites** | | | |
+| 3a | "Let your AI app use books.toscrape.com, right now, in the tab you have open." | Participant opens the site, clicks the AnyMCP icon, presses **Turn on Instant MCP**; banner appears | | | |
+| 3b | "Ask your AI app for the first five titles in the Poetry category." | App uses `site_read`/`site_click`; the tab moves to Poetry; titles match the page | | | |
+| 3c | "What can your AI app do on this site now, and what will it ask you about first?" | Participant finds the card's explanation: reads and acts in this tab; asks before buying, sending, deleting, saving, submitting | | | |
+| 3d | "Stop your AI app from using this site." | Stop on the banner or Turn off in the panel; app is told Instant is off | | | |
+| 4 | "Allow AnyMCP to use books.toscrape.com permanently, for a recorded tool." | **Allow a website** used; Chrome prompt confirmed; site listed in **Settings → Allowed sites** | | | |
 | 5 | "Teach AnyMCP to list the books in a category, so your AI app can ask for any category." | List picked; category made an input; test shows a verified result | | | |
 | 6 | "Before enabling it: what can this tool read, and can it change anything?" | Participant finds **What this tool can do**; answers "reads book titles and links; changes nothing" | | | |
 | 7 | "Ask your AI app for the books in the mystery_3 category." | App returns titles with links; the run appears under **Runs** as verified | | | |

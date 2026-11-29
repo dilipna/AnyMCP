@@ -112,6 +112,34 @@ await sleep(300);
 await panel.getByRole("button", { name: "Review the tool →" }).click();
 await sleep(500);
 await shot(panel, "11-tool-editor");
+await s.call({ type: "record.discard" });
+
+// ---- 12..15. Instant mode: the site in front, one click, the AI app acts there ----
+// (The real product gets the tab from a click on the toolbar icon; the test build can see loopback tabs already.)
+const site = await s.context.newPage();
+await site.goto(`${s.fixture.origin}/orders`);
+await site.bringToFront();
+await panel.getByRole("button", { name: "Tools", exact: true }).click();
+await sleep(600);
+await shot(panel, "12-instant-turn-on");
+await panel.getByRole("button", { name: "Turn on Instant MCP" }).click();
+await waitForState(s, (x) => x.instant.sessions.length === 1);
+const read = await s.run(c, "site_read", {});
+const box = /\[(e\d+) textbox "Order ID"/.exec((read.output as { content: string }).content)![1]!;
+await s.run(c, "site_type", { ref: box, text: "A-1012", press_enter: true });
+await sleep(500);
+await shot(panel, "13-instant-on");
+await site.screenshot({ path: resolve(out, "15-page-with-instant-banner.png") });
+const after = await s.run(c, "site_click", { ref: /\[(e\d+) link "A-1012"/.exec((await s.run(c, "site_read", {}) as { output: { content: string } }).output.content)![1]! });
+const note = /\[(e\d+) textbox "Customer note"/.exec((after.output as { content: string }).content)![1]!;
+const typed = await s.run(c, "site_type", { ref: note, text: "Called the customer about the delay." });
+const save = /\[(e\d+) button "Save draft note"/.exec((typed.output as { content: string }).content)![1]!;
+const pendingSave = s.run(c, "site_click", { ref: save });
+await waitForState(s, (st) => !!st.approval);
+await sleep(400);
+await shot(panel, "14-instant-approval", false);
+await s.decline();
+await pendingSave;
 await c.close();
 await s.close();
 console.log("done →", out);

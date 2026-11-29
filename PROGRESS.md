@@ -31,6 +31,8 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 |---|---|---|
 | Instant mode, synthetic site (2026-11-28, 0.2.0 candidate, uncommitted tree) | `npx playwright test e2e/instant.spec.ts e2e/instant-webapps.spec.ts` | 7/7 + 4/4 |
 | Instant mode, public practice sites + Claude Code (2026-11-28) | `npm run eval:instant -- --with-claude` | 18/18 checks equal to an independent reading; Claude Code (HTTP, only site_* tools) exact 5 Poetry titles in 3 calls (`instant-sites-2026-11-28T09-55-24`) |
+| Instant mode in Google Chrome 158.0.8127.37 (2026-11-29) | `ANYMCP_E2E_BROWSER=chrome npm run test:e2e`; `npm run eval:instant -- --chrome --with-claude` | 92/92; 18/18 + Claude Code HTTP ✓ stdio ✓ (`instant-sites-2026-11-29T07-01-37`) |
+| Instant tests in Edge 158.0.4370.45 and Brave 1.100.59 (2026-11-29) | `ANYMCP_E2E_BROWSER=msedge|brave npx playwright test e2e/instant*.spec.ts` | 11/11 each |
 | Unit + integration (2026-11-28, 0.2.0 candidate) | `npm test` | 245/245 |
 | Browser suite + fixture evaluation (2026-11-28, 0.2.0 candidate) | `npm run test:e2e`; `npm run eval` | 92/92 (Chromium 158); 170/170, 0 false success, 0 unapproved (`fixture-chromium-2026-11-28T20-56-53`) |
 | Package (2026-11-28, 0.2.0) | `npm run package -- --verify`; `npm run package:check` | reproducible; packed bridge installs and serves the Instant tools over stdio |
@@ -64,8 +66,8 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 Committed locally only; nothing pushed. Before anything else:
 1. Owner: `docs/manual-release-test.md` **Part 1b** (the real toolbar click and right-click item: automation cannot
    do them; activeTab path is Prepared but untested) on a build from `npm run package`.
-2. Branded Chrome / Edge / Brave runs of the full suite and `eval:instant` for 0.2.0; CI on push (needs "push approved").
-3. Real screenshots of Instant mode for the store (shot list in docs/quick-start.md); the five renders are from 0.1.3.
+2. ~~Branded Chrome / Edge / Brave~~ done 2026-11-29 (Chrome 92/92 + eval 18/18 with Claude Code HTTP and stdio; Edge and Brave Instant tests 11/11). CI on push (needs "push approved").
+3. Store renders regenerated 2026-11-29 (slides 01–02 show Instant mode). Real docked-panel screenshots still recommended (shot list in docs/quick-start.md).
 4. Then the release flow below, with 0.2.0 in place of 0.1.3 (release notes: `store/release-notes-0.2.0.md`).
 
 ### Earlier plan (2026-11-26, for 0.1.3; superseded by the above)

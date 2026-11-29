@@ -371,9 +371,13 @@ export function riskOf(el: Element, a: InstantAction): string | null {
   return null;
 }
 
+/** The kind of control in words a person uses (tokens for the AI app keep the short names). */
+const FRIENDLY: Record<string, string> = { textbox: "text box", searchbox: "search box", combobox: "dropdown", menuitem: "menu item", menuitemcheckbox: "menu item", menuitemradio: "menu item", radio: "option button", clickable: "element", "file-upload": "file upload", "color-picker": "colour picker", spinbutton: "number box", treeitem: "item" };
+const friendlyKind = (k: string | null) => (k ? (FRIENDLY[k] ?? k) : "element");
+
 /** How the action reads to a person, e.g. Click the button “Place order”. */
 export function describeAction(el: Element | null, a: InstantAction): string {
-  const what = el ? `${controlKind(el, false) ?? "element"} “${clip(nameOf(el) || "(no name)", 80)}”` : "the focused element";
+  const what = el ? `${friendlyKind(controlKind(el, false))} “${clip(nameOf(el) || "(no name)", 80)}”` : "the focused element";
   switch (a.action) {
     case "click":
       return `Click the ${what}`;

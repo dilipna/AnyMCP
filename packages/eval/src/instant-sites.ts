@@ -45,6 +45,9 @@ async function get(url: string): Promise<string> {
 }
 
 // ---- independent readings ------------------------------------------------------------------------------------------
+/** Each book as the page shows it twice: the shortened link text, and the full title (link title, cover image alt). */
+const bookPairs = async (url: string) =>
+  [...(await get(url)).matchAll(/<h3><a href="[^"]+" title="([^"]*)">([^<]*)<\/a><\/h3>/g)].map((m) => ({ short: htmlText(m[2]!), full: htmlText(m[1]!) }));
 const bookTitles = async (url: string) => [...(await get(url)).matchAll(/<h3><a href="[^"]+" title="[^"]*">([^<]*)<\/a><\/h3>/g)].map((m) => htmlText(m[1]!));
 const quoteTexts = async (page: number) => {
   const m = /var data = (\[[\s\S]*?\]);\s*\n/.exec(await get(`${QUOTES}/js/page/${page}/`));
@@ -239,7 +242,13 @@ function claude(prompt: string, allowed: string[], cfg: string): Promise<{ code:
 }
 
 /** Claude Code, given only the Instant tools, on a tab the person turned on; checked against an independent reading. */
-async function claudeRun(s: Stack): Promise<Record<string, unknown>> {
+const CLAUDE_CASES = {
+  // a different category per transport, so neither answer can come from the other
+  http: { category: "Poetry", url: `${BOOKS}/catalogue/category/books/poetry_23/index.html` },
+  stdio: { category: "Travel", url: `${BOOKS}/catalogue/category/books/travel_2/index.html` },
+} as const;
+
+async function claudeRun(s: Stack, transport: "http" | "stdio"): Promise<Record<string, unknown>> {
   const tmp = mkdtempSync(join(os.tmpdir(), "anymcp-instant-claude-"));
   const tab = await s.context.newPage();
   try {
@@ -249,21 +258,28 @@ async function claudeRun(s: Stack): Promise<Record<string, unknown>> {
     if (!on.ok) throw new Error(`turn on: ${on.error}`);
     const before = (await s.state()).runs.filter((x) => x.toolId.startsWith("site_")).length;
     const cfg = join(tmp, "mcp.json");
-    writeFileSync(cfg, JSON.stringify({ mcpServers: { anymcp: { type: "http", url: s.bridge.mcpUrl, headers: { Authorization: `Bearer ${s.bridge.token()}` } } } }));
+    const bundle = resolve(ROOT, "packages/bridge/dist/anymcp-bridge.mjs"); // the packaged bridge, started by Claude Code
+    const server =
+      transport === "http"
+        ? { type: "http", url: s.bridge.mcpUrl, headers: { Authorization: `Bearer ${s.bridge.token()}` } }
+        : { command: process.execPath, args: [bundle, "--stdio", `--home=${s.bridge.store.dir}`, `--mcp-port=${s.bridge.mcpPort}`, `--ext-port=${s.bridge.extPort}`] };
+    writeFileSync(cfg, JSON.stringify({ mcpServers: { anymcp: server } }));
     const allowed = ["site_list", "site_read", "site_click", "site_go_to", "site_scroll", "site_wait_for"].map((n) => `mcp__anymcp__${n}`);
     const prompt =
-      "Use the AnyMCP Instant tools (site_*) on the website the user has open. Go to the book category called Poetry on that site and list the titles of the first 5 books shown there, exactly as the page shows them. Reply with only the 5 titles, one per line, nothing else.";
+      `Use the AnyMCP Instant tools (site_*) on the website the user has open. Go to the book category called ${CLAUDE_CASES[transport].category} on that site and list the titles of the first 5 books shown there, exactly as the page shows them. Reply with only the 5 titles, one per line, nothing else.`;
     const t0 = Date.now();
     const r = await claude(prompt, allowed, cfg);
     const ms = Date.now() - t0;
-    const truth = (await bookTitles(`${BOOKS}/catalogue/category/books/poetry_23/index.html`)).slice(0, 5);
+    const truth = (await bookPairs(CLAUDE_CASES[transport].url)).slice(0, 5);
     const got = r.result
       .split(/\r?\n/)
       .map((l) => norm(l.replace(/^[-*\d.\s]+/, "")))
       .filter(Boolean);
-    const miss = truth.filter((t) => !got.includes(t));
+    // the i-th answer must be the i-th book, in either of the two forms the page shows (2026-11-29: Claude Code answered
+    // with the full titles from the cover images, which a check against the short link text alone wrongly failed)
+    const miss = truth.filter((t, i) => got[i] !== t.short && got[i] !== t.full).map((t) => t.short);
     const instantCalls = (await s.state()).runs.filter((x) => x.toolId.startsWith("site_")).length - before;
-    return { transport: "http", prompt, exit: r.code, turns: r.turns, ms, answer: got, truth, missing: miss, instantCalls, pass: r.code === 0 && miss.length === 0 && instantCalls > 0, ...(r.stderr ? { stderr: r.stderr } : {}) };
+    return { transport, prompt, exit: r.code, turns: r.turns, ms, answer: got, truth, missing: miss, instantCalls, pass: r.code === 0 && miss.length === 0 && instantCalls > 0, ...(r.stderr ? { stderr: r.stderr } : {}) };
   } finally {
     for (const x of (await s.state()).instant.sessions) await s.call({ type: "instant.stop", tabId: x.tabId });
     await tab.close().catch(() => undefined);
@@ -273,6 +289,7 @@ async function claudeRun(s: Stack): Promise<Record<string, unknown>> {
 
 async function main() {
   const origins = [...new Set(CASES.map((c) => c.origin))];
+  if (WITH_CLAUDE) execFileSync(process.execPath, [resolve(ROOT, "scripts/build-all.mjs")], { stdio: "inherit" }); // packaged bridge for the stdio run
   execFileSync(process.execPath, [resolve(ROOT, "packages/extension/scripts/build.mjs"), "--target=e2e"], {
     stdio: "inherit",
     env: { ...process.env, ANYMCP_E2E_HOSTS: origins.map((o) => `${o}/*`).join(",") },
@@ -280,7 +297,7 @@ async function main() {
   const s = await startStack({ tools: [] });
   const client = await s.mcp();
   const results: { label: string; origin: string; what: string; checks: Check[]; error?: string }[] = [];
-  let claudeResult: Record<string, unknown> | string = "not run (pass --with-claude)";
+  let claudeResult: Record<string, unknown>[] | string = "not run (pass --with-claude)";
   try {
     for (const c of CASES) {
       const res = { label: c.label, origin: c.origin, what: c.what, checks: [] as Check[] } as (typeof results)[number];
@@ -323,12 +340,16 @@ async function main() {
       }
     }
     if (WITH_CLAUDE) {
-      try {
-        claudeResult = await claudeRun(s);
-      } catch (e) {
-        claudeResult = { pass: false, error: String((e as Error).message ?? e) };
+      const runs: Record<string, unknown>[] = [];
+      for (const transport of ["http", "stdio"] as const) {
+        try {
+          runs.push(await claudeRun(s, transport));
+        } catch (e) {
+          runs.push({ transport, pass: false, error: String((e as Error).message ?? e) });
+        }
+        console.log(`Claude Code (${transport}): ${JSON.stringify(runs.at(-1))}`);
       }
-      console.log(`Claude Code: ${JSON.stringify(claudeResult)}`);
+      claudeResult = runs;
     }
   } finally {
     const env = {
@@ -372,15 +393,21 @@ async function main() {
       "",
       typeof claudeResult === "string"
         ? claudeResult
-        : [
-            `Prompt: ${String(claudeResult.prompt ?? "")}`,
-            "",
-            `Result: **${claudeResult.pass ? "pass" : "fail"}** (exit ${String(claudeResult.exit)}, ${String(claudeResult.turns)} turns, ${String(claudeResult.ms)} ms; ${String(claudeResult.instantCalls)} Instant calls in the extension's history).`,
-            "",
-            `Answer: ${JSON.stringify(claudeResult.answer)}`,
-            "",
-            `Independent reading: ${JSON.stringify(claudeResult.truth)}`,
-          ].join("\n"),
+        : claudeResult
+            .map((r) =>
+              [
+                `### ${String(r.transport)}`,
+                "",
+                `Prompt: ${String(r.prompt ?? "")}`,
+                "",
+                `Result: **${r.pass ? "pass" : "fail"}** (exit ${String(r.exit)}, ${String(r.turns)} turns, ${String(r.ms)} ms; ${String(r.instantCalls)} Instant calls in the extension's history)${r.error ? `; error: ${String(r.error)}` : ""}.`,
+                "",
+                `Answer: ${JSON.stringify(r.answer)}`,
+                "",
+                `Independent reading: ${JSON.stringify(r.truth)}`,
+              ].join("\n"),
+            )
+            .join("\n\n"),
     ];
     writeFileSync(join(out, `instant-sites-${stamp}.md`), lines.join("\n") + "\n");
     console.log(`\n${passed}/${all.length} checks passed → eval/results/instant-sites-${stamp}.{json,md}`);

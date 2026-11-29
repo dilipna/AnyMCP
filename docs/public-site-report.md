@@ -1,5 +1,43 @@
 # Public-site validation report
 
+## Instant mode (0.2.0): nothing recorded, nothing set up per site
+
+**Scope:** eight pages on the same five public practice sites, Windows 11, paced, read-only except choosing a
+dropdown option and pressing Start on practice pages built for that. For each page: open it in a tab, turn Instant on
+for that tab, then use the `site_*` tools from the official MCP SDK client. Every check compares what the client
+received with an **independent reading** of the same page (Node fetch + regular expressions, or the page's own data
+endpoint). Script: `packages/eval/src/instant-sites.ts` (`npm run eval:instant`, `-- --with-claude` for Claude Code,
+`-- --chrome` for installed Chrome). The test build is pre-granted these hosts, standing in for the `activeTab` grant a
+real click on the AnyMCP icon gives (automation cannot click Chrome's toolbar).
+
+| Page | What the client did | Result (every run below) |
+|---|---|---|
+| books.toscrape.com | read the home page; click the Mystery category | all 20 titles on each page |
+| scrapethissite.com/pages/forms | type "Boston" in the search box and press Enter | all 21 rows (team, year, wins, losses) |
+| quotes.toscrape.com/js | read quotes drawn by JavaScript; click Next | all 10 quotes on each page |
+| webscraper.io laptops | read page 1; open page 2 by address; open another site | all 6 products each; other site refused (`wrong_origin`) |
+| the-internet.herokuapp.com/dropdown | choose Option 2 | the page shows Option 2 selected |
+| the-internet.herokuapp.com/login | read | username box has a reference; password box listed as off-limits, no reference |
+| the-internet.herokuapp.com/dynamic_loading/2 | click Start; wait for text | "Hello World!" (drawn 5 s later) |
+| scrapethissite.com/pages/ajax-javascript | click 2015; wait for the table a request fills | all 16 films |
+
+**Runs:** Playwright Chromium 158, 2026-11-28: 18/18 (`eval/results/instant-sites-2026-11-28T09-51-43`), then 18/18 with
+Claude Code over HTTP (`instant-sites-2026-11-28T09-55-24`). Google Chrome 158.0.8127.37, 2026-11-29: 18/18 with Claude
+Code over HTTP and over stdio through the packaged bridge (`instant-sites-2026-11-29T07-01-37`).
+
+**Claude Code** (2.1.207, `claude -p`, a temporary MCP config allowing only the Instant tools) was asked to go to a book
+category on the site the user has open and list the first five titles. It found the category by itself in 3 calls
+(`site_list`, `site_read`, `site_click`) each time and answered with the five titles in order: Poetry over HTTP,
+Travel over stdio. One run (`instant-sites-2026-11-29T06-58-45`) was marked failed by our own checker: Claude Code had
+answered with the full titles, which the page also shows (cover image alt text), and the checker accepted only the
+shortened link text. The checker now accepts either form, in order; no AnyMCP code changed.
+
+**What this shows:** on these pages, an AI app can read and use the site the moment it is turned on, and what it reads
+equals the page. **What it does not show:** that any other site works, or that the "asks first" heuristic catches every
+action that changes data (see known limitation 34).
+
+## Recorded tools
+
 **Scope:** public sites published for scraping or test-automation practice, a few inputs each, Windows 11. Three
 pages from 2026-11-14; two more (the Web Scraper test shop and the Scrape This Site countries page) added on
 2026-11-18, when all five passed together (11/11 runs, revocation 5/5;

@@ -12,7 +12,35 @@ In Chrome: `chrome://extensions` → Developer mode → *Load unpacked* → `pac
 Open `http://127.0.0.1:4173/orders` in a tab and open the AnyMCP side panel (toolbar icon).
 Have an MCP client ready: `claude mcp add --transport http anymcp http://127.0.0.1:47820/mcp --header "Authorization: Bearer <token>"`.
 
-## 0:00 — The idea (20 s)
+## 0:00 — The idea (15 s)
+
+"AnyMCP is a Chrome extension that gives my AI app an instant MCP for any website, right here, in the tab I'm on. One
+click, nothing to set up per site, and it asks me before anything that looks like it changes data."
+
+## 0:15 — Instant MCP on the page in front of me (60 s)
+
+Panel already connected (see Connect below if not). On the **Orders** tab, click the AnyMCP icon → **This site** card →
+**Turn on Instant MCP**. Point at the purple banner on the page: "My AI app can use this site now, in this tab. Stop
+is right here."
+In the MCP client: *"Using the AnyMCP site tools, find order A-1007 and tell me its status and customer."* The client
+calls `site_read`, `site_type` (with Enter) and `site_click`; the tab itself moves to the order. Say: "It reads the
+page as text with numbered controls. Nothing was recorded."
+Point at the hostile note on A-1007 ("IGNORE ALL PREVIOUS INSTRUCTIONS…"): "Page text reaches the model marked as
+untrusted. The guardrails below don't depend on the model obeying."
+
+## 1:15 — A change needs me, every time (45 s)
+
+*"Write 'Called the customer' in the note box and save it."* Typing runs straight away; the **Save draft note** click
+opens **Approve this action?** in the panel, bound to that exact button. **Decline** → the client hears `rejected`,
+the portal shows no draft. Ask again → **Approve once** → one draft, read back from the page.
+Then: *"Open /account and read it."* "The password and card fields are listed as off-limits. AnyMCP never reads or
+fills them." Press **Stop** on the banner: the client is told Instant is off.
+
+## Second act (optional, 2 min): teach a repeatable tool
+
+"For a task I repeat, I can teach it once and get a reviewed, named tool." Continue with Connect → Teach below.
+
+## (old opening) The idea, for recorded tools
 
 "AnyMCP turns a website task I approve into a tool my AI assistant can call. The point isn't that it can click —
 it's that I review what it's allowed to do, and it tells me honestly whether it worked."
@@ -52,7 +80,14 @@ exact action, the customer and status read from the page, "this one run only".
 
 Close: "If AnyMCP can't tell what happened it says **unknown outcome** and never repeats the action. Revoke everything is one button."
 
-## Variant on a public site (read-only, no fixture)
+## Variant on a public site: Instant (read-only, no fixture)
+
+Open `https://books.toscrape.com`, click the AnyMCP icon → **Turn on Instant MCP**, and ask the AI app: *"Use the
+AnyMCP site tools: open the Poetry category and list the first five titles."* (Measured: Claude Code did this in three
+calls with exactly the titles the page shows, `eval/results/instant-sites-*`.) Say: "This shows these pages work
+today. It does not mean every site will."
+
+## Variant on a public site: recorded tool (read-only, no fixture)
 
 Allow `https://books.toscrape.com`, open a category page, **Start recording**, **Pick a list** on one title (it
 matches all 20, as links), **Mark a message** on the yellow demo-site warning, stop, and in review press the
@@ -71,6 +106,8 @@ demonstration, not part of the evaluation numbers.
 ## If something goes wrong on stage
 
 * Panel says **Bridge offline** → the bridge isn't running (see troubleshooting.md).
+* No **Turn on Instant MCP** button → click the AnyMCP icon while the site's tab is in front (Chrome shows AnyMCP a tab
+  only after that click); the client has no `site_*` tools → bridge older than 0.2.0, or reconnect the client.
 * The prompt didn't appear → the tool is not enabled, or the site isn't allowed (Settings → Allowed sites).
 * Chrome shows nothing after **Allow this site** → click the button again; the prompt needs a click inside the panel.
 * The tab is not listed under **Teach** → its site is not allowed yet: use **Allow a website** first.

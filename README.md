@@ -11,8 +11,8 @@ sign-ins. Nothing to record, configure or build per site. A small local bridge, 
 
 > **Status: developer beta**, version 0.2.0 (release candidate, not published yet; the latest published pre-release is
 > [v0.1.2](https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2), which has no Instant mode). Not on the Chrome Web
-> Store or the npm registry. Instant mode is verified on Windows 11 with Chromium 158 on a synthetic test site and on
-> eight pages of five public practice sites, with the official MCP SDK client and with Claude Code as real clients
+> Store or the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
+> eight pages of five public practice sites, with the official MCP SDK client and with Claude Code (HTTP and stdio) as real clients
 > ([results](eval/results/)). It is not production software and has not had a security review. "Any website" means
 > ordinary web pages; the exceptions are listed below and in [docs/known-limitations.md](docs/known-limitations.md).
 
@@ -110,8 +110,9 @@ Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/pr
 * **Instant mode, public practice sites:** 8 pages on 5 sites, nothing recorded first; 18 of 18 checks equalled an
   independent reading of the same page (links, a search typed and submitted with Enter, quotes drawn by JavaScript, a
   test shop, a dropdown, a sign-in page whose password box stays off-limits, text drawn 5 s after a click, a table
-  filled by a request), plus the Claude Code run above (`npm run eval:instant -- --with-claude`, results in
-  [eval/results/](eval/results/)).
+  filled by a request), in Playwright Chromium and in installed Google Chrome 158, plus Claude Code over HTTP and over
+  stdio through the packaged bridge (`npm run eval:instant -- --with-claude`, results in [eval/results/](eval/results/)).
+  The Instant browser tests also pass in Microsoft Edge 158 and Brave (Chromium 158).
 * **Instant mode, synthetic site:** `e2e/instant.spec.ts` (real Chromium, real bridge, official MCP client): turn on
   from the panel, read, search, follow a link in the same tab, decline and approve a "Save draft note" click (the
   site's own write log is the judge), password and payment fields off-limits, other websites refused, Stop and closing

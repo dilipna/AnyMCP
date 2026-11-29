@@ -14,11 +14,11 @@ const b64 = (p: string) => `data:image/png;base64,${readFileSync(p).toString("ba
 const icon = b64(resolve(root, "packages/extension/dist/prod/icons/icon-128.png"));
 
 const slides = [
-  { file: "01-review-before-you-enable.png", src: "03-tool-review.png", h: "Review what a tool can read and change", p: "A plain-language summary generated from what AnyMCP actually enforces: where it runs, what it reads, what it may change, when it asks, how success is checked." },
-  { file: "02-approve-every-change.png", src: "05-approval-request.png", h: "Approve every change, one run at a time", p: "The exact action and the page values you were shown. If the page changes before the click, the approval is withdrawn and nothing happens." },
+  { file: "01-instant-mcp-any-website.png", src: "13-instant-on.png", h: "An instant MCP for any website", p: "Open a site, click AnyMCP, Turn on Instant MCP. Your AI app can read the page and click, type and move around it, in this tab, with nothing to set up." },
+  { file: "02-asks-before-changes.png", src: "14-instant-approval.png", h: "It asks before buying, sending, deleting or saving", p: "Actions that look like they change data wait for your approval, every time, bound to that exact button. Password and payment fields are never touched." },
   { file: "03-honest-results.png", src: "07-run-timeline-unknown-outcome.png", h: "Honest results — even “unknown”", p: "A click is never proof. When AnyMCP can’t tell whether an action happened, it says so, tells you what to check, and never repeats it for you." },
-  { file: "04-teach-once.png", src: "10-recording.png", h: "Teach a workflow once", p: "Do the task, pick the values to return and a message that proves it worked. Passwords and payment fields are never recorded." },
-  { file: "05-stay-in-control.png", src: "08-settings.png", h: "You stay in control", p: "Allow sites one at a time, disconnect your assistant, delete local history, or revoke everything with one button." },
+  { file: "04-teach-once.png", src: "10-recording.png", h: "Or teach a task once", p: "For a task you repeat: do it once, pick what to return, review what the tool may read and change, and get a named tool that runs the same way every time." },
+  { file: "05-stay-in-control.png", src: "08-settings.png", h: "You stay in control", p: "Stop on the page, turn Instant off per tab, disconnect your assistant, delete local history, or revoke everything with one button." },
 ];
 
 const frame = (s: (typeof slides)[number]) => `<!doctype html><meta charset="utf-8"><style>

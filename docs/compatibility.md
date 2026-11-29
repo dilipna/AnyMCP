@@ -28,7 +28,9 @@ Evidence labels used below:
 | Chrome's "allow this site" prompt | Prepared but untested | cannot be automated; the form that requests it is tested |
 | Instant mode (0.2.0), Playwright Chromium 158 | Verified end to end | 2026-11-28: `e2e/instant.spec.ts` 6/6 and `e2e/instant-webapps.spec.ts` 4/4 (synthetic site); eight pages on five public practice sites 18/18 checks equal to an independent reading, and Claude Code 2.1.207 over HTTP with only the Instant tools returning the exact five Poetry titles (`eval/results/instant-sites-2026-11-28T09-55-24`) |
 | Instant mode: the real toolbar click (`activeTab`) and the page's right-click item | Prepared but untested | automation cannot click Chrome's toolbar; tests pre-grant host access instead; on the manual release checklist (Part 1b) |
-| Instant mode in branded Chrome, Edge, Brave; macOS, Linux | Prepared but untested | not run yet for 0.2.0 |
+| Instant mode, Google Chrome 158.0.8127.37 (branded) | Verified end to end | 2026-11-29: full browser suite 92/92 (`ANYMCP_E2E_BROWSER=chrome`, includes the 11 Instant tests); eight public practice pages 18/18 checks equal to an independent reading, with Claude Code 2.1.207 over HTTP ✓ (Poetry titles) and stdio ✓ through the packaged bridge (Travel titles) (`eval/results/instant-sites-2026-11-29T07-01-37`). The run before it (`instant-sites-2026-11-29T06-58-45`) marked the HTTP answer failed because the checker accepted only the shortened link text, while Claude Code had answered with the full titles the page also shows (cover image alt text); the checker now accepts either form, in order |
+| Instant mode, Microsoft Edge 158.0.4370.45 and Brave 1.100.59 (Chromium 158) | Verified end to end | 2026-11-29: the 11 Instant browser tests pass in each (`ANYMCP_E2E_BROWSER=msedge` / `=brave`); public sites not run there |
+| Instant mode on macOS, Linux | Prepared but untested | not run yet for 0.2.0 (CI runs the browser suite there on push) |
 
 ## Installing the bridge
 
@@ -47,7 +49,8 @@ The bridge package is attached to each GitHub release; it is not on the npm regi
 | Official MCP TypeScript SDK client | HTTP | Verified end to end | browser suites, evaluation, public sites |
 | Official MCP TypeScript SDK client | stdio | Verified locally | spawns the real CLI over stdio against a fake extension (`stdio.integration.test.ts`); packaged bridge and installed npm package smoke-tested (`npm run smoke:stdio`, `npm run package:check`) |
 | Claude Code 2.1.207 (`claude -p`) | HTTP | Verified end to end | public-site runs: books.toscrape.com, on 2026-11-14, 2026-11-17 and 2026-11-23 (in Chrome, at a1c4d85) with the current bridge (`eval/results/public-sites-2026-11-17T03-30-27`) |
-| Claude Code 2.1.207 (`claude -p`) | stdio | Verified end to end | public-site runs: scrapethissite.com through the packaged bridge, 2026-11-14, 2026-11-17 and 2026-11-23 |
+| Claude Code 2.1.207 (`claude -p`) | stdio | Verified end to end | public-site runs: scrapethissite.com through the packaged bridge, 2026-11-14, 2026-11-17 and 2026-11-23; Instant tools on books.toscrape.com in Chrome, 2026-11-29 |
+| Claude Code 2.1.207 (`claude -p`), Instant tools only | HTTP | Verified end to end | books.toscrape.com, 2026-11-28 (Chromium) and 2026-11-29 (Chrome): found the category itself in 3 calls, exact titles in order (`eval/results/instant-sites-*`) |
 | Claude Desktop | stdio | Blocked | not installed on the test machine. Manual test: [first-time-user-test.md](first-time-user-test.md) |
 | Cursor | stdio | Blocked | installed, but its interface cannot be operated from this environment and its settings were not modified |
 | Other MCP clients | HTTP or stdio | Prepared but untested | standard Streamable HTTP (stateless) and stdio |

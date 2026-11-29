@@ -38,7 +38,7 @@ Good to know
 
 AnyMCP is independent, open-source software (MIT) and is not affiliated with Google or Anthropic.
 
-Screenshots (1280x800): store/screenshots/01-*.png ... 05-*.png (renders from an earlier version without Instant mode; replace with real Instant-mode screenshots)
+Screenshots (1280x800): store/screenshots/01-*.png ... 05-*.png (labelled renders; 01 and 02 show Instant mode)
 Small promo tile (440x280): store/screenshots/promo-small-440x280.png
 Homepage URL: https://github.com/dilipna/AnyMCP
 Support URL: https://github.com/dilipna/AnyMCP/issues
