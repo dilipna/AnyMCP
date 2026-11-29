@@ -30,10 +30,10 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | Check | Command | Result |
 |---|---|---|
 | Instant mode, synthetic site (2026-11-28, 0.2.0 candidate, uncommitted tree) | `npx playwright test e2e/instant.spec.ts e2e/instant-webapps.spec.ts` | 7/7 + 4/4 |
-| Instant mode, public practice sites + Claude Code (2026-11-28) | `npm run eval:instant -- --with-claude` | 18/18 checks equal to an independent reading; Claude Code (HTTP, only site_* tools) exact 5 Poetry titles in 3 calls (`instant-sites-2026-11-28T09-55-24`) |
+| Instant mode, public practice sites + Claude Code (2026-11-28) | `npm run eval:instant -- --with-claude` | 18/18 checks passed (9 compare what the client received with a separately fetched reading of the page; 9 check that a control was found, an action succeeded, text appeared, the page state changed, or a refusal happened); Claude Code (HTTP, only site_* tools) exact 5 Poetry titles in 3 calls (`instant-sites-2026-11-28T09-55-24`) |
 | Instant mode in Google Chrome 158.0.8127.37 (2026-11-29) | `ANYMCP_E2E_BROWSER=chrome npm run test:e2e`; `npm run eval:instant -- --chrome --with-claude` | 92/92; 18/18 + Claude Code HTTP ✓ stdio ✓ (`instant-sites-2026-11-29T07-01-37`) |
 | Instant tests in Edge 158.0.4370.45 and Brave 1.100.59 (2026-11-29) | `ANYMCP_E2E_BROWSER=msedge|brave npx playwright test e2e/instant*.spec.ts` | 11/11 each |
-| Unit + integration (2026-11-28, 0.2.0 candidate) | `npm test` | 245/245 |
+| Unit + integration (2026-11-29, 0.2.0 candidate) | `npm test` | 246/246 (adds: Instant run records on the bridge's disk keep no page text or typed text) |
 | Browser suite + fixture evaluation (2026-11-28, 0.2.0 candidate) | `npm run test:e2e`; `npm run eval` | 92/92 (Chromium 158); 170/170, 0 false success, 0 unapproved (`fixture-chromium-2026-11-28T20-56-53`) |
 | Package (2026-11-28, 0.2.0) | `npm run package -- --verify`; `npm run package:check` | reproducible; packed bridge installs and serves the Instant tools over stdio |
 | Typecheck / unit + integration + property tests | `npm run typecheck` / `npm test` | clean / 212 pass (2026-11-27, cea701f) |
@@ -65,7 +65,7 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 **0.2.0 (Instant mode) replaces 0.1.3 as the store candidate** (owner, 2026-11-28: hold the store until Instant ships).
 Committed locally only; nothing pushed. Before anything else:
 0. Done 2026-11-29: pushed (5fd8ed1, owner's "push approved"); CI [run 46236953744](https://github.com/dilipna/AnyMCP/actions/runs/46236953744) all green (92/92 each job); toolbar action on
-   the release ZIP via `Extensions.triggerAction` 14/14 (`npm run eval:click`, `instant-click-2026-11-29T07-29-04`).
+   the release ZIP via `Extensions.triggerAction` 14/14 (`npm run eval:click`, `instant-click-2026-11-29T20-37-27`).
 1. Owner: `docs/manual-release-test.md` **Part 1b** (a person's click, the docked panel and the right-click item; the
    toolbar action itself is verified: was "automation cannot
    do them; activeTab path is Prepared but untested) on a build from `npm run package`.

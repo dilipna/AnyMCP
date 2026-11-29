@@ -1,6 +1,7 @@
 // Honest outcomes. Every run ends in exactly one of these statuses.
 
 import { z } from "zod";
+import { isInstantToolName } from "./instant";
 import type { ObjectSchema, SchemaSubset } from "./schema-subset";
 
 export const OUTCOME_STATUSES = [
@@ -267,6 +268,9 @@ export const ResultEnvelopeZ: z.ZodType<ResultEnvelope> = z.object({
 export function redactEnvelopeForStorage(env: ResultEnvelope, keepResults = false): ResultEnvelope {
   if (keepResults) return env;
   const { output: _output, source, ...rest } = env;
+  // An Instant action's message says what was done in the page ("Type “…” into the text box “Note”"): it can hold the
+  // text the AI app typed and names read from the page, so stored copies say only which tool ran and how it ended.
+  if (isInstantToolName(env.tool.id)) rest.message = `Instant tool ${env.tool.id}: ${env.status.replace(/_/g, " ")}.`;
   return { ...rest, ...(source ? { source: { origin: source.origin, capturedAt: source.capturedAt } } : {}) } as ResultEnvelope;
 }
 

@@ -4,12 +4,14 @@
 
 **Scope:** eight pages on the same five public practice sites, Windows 11, paced, read-only except choosing a
 dropdown option and pressing Start on practice pages built for that. For each page: open it in a tab, turn Instant on
-for that tab, then use the `site_*` tools from the official MCP SDK client. Every check compares what the client
-received with an **independent reading** of the same page (Node fetch + regular expressions, or the page's own data
-endpoint). Script: `packages/eval/src/instant-sites.ts` (`npm run eval:instant`, `-- --with-claude` for Claude Code,
+for that tab, then use the `site_*` tools from the official MCP SDK client. Where a page has content to compare, the check
+compares what the client received with an **independent reading** of the same page (Node fetch + regular expressions,
+or the page's own data endpoint): 9 of the 18 checks. The other 9 check that a control was found, an action succeeded,
+text appeared, the page state changed (the chosen dropdown option), or a refusal happened (another site; the password
+box). Script: `packages/eval/src/instant-sites.ts` (`npm run eval:instant`, `-- --with-claude` for Claude Code,
 `-- --chrome` for installed Chrome). The test build is pre-granted these hosts, standing in for the `activeTab` grant a
 real click on the AnyMCP icon gives. That grant is checked on its own with the production build
-(`npm run eval:click`, `eval/results/instant-click-2026-11-29T07-29-04`: 14/14).
+(`npm run eval:click`, `eval/results/instant-click-2026-11-29T20-37-27`: 14/14).
 
 | Page | What the client did | Result (every run below) |
 |---|---|---|
@@ -24,12 +26,15 @@ real click on the AnyMCP icon gives. That grant is checked on its own with the p
 
 **Runs:** Playwright Chromium 158, 2026-11-28: 18/18 (`eval/results/instant-sites-2026-11-28T09-51-43`), then 18/18 with
 Claude Code over HTTP (`instant-sites-2026-11-28T09-55-24`). Google Chrome 158.0.8127.37, 2026-11-29: 18/18 with Claude
-Code over HTTP and over stdio through the packaged bridge (`instant-sites-2026-11-29T07-01-37`).
+Code over HTTP and over stdio through the packaged bridge (`instant-sites-2026-11-29T07-01-37`), and again with the tools
+it called recorded (`instant-sites-2026-11-29T20-27-36`).
 
 **Claude Code** (2.1.207, `claude -p`, a temporary MCP config allowing only the Instant tools) was asked to go to a book
-category on the site the user has open and list the first five titles. It found the category by itself in 3 calls
-(`site_list`, `site_read`, `site_click`) each time and answered with the five titles in order: Poetry over HTTP,
-Travel over stdio. One run (`instant-sites-2026-11-29T06-58-45`) was marked failed by our own checker: Claude Code had
+category on the site the user has open and list the first five titles. It found the category by itself in 3 Instant
+calls each time and answered with the five titles in order: Poetry over HTTP,
+Travel over stdio. The tools it chose are recorded from 2026-11-29 20:27 on (`instant-sites-2026-11-29T20-27-36`, Chrome, 18/18): over HTTP
+`site_list` → `site_read` → `site_click` (it clicked Poetry), over stdio `site_list` → `site_read` → `site_go_to` (it opened
+the Travel address it read on the page). One run (`instant-sites-2026-11-29T06-58-45`) was marked failed by our own checker: Claude Code had
 answered with the full titles, which the page also shows (cover image alt text), and the checker accepted only the
 shortened link text. The checker now accepts either form, in order; no AnyMCP code changed.
 

@@ -1,7 +1,8 @@
 // INSTANT MODE on real websites: no recording, no setup per site. Each page is opened in a tab, Instant is turned on
 // for that tab (as a person does with one click), and the official MCP SDK client reads the page and acts on it with
-// the site_* tools. Every check compares what the AI client received with an INDEPENDENT reading of the same page
-// (Node fetch + regular expressions, or the page's own data endpoint), never with AnyMCP's own report.
+// the site_* tools. Checks of page content compare what the AI client received with an INDEPENDENT reading of the same
+// page (Node fetch + regular expressions, or the page's own data endpoint), never with AnyMCP's own report; the other
+// checks confirm that a control was found, an action succeeded, text appeared, the page state changed or a refusal happened.
 //
 //   npx tsx packages/eval/src/instant-sites.ts [--chrome] [--with-claude]
 //
@@ -256,7 +257,7 @@ async function claudeRun(s: Stack, transport: "http" | "stdio"): Promise<Record<
     await tab.bringToFront();
     const on = await s.call({ type: "instant.start" });
     if (!on.ok) throw new Error(`turn on: ${on.error}`);
-    const before = (await s.state()).runs.filter((x) => x.toolId.startsWith("site_")).length;
+    const beforeIds = new Set((await s.state()).runs.map((x) => x.executionId));
     const cfg = join(tmp, "mcp.json");
     const bundle = resolve(ROOT, "packages/bridge/dist/anymcp-bridge.mjs"); // the packaged bridge, started by Claude Code
     const server =
@@ -278,8 +279,11 @@ async function claudeRun(s: Stack, transport: "http" | "stdio"): Promise<Record<
     // the i-th answer must be the i-th book, in either of the two forms the page shows (2026-11-29: Claude Code answered
     // with the full titles from the cover images, which a check against the short link text alone wrongly failed)
     const miss = truth.filter((t, i) => got[i] !== t.short && got[i] !== t.full).map((t) => t.short);
-    const instantCalls = (await s.state()).runs.filter((x) => x.toolId.startsWith("site_")).length - before;
-    return { transport, prompt, exit: r.code, turns: r.turns, ms, answer: got, truth, missing: miss, instantCalls, pass: r.code === 0 && miss.length === 0 && instantCalls > 0, ...(r.stderr ? { stderr: r.stderr } : {}) };
+    // the panel state lists runs newest first; keep the Instant calls this session made, in the order they ran
+    const calls = (await s.state()).runs.filter((x) => x.toolId.startsWith("site_") && !beforeIds.has(x.executionId)).reverse();
+    const instantCalls = calls.length;
+    const tools = calls.map((x) => x.toolId);
+    return { transport, prompt, exit: r.code, turns: r.turns, ms, answer: got, truth, missing: miss, instantCalls, tools, pass: r.code === 0 && miss.length === 0 && instantCalls > 0, ...(r.stderr ? { stderr: r.stderr } : {}) };
   } finally {
     for (const x of (await s.state()).instant.sessions) await s.call({ type: "instant.stop", tabId: x.tabId });
     await tab.close().catch(() => undefined);
@@ -372,7 +376,7 @@ async function main() {
     const lines = [
       "# AnyMCP Instant mode on public practice sites",
       "",
-      `> ${CASES.length} pages on ${origins.length} public practice sites (made for scraping or test-automation practice). Nothing was recorded or set up per site: each page was opened, Instant was turned on for its tab, and the official MCP SDK client used the site_* tools. Every check compares what the client received with an independent reading of the same page. This shows these pages work today; it says nothing about other sites.`,
+      `> ${CASES.length} pages on ${origins.length} public practice sites (made for scraping or test-automation practice). Nothing was recorded or set up per site: each page was opened, Instant was turned on for its tab, and the official MCP SDK client used the site_* tools. Checks of page content compare what the client received with an independent reading of the same page; the others confirm that a control was found, an action succeeded, text appeared, the page state changed or a refusal happened. This shows these pages work today; it says nothing about other sites.`,
       "",
       `**${passed} of ${all.length} checks passed**${results.some((r) => r.error) ? `; ${results.filter((r) => r.error).length} page(s) stopped with an error` : ""}.`,
       "",
@@ -400,7 +404,7 @@ async function main() {
                 "",
                 `Prompt: ${String(r.prompt ?? "")}`,
                 "",
-                `Result: **${r.pass ? "pass" : "fail"}** (exit ${String(r.exit)}, ${String(r.turns)} turns, ${String(r.ms)} ms; ${String(r.instantCalls)} Instant calls in the extension's history)${r.error ? `; error: ${String(r.error)}` : ""}.`,
+                `Result: **${r.pass ? "pass" : "fail"}** (exit ${String(r.exit)}, ${String(r.turns)} turns, ${String(r.ms)} ms; ${String(r.instantCalls)} Instant calls in the extension's history${Array.isArray(r.tools) ? `: ${(r.tools as string[]).join(" → ")}` : ""})${r.error ? `; error: ${String(r.error)}` : ""}.`,
                 "",
                 `Answer: ${JSON.stringify(r.answer)}`,
                 "",

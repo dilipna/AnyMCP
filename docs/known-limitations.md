@@ -146,7 +146,7 @@ boundaries of what was built and verified.
     separately (`npm run eval:click`): the **production release ZIP** (no host permissions), in installed Google Chrome,
     with the toolbar action fired by Chrome's own DevTools command `Extensions.triggerAction`: hidden and refused before,
     visible and usable after with no prompt, kept across navigation within the site, dropped when the tab moves to
-    another site (2026-11-29, 14/14, `eval/results/instant-click-2026-11-29T07-29-04`; Verified end to end through the DevTools command). **Not
+    another site (2026-11-29, 14/14, `eval/results/instant-click-2026-11-29T20-37-27`; Verified end to end through the DevTools command). **Not
     covered:** the page's right-click item (no such command; Prepared but untested), and the docked panel seen by a
     person; both are on the manual release checklist (Part 1b).
 34. **"Asks first" is a heuristic.** Approval is asked for clicks on controls whose name looks like buying, paying,
@@ -178,4 +178,9 @@ boundaries of what was built and verified.
     older than 0.2.0 answers Instant calls with a clear refusal. The Instant tools are listed in every connected AI app
     even when no site is on (they then explain how to turn one on).
 42. **Run history for Instant calls** keeps only the tool, site and outcome unless "Keep results in run history" is on;
-    the panel's "last action" note (which can contain a control's name) lives in session storage until Chrome closes.
+    the panel's "last action" note (which can contain a control's name and the text the AI app typed) lives in session
+    storage until Chrome closes. The bridge's own record of each call on disk keeps the same: tool, site and outcome only.
+43. **A page's own script can move the tab to another site.** Links and forms that lead elsewhere are refused, but a
+    click a page handles in its own code (for example by setting `location`) is not known in advance. When the tab ends
+    up on another site, Instant ends for it (Chrome withdraws access there) and the AI app is told the outcome is
+    unknown, with what was done.

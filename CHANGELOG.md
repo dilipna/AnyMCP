@@ -21,7 +21,8 @@ change below is part of 0.2.0.
   every time, bound to that element. Password, payment and private fields are never read or filled; other websites are
   refused. A purple banner with **Stop** stays on the page; Instant ends on Stop, when the tab closes or leaves the site.
 * **Data:** in Instant mode the text of the page in a tab you turned on is given to your AI app each time it reads or
-  acts there (privacy policy, "Instant mode"). Run history keeps only the tool, site and outcome unless you keep results.
+  acts there (privacy policy, "Instant mode"). Run history keeps only the tool, site and outcome unless you keep results,
+  and the bridge's own record of each call on disk (`~/.anymcp/state.json`) keeps only the tool and outcome.
 * **Permissions:** adds `activeTab` (a click on the AnyMCP icon or its menu item lets AnyMCP use that one tab while it
   stays on its site) and `contextMenus` (the page menu item). Neither shows an install warning. The toolbar icon now
   opens the panel from the extension's click handler, so that the click grants `activeTab`.
@@ -34,10 +35,10 @@ change below is part of 0.2.0.
 * **Panel:** the home screen leads with **This site** (Turn on / Turn off, last action), lists every tab Instant is on
   for, and shows "AI using <site>" with Stop in the header while an Instant call runs. **Getting started** is four steps.
 * **Evidence:** `e2e/instant.spec.ts` (6) and `e2e/instant-webapps.spec.ts` (4) in real Chromium; eight pages on five
-  public practice sites, 18/18 checks equal to an independent reading, and Claude Code with only the Instant tools
+  public practice sites, 18/18 checks passed (9 compare what the client received with a separately fetched reading of the page; 9 check that a control was found, an action succeeded, text appeared, the page state changed, or a refusal happened), and Claude Code with only the Instant tools
   (`npm run eval:instant -- --with-claude`, `eval/results/instant-sites-2026-11-28T09-55-24`; in installed Chrome with
   Claude Code over HTTP and stdio, `instant-sites-2026-11-29T07-01-37`). The toolbar action on the production release
-  ZIP, fired with Chrome's DevTools command `Extensions.triggerAction`: 14/14 (`npm run eval:click`, `instant-click-2026-11-29T07-29-04`).
+  ZIP, fired with Chrome's DevTools command `Extensions.triggerAction`: 14/14 (`npm run eval:click`, `instant-click-2026-11-29T20-37-27`).
 
 ## 0.1.3 — release candidate, superseded by 0.2.0 (never published)
 

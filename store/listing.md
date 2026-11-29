@@ -34,7 +34,7 @@
 > 4. For a task you repeat, you can also teach it once: it becomes its own reviewed, tested tool.
 >
 > **You stay in control**
-> * Instant is on for one tab and one site at a time. It ends when you press Stop, close the tab or leave the site.
+> * Instant is turned on tab by tab, and each tab only for its own site. It ends when you press Stop, close the tab or leave the site.
 > * Anything that looks like buying, paying, sending, posting, deleting, saving or submitting asks for your approval in
 >   the browser every time, showing the exact action.
 > * A visible banner with a Stop button is shown on the page while your AI app may use it.

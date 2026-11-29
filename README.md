@@ -54,7 +54,9 @@ and page text is marked untrusted.
   sending, posting, deleting, saving, submitting, signing up or out; a button that submits a form that sends data; and
   Enter in a message box. The approval is bound to that element and is withdrawn if it changes.
 * **Never:** reading or filling password, payment or other secret fields; following links or forms to another website;
-  touching parts of a page marked private (`data-anymcp-ignore`); repeating an action by itself.
+  touching parts of a page marked private (`data-anymcp-ignore`); repeating an action by itself. (If a page's own script
+  moves the tab to another site after a click, AnyMCP cannot prevent it: Instant ends for that tab and the AI app is told
+  the outcome is unknown.)
 * The "looks like it changes data" check is a word-and-form **heuristic** (owner decision, 2026-11-28): an action it
   does not recognise runs without asking. Turn Instant on only for sites where you accept that.
 
@@ -107,8 +109,9 @@ Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/pr
 
 ## Evidence
 
-* **Instant mode, public practice sites:** 8 pages on 5 sites, nothing recorded first; 18 of 18 checks equalled an
-  independent reading of the same page (links, a search typed and submitted with Enter, quotes drawn by JavaScript, a
+* **Instant mode, public practice sites:** 8 pages on 5 sites, nothing recorded first; 18 of 18 checks passed: 9
+  compare what the client received with a separately fetched reading of the same page, 9 check that a control was found,
+  an action succeeded, text appeared, the page state changed or a refusal happened (links, a search typed and submitted with Enter, quotes drawn by JavaScript, a
   test shop, a dropdown, a sign-in page whose password box stays off-limits, text drawn 5 s after a click, a table
   filled by a request), in Playwright Chromium and in installed Google Chrome 158, plus Claude Code over HTTP and over
   stdio through the packaged bridge (`npm run eval:instant -- --with-claude`, results in [eval/results/](eval/results/)).
@@ -125,7 +128,7 @@ Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/pr
   equal the site's own data, in order), a rich text editor with its own model, Enter in a chat box asking first
   (declined: nothing sent; approved: sent once, by the site's own log), and a setting that saves itself running without
   asking (the documented limit of the heuristic).
-* **Recorded tools:** fifteen practice pages, 34/34 runs equal to an independent reading
+* **Recorded tools:** fifteen practice pages, 34/34 runs equal to an independent reading or stopped safely as expected
   ([report](docs/public-site-report.md)).
 
 These show these pages work today; they say nothing about every other site.
@@ -172,7 +175,7 @@ Uninstall: remove the extension, remove `anymcp` from your AI app's MCP settings
 ## Safety model in one paragraph
 
 Instant is on only for a tab you turned it on for, only on that tab's site, only until you stop it, with a banner on
-the page the whole time; Chrome's `activeTab` grant (from your click) is the only access it uses, and Chrome withdraws
+the page the whole time; Chrome's `activeTab` grant (from your click) is the only access it needs, and Chrome withdraws
 it when the tab leaves the site. Actions that look like they change data ask in the browser every time, bound to the
 exact element; password and payment fields are never read or filled; other websites are refused; an uncertain outcome
 is reported as `unknown_outcome` and never retried by AnyMCP. Page text returned to your AI app is marked untrusted, but

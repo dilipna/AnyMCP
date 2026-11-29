@@ -88,6 +88,38 @@ describe("Instant tools in the bridge", () => {
     }
   });
 
+  it("stored run records on disk keep neither the page nor what was typed (only tool and outcome)", async () => {
+    const ext = await pairedExtension(bridge, EXT_ID, [INSTANT_FEATURE]);
+    const client = await mcpClient(bridge);
+    const pending = client.callTool({ name: "site_type", arguments: { ref: "e3", text: "my private reply text" } });
+    const req = await ext.waitFor("run.request");
+    ext.send({
+      type: "run.result",
+      envelope: makeEnvelope({
+        executionId: req.executionId,
+        tool: { id: "site_type", version: 1 },
+        status: "success",
+        reasonCode: "ok",
+        message: "Type “my private reply text” into the text box “Note to Dr. Example”.",
+        actionMayHaveOccurred: true,
+        source: { origin: "https://shop.example", path: "/account/messages/77", capturedAt: new Date().toISOString() },
+        output: { ...page, content: "Secret page body" },
+        untrustedContent: true,
+        startedAt: new Date().toISOString(),
+      }),
+    });
+    const res = await pending;
+    // the AI client gets the full result...
+    expect((res.structuredContent as unknown as ResultEnvelope).message).toContain("my private reply text");
+    // ...the bridge's file on disk does not
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const disk = readFileSync(join(bridge.store.dir, "state.json"), "utf8");
+    expect(disk).toContain(req.executionId);
+    for (const secret of ["my private reply text", "Dr. Example", "Secret page body", "/account/messages/77"]) expect(disk).not.toContain(secret);
+    expect(disk).toContain("Instant tool site_type: success.");
+  });
+
   it("a lost browser after an action was sent is unknown_outcome, never 'nothing changed'", async () => {
     const ext = await pairedExtension(bridge, EXT_ID, [INSTANT_FEATURE]);
     const client = await mcpClient(bridge);

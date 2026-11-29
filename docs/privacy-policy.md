@@ -40,13 +40,13 @@ the AI app).
 
 ## Instant mode
 
-You turn Instant on for one tab at a time, by clicking the AnyMCP icon and **Turn on Instant MCP**, or the page's
+You turn Instant on tab by tab (each tab only for its own site), by clicking the AnyMCP icon and **Turn on Instant MCP**, or the page's
 right-click item. From then until you press **Stop** (on the page banner or in the panel), close the tab, the tab moves
 to another website, or Chrome closes, your AI app can ask AnyMCP to read that page as text and to click, type, choose
 options, press keys, scroll or open addresses **on that same site**, in that tab, with your sign-ins. AnyMCP asks you
 first, every time, before an action that looks like buying, paying, sending, posting, deleting, saving or submitting.
-Which tabs are on, and a short note of the last action in each, are kept in Chrome's memory-only session storage and
-are gone when Chrome closes. Password, payment and similar fields are never read (only their label is shown, marked
+Which tabs are on, and a short note of the last action in each (it can include text the AI app typed), are kept in
+Chrome's memory-only session storage and are gone when Chrome closes. Password, payment and similar fields are never read (only their label is shown, marked
 off-limits) and never filled, and parts of a page marked private are left out.
 
 ## Recording a task
@@ -60,7 +60,8 @@ values (session ids, tokens, keys) are always removed and never held. Closing th
 
 Run history (tool, status, timing, step-by-step log) is kept on your computer **without** the values read and without
 page paths, unless you turn on **Keep results in run history** (off by default). For Instant calls the stored entry
-says only which tool ran on which site and how it ended, not what the page said or what was typed. Optional developer diagnostics (off
+(in the extension and in the bridge's `state.json`) says only which tool ran and how it ended, not what the page said
+or what was typed. Optional developer diagnostics (off
 by default) keep a short outline of control names on a failed page, with numbers masked and no field values. You can
 delete history at any time in Settings.
 
