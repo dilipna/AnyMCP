@@ -30,7 +30,12 @@ up by hand. About 40 minutes. Write the result of each step in the table at the 
 4. Panel → **Pair this browser** → type the code → **Pair**. *Expected:* the header says **Bridge connected** and the
    checklist ticks its first step.
 
-## Part 1b: Instant MCP with a real toolbar click (not automatable; required for 0.2.0)
+## Part 1b: Instant MCP with a real toolbar click (required for 0.2.0)
+
+The toolbar action itself is checked automatically on the release ZIP (`npm run eval:click`, Chrome's DevTools command
+`Extensions.triggerAction`). This part adds what no command can: a person's click, the docked panel, and the page's
+right-click item (I6).
+
 
 I1. Open `https://books.toscrape.com` in a tab of the test profile. Click the **AnyMCP icon** in the toolbar.
    *Expected:* the side panel opens; the **This site** card names books.toscrape.com with a **Turn on Instant MCP**

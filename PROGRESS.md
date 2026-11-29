@@ -64,7 +64,10 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 ## Next (state on 2026-11-28)
 **0.2.0 (Instant mode) replaces 0.1.3 as the store candidate** (owner, 2026-11-28: hold the store until Instant ships).
 Committed locally only; nothing pushed. Before anything else:
-1. Owner: `docs/manual-release-test.md` **Part 1b** (the real toolbar click and right-click item: automation cannot
+0. Done 2026-11-29: pushed (5fd8ed1, owner's "push approved"); CI [run 46236953744](https://github.com/dilipna/AnyMCP/actions/runs/46236953744) all green (92/92 each job); toolbar action on
+   the release ZIP via `Extensions.triggerAction` 14/14 (`npm run eval:click`, `instant-click-2026-11-29T07-29-04`).
+1. Owner: `docs/manual-release-test.md` **Part 1b** (a person's click, the docked panel and the right-click item; the
+   toolbar action itself is verified: was "automation cannot
    do them; activeTab path is Prepared but untested) on a build from `npm run package`.
 2. ~~Branded Chrome / Edge / Brave~~ done 2026-11-29 (Chrome 92/92 + eval 18/18 with Claude Code HTTP and stdio; Edge and Brave Instant tests 11/11). CI on push (needs "push approved").
 3. Store renders regenerated 2026-11-29 (slides 01–02 show Instant mode). Real docked-panel screenshots still recommended (shot list in docs/quick-start.md).

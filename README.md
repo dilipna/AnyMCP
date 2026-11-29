@@ -112,7 +112,11 @@ Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/pr
   test shop, a dropdown, a sign-in page whose password box stays off-limits, text drawn 5 s after a click, a table
   filled by a request), in Playwright Chromium and in installed Google Chrome 158, plus Claude Code over HTTP and over
   stdio through the packaged bridge (`npm run eval:instant -- --with-claude`, results in [eval/results/](eval/results/)).
-  The Instant browser tests also pass in Microsoft Edge 158 and Brave (Chromium 158).
+  The Instant browser tests also pass in Microsoft Edge 158 and Brave (Chromium 158), and in CI on macOS and Linux.
+* **The toolbar click itself:** the production release ZIP (no site permission at install), in installed Chrome, with
+  the toolbar action fired by Chrome's own DevTools command: before, AnyMCP cannot see the tab; after, Instant turns on
+  with no prompt, reads and clicks equal the page, access is kept within the site and dropped on another site (14/14,
+  `npm run eval:click`). The page's right-click item has no such command and is checked by hand.
 * **Instant mode, synthetic site:** `e2e/instant.spec.ts` (real Chromium, real bridge, official MCP client): turn on
   from the panel, read, search, follow a link in the same tab, decline and approve a "Save draft note" click (the
   site's own write log is the judge), password and payment fields off-limits, other websites refused, Stop and closing
@@ -186,6 +190,7 @@ approval for every write). Details and limits: [docs/threat-model.md](docs/threa
 | `npm run test:e2e` | browser tests: real Chromium + built extension + bridge + MCP client (`ANYMCP_E2E_BROWSER=chrome` for branded Chrome) |
 | `npm run eval` | frozen evaluation of recorded tools on the synthetic fixture |
 | `npm run eval:instant` | Instant mode on eight public practice pages (`-- --with-claude` also drives Claude Code) |
+| `npm run eval:click` | the toolbar action on the production release ZIP in installed Chrome (`Extensions.triggerAction`) |
 | `npm run eval:public` | recorded tools on fifteen public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run package` | reproducible extension ZIP + npm package of the bridge in `release/` (nothing is published) |
 | `npm run package:check` | install the packed bridge outside the checkout and run it |

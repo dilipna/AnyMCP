@@ -35,7 +35,9 @@ change below is part of 0.2.0.
   for, and shows "AI using <site>" with Stop in the header while an Instant call runs. **Getting started** is four steps.
 * **Evidence:** `e2e/instant.spec.ts` (6) and `e2e/instant-webapps.spec.ts` (4) in real Chromium; eight pages on five
   public practice sites, 18/18 checks equal to an independent reading, and Claude Code with only the Instant tools
-  (`npm run eval:instant -- --with-claude`, `eval/results/instant-sites-2026-11-28T09-55-24`).
+  (`npm run eval:instant -- --with-claude`, `eval/results/instant-sites-2026-11-28T09-55-24`; in installed Chrome with
+  Claude Code over HTTP and stdio, `instant-sites-2026-11-29T07-01-37`). The toolbar action on the production release
+  ZIP, fired with Chrome's DevTools command `Extensions.triggerAction`: 14/14 (`npm run eval:click`, `instant-click-2026-11-29T07-29-04`).
 
 ## 0.1.3 — release candidate, superseded by 0.2.0 (never published)
 

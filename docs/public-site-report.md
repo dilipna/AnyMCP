@@ -8,7 +8,8 @@ for that tab, then use the `site_*` tools from the official MCP SDK client. Ever
 received with an **independent reading** of the same page (Node fetch + regular expressions, or the page's own data
 endpoint). Script: `packages/eval/src/instant-sites.ts` (`npm run eval:instant`, `-- --with-claude` for Claude Code,
 `-- --chrome` for installed Chrome). The test build is pre-granted these hosts, standing in for the `activeTab` grant a
-real click on the AnyMCP icon gives (automation cannot click Chrome's toolbar).
+real click on the AnyMCP icon gives. That grant is checked on its own with the production build
+(`npm run eval:click`, `eval/results/instant-click-2026-11-29T07-29-04`: 14/14).
 
 | Page | What the client did | Result (every run below) |
 |---|---|---|

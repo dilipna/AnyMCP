@@ -140,11 +140,15 @@ boundaries of what was built and verified.
 
 ## Instant mode (0.2.0)
 
-33. **The real toolbar click is not automated.** Instant mode relies on Chrome's `activeTab` grant from a click on the
-    AnyMCP icon (or its right-click item). Automation cannot click Chrome's toolbar, so the browser suites and the
-    public-site evaluation use a test build with host access pre-granted, which stands in for that grant. The real
-    click path (icon → panel → Turn on; right-click → Instant on) is on the owner's manual release checklist and has
-    **not been verified yet** (Prepared but untested).
+33. **How the toolbar click is tested, and what is not.** Instant mode relies on Chrome's `activeTab` grant from a
+    click on the AnyMCP icon (or its right-click item). Playwright cannot click Chrome's toolbar, so the browser suites
+    and the public-site evaluation use a test build with host access pre-granted. The grant itself is checked
+    separately (`npm run eval:click`): the **production release ZIP** (no host permissions), in installed Google Chrome,
+    with the toolbar action fired by Chrome's own DevTools command `Extensions.triggerAction`: hidden and refused before,
+    visible and usable after with no prompt, kept across navigation within the site, dropped when the tab moves to
+    another site (2026-11-29, 14/14, `eval/results/instant-click-2026-11-29T07-29-04`; Verified end to end through the DevTools command). **Not
+    covered:** the page's right-click item (no such command; Prepared but untested), and the docked panel seen by a
+    person; both are on the manual release checklist (Part 1b).
 34. **"Asks first" is a heuristic.** Approval is asked for clicks on controls whose name looks like buying, paying,
     sending, posting, deleting, saving, submitting, signing up or out (English words), for submit buttons of forms that
     send data (method other than GET), and for Enter in a text area or rich text box. Anything else runs without
