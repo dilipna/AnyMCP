@@ -32,6 +32,7 @@
     "eval:instant": "tsx packages/eval/src/instant-sites.ts",
     "eval:click": "tsx packages/eval/src/instant-click.ts",
     "eval:menu": "tsx packages/eval/src/instant-menu.ts",
+    "eval:inspector": "tsx packages/eval/src/instant-inspector.ts",
     "package:check": "node scripts/verify-npm-package.mjs"
   },
   "devDependencies": {

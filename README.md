@@ -196,6 +196,7 @@ approval for every write). Details and limits: [docs/threat-model.md](docs/threa
 | `npm run eval:instant` | Instant mode on eight public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run eval:click` | the toolbar action on the production release ZIP in installed Chrome (`Extensions.triggerAction`) |
 | `npm run eval:menu` | the page's right-click item on the production release ZIP in installed Chrome, Windows only (UI Automation) |
+| `npm run eval:inspector` | Instant mode driven by the MCP Inspector (no AI app) through the release bridge package over stdio |
 | `npm run eval:public` | recorded tools on fifteen public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run package` | reproducible extension ZIP + npm package of the bridge in `release/` (nothing is published) |
 | `npm run package:check` | install the packed bridge outside the checkout and run it |

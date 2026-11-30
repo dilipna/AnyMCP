@@ -127,6 +127,13 @@ No account or credentials are needed; everything below uses a public practice si
 >    banner appears on the page.
 > 4. Connect an MCP client (for example Claude Code, with the command shown in Settings → Show the client command) and
 >    ask it: "Use site_read and site_click to open the Poetry category and list the first five titles."
+>    No MCP client or account? Use the MCP project's free Inspector in a second terminal instead. Windows:
+>    `npx -y @modelcontextprotocol/inspector --cli cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    macOS or Linux:
+>    `npx -y @modelcontextprotocol/inspector --cli npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    It prints the page as text, each control numbered like `[e25 link "Poetry"]`. Run the same command again with
+>    `--tool-name site_click --tool-arg ref=e25` at the end in place of `--tool-name site_read` (use the number shown for
+>    Poetry): the tab moves to the Poetry page and its titles are printed.
 > 5. Press Stop on the banner (or Turn off in the panel): the client is told Instant is off.
 > Settings → Revoke all access undoes everything. Source and documentation: https://github.com/dilipna/AnyMCP
 
@@ -156,4 +163,6 @@ troubleshooting).
    publisher receives nothing (no server, analytics or account). The side panel says this before the user connects an
    AI app and before Instant is turned on (see "In-product disclosure and consent" above).
 6. **"It does not work."** The extension needs the bridge (Node.js 20.19+) and an MCP client; see the test
-   instructions. [OWNER: an unlisted screencast of the Instant flow, linked in the test instructions, lowers this risk.]
+   instructions. A reviewer without an MCP client or account can use the MCP Inspector commands given there (checked
+   on Windows with the release ZIP and the release bridge package: tools listed, page read 20/20 titles, Poetry link
+   clicked and read 19/19, `eval/results/instant-inspector-2026-11-30T20-15-04`; the macOS/Linux form has not been run). [OWNER: an unlisted screencast of the Instant flow, linked in the test instructions, lowers this risk.]

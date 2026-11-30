@@ -13,6 +13,9 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 * **Checks:** `npm run eval:menu` (Windows) checks the page's right-click item on the release ZIP in installed Chrome:
   Chrome's own menu is opened with a right-click and AnyMCP's item is chosen through Windows UI Automation; Instant
   turns on at once with no prompt, and Stop on the banner ends it (14/14, `instant-menu-2026-11-30T19-57-42`). Formerly checked only by hand.
+* **Checks:** `npm run eval:inspector`: the MCP Inspector (no AI app, no account) drives Instant mode through the
+  release bridge package over stdio: tools listed, page read, a link clicked (5/5 on Windows, `instant-inspector-2026-11-30T20-15-04`). The store test
+  instructions now offer these Inspector commands to reviewers without an MCP client.
 * **Store copy:** the dashboard's data-usage answer now also ticks *User activity* (task recording holds clicks and
   typed values in session storage) and *Web history* (each run passes the page's origin and path to the bridge), because
   Google requires disclosure even for data handled only on the user's computer. No change to what AnyMCP does.
