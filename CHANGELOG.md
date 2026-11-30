@@ -5,6 +5,11 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## Unreleased
 
+* **Fix:** the extension now checks each Instant call's arguments against the tool's input schema itself, as it already
+  did for recorded tools, before touching the tab. Until now only the bridge checked them, so a malformed request from a
+  paired program reached the page: a wrong type ran into a 10-second timeout, and an address over 2000 characters was
+  attempted and reported as an unknown outcome (`packages/extension/test/instant-args.test.ts`, failing before the fix).
+  Not in the 0.2.0 release ZIP; ships in the next version.
 * **Checks:** `npm run eval:menu` (Windows) checks the page's right-click item on the release ZIP in installed Chrome:
   Chrome's own menu is opened with a right-click and AnyMCP's item is chosen through Windows UI Automation; Instant
   turns on at once with no prompt, and Stop on the banner ends it (14/14, `instant-menu-2026-11-30T19-57-42`). Formerly checked only by hand.

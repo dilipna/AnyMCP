@@ -144,8 +144,9 @@ troubleshooting).
    asks for one exact site at a time; Chrome requires the pattern to be declared before any site can be requested at
    run time. Instant mode does not use them.
 3. **The AI app sends commands: is that remote code?** No. It can only call nine fixed `site_*` tools, each with a fixed
-   input format; the extension refuses any other tool name (`packages/extension/src/background/instant.ts`), and every
-   action is performed by bundled code. Taught tools are data interpreted by seven bundled
+   input format. The local bridge checks every call against that format before anything reaches the browser
+   (`packages/bridge/src/runs.ts`; test: `packages/bridge/test/instant.integration.test.ts`), the extension refuses any
+   other tool name (`packages/extension/src/background/instant.ts`), and every action is performed by bundled code. Taught tools are data interpreted by seven bundled
    operations. The built ZIP contains no `eval`, no `Function(` constructor and no remote imports, and its content
    security policy is `script-src 'self'`.
 4. **User data travels over plain `ws://`.** Only to `127.0.0.1`: a program the user runs on the same computer,

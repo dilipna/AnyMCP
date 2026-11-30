@@ -15,9 +15,11 @@ import {
   INSTANT_DEFINITION_HASH,
   INSTANT_TOOL_VERSION,
   computeBindingHash,
+  formatIssues,
   instantToolSpec,
   makeEnvelope,
   redactEnvelopeForStorage,
+  validateAgainstSchema,
   type ActionMayHaveOccurred,
   type ApprovalRequest,
   type InstantKey,
@@ -250,6 +252,11 @@ export class InstantManager {
     };
     if (!spec || req.definitionHash !== INSTANT_DEFINITION_HASH || req.version !== INSTANT_TOOL_VERSION) {
       return finish(makeEnvelope({ executionId: req.executionId, tool, status: "denied", reasonCode: "tool_not_found", message: "That Instant tool does not exist in this version of AnyMCP.", startedAt }), null, false, null);
+    }
+    // the bridge checks the arguments too; this second check keeps a malformed request away from the page
+    const argIssues = validateAgainstSchema(spec.input, req.args);
+    if (argIssues.length) {
+      return finish(makeEnvelope({ executionId: req.executionId, tool, status: "invalid_input", reasonCode: "schema_violation", message: `The arguments were rejected: ${formatIssues(argIssues)}.`, startedAt }), null, false, null);
     }
     if (this.busy || this.d.otherRunActive()) {
       return finish(makeEnvelope({ executionId: req.executionId, tool, status: "precondition_failed", reasonCode: "bridge_busy", message: "AnyMCP is busy with another action. Wait for it to finish, then retry.", startedAt }), null, false, null);
