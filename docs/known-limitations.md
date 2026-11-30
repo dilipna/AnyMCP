@@ -147,8 +147,12 @@ boundaries of what was built and verified.
     with the toolbar action fired by Chrome's own DevTools command `Extensions.triggerAction`: hidden and refused before,
     visible and usable after with no prompt, kept across navigation within the site, dropped when the tab moves to
     another site (2026-11-29, 14/14, `eval/results/instant-click-2026-11-29T20-37-27`; Verified end to end through the DevTools command). **Not
-    covered:** the page's right-click item (no such command; Prepared but untested), and the docked panel seen by a
-    person; both are on the manual release checklist (Part 1b).
+    covered by that command:** the page's right-click item. It is checked separately on Windows (`npm run eval:menu`):
+    a right-click on the page opens Chrome's own menu, and AnyMCP's item in it is chosen through Windows UI Automation
+    (the accessibility interface screen readers use); Instant turns on at once with no prompt, and Stop on the banner
+    ends it (2026-11-30, 14/14, `eval/results/instant-menu-2026-11-30T19-57-42`; Verified end to end through UI Automation). **Still not covered:** the
+    right-click item on macOS and Linux, and a person's own click and look at the docked panel; they are on the manual
+    release checklist (Part 1b).
 34. **"Asks first" is a heuristic.** Approval is asked for clicks on controls whose name looks like buying, paying,
     sending, posting, deleting, saving, submitting, signing up or out (English words), for submit buttons of forms that
     send data (method other than GET), and for Enter in a text area or rich text box. Anything else runs without

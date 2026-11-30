@@ -32,6 +32,7 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | Instant mode, synthetic site (2026-11-28, 0.2.0 candidate, uncommitted tree) | `npx playwright test e2e/instant.spec.ts e2e/instant-webapps.spec.ts` | 7/7 + 4/4 |
 | Instant mode, public practice sites + Claude Code (2026-11-28) | `npm run eval:instant -- --with-claude` | 18/18 checks passed (9 compare what the client received with a separately fetched reading of the page; 9 check that a control was found, an action succeeded, text appeared, the page state changed, or a refusal happened); Claude Code (HTTP, only site_* tools) exact 5 Poetry titles in 3 calls (`instant-sites-2026-11-28T09-55-24`) |
 | Instant mode in Google Chrome 158.0.8127.37 (2026-11-29) | `ANYMCP_E2E_BROWSER=chrome npm run test:e2e`; `npm run eval:instant -- --chrome --with-claude` | 92/92; 18/18 + Claude Code HTTP ✓ stdio ✓ (`instant-sites-2026-11-29T07-01-37`) |
+| Instant mode: the page's right-click item on the release ZIP, real Chrome 158 on Windows 11 (2026-11-30, f12d711) | `npm run eval:menu` | 14/14: Chrome's own menu lists the item; chosen through Windows UI Automation, Instant on at once (no prompt, no grant), side panel opened, banner; read/click equal the page; banner Stop ends it (manual I6 + I7) (`instant-menu-2026-11-30T19-57-42`) |
 | Instant tests in Edge 158.0.4370.45 and Brave 1.100.59 (2026-11-29) | `ANYMCP_E2E_BROWSER=msedge|brave npx playwright test e2e/instant*.spec.ts` | 11/11 each |
 | Unit + integration (2026-11-29, 0.2.0 candidate) | `npm test` | 246/246 (adds: Instant run records on the bridge's disk keep no page text or typed text) |
 | Browser suite + fixture evaluation (2026-11-28, 0.2.0 candidate) | `npm run test:e2e`; `npm run eval` | 92/92 (Chromium 158); 170/170, 0 false success, 0 unapproved (`fixture-chromium-2026-11-28T20-56-53`) |
@@ -69,8 +70,10 @@ the release address verified). Remaining, all owner: Chrome Web Store submission
 (manual test I6); first-time users; lawyer review of the privacy policy; external security review.
 2026-11-30: store copy re-checked field by field against the v0.2.0 ZIP and Google's current pages. Data usage now ticks
 Website content + User activity + Web history (user-data FAQ Q3: local handling must be disclosed); draft reviewer
-answers in `store/listing.md`. Before submitting: do I6 or drop "(or right-click the page)" from the description;
-an unlisted screencast for the test instructions is recommended.
+answers in `store/listing.md`. The right-click item (I6) and banner Stop (I7) are now verified on Windows by
+`npm run eval:menu` (14/14, `instant-menu-2026-11-30T19-57-42`), so the description keeps "(or right-click the page)". An unlisted screencast for
+the test instructions is still recommended. Desktop screen capture was tried for real docked-panel screenshots and
+dropped: it captured another window on the owner's screen (deleted at once, never committed or published).
 
 ### Before publication (2026-11-28)
 **0.2.0 (Instant mode) replaces 0.1.3 as the store candidate** (owner, 2026-11-28: hold the store until Instant ships).

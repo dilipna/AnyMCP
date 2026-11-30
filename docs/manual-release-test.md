@@ -1,8 +1,8 @@
 # Manual release test (a person, in a real Chrome window)
 
 Run this before every Chrome Web Store submission, on the exact build that will be submitted. It covers what the
-automated suites cannot: the real toolbar click that turns Instant MCP on (Chrome's `activeTab` grant), the page's
-right-click item, Chrome's own "allow this site" prompt, the side panel docked in a real window, and a real AI app set
+automated suites cannot: a person's own toolbar click and right-click that turn Instant MCP on (Chrome's `activeTab`
+grant; both are also checked by automation on the release ZIP, the right-click item on Windows only), Chrome's own "allow this site" prompt, the side panel docked in a real window, and a real AI app set
 up by hand. About 40 minutes. Write the result of each step in the table at the end (OK, or what you saw).
 
 **Never share** the bridge token (the long value after `Bearer`) or a pairing code in a screenshot, issue or chat.
@@ -33,8 +33,9 @@ up by hand. About 40 minutes. Write the result of each step in the table at the 
 ## Part 1b: Instant MCP with a real toolbar click (required for 0.2.0)
 
 The toolbar action itself is checked automatically on the release ZIP (`npm run eval:click`, Chrome's DevTools command
-`Extensions.triggerAction`). This part adds what no command can: a person's click, the docked panel, and the page's
-right-click item (I6).
+`Extensions.triggerAction`), and so are the page's right-click item and Stop on the banner on Windows (`npm run
+eval:menu`, through Windows UI Automation; I6 and I7). This part adds what automation cannot: a person's own click, the
+docked panel seen by a person, and I6 on macOS or Linux.
 
 
 I1. Open `https://books.toscrape.com` in a tab of the test profile. Click the **AnyMCP icon** in the toolbar.

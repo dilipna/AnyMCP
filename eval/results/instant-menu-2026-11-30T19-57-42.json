@@ -1,0 +1,87 @@
+{
+  "env": {
+    "anymcpVersion": "0.2.0",
+    "artifact": "/release/anymcp-extension-0.2.0.zip",
+    "sourceTreeSha256": "1962bb56ec170dbb36b05d6e228887598847fd50076f4b2f6cafe6321a9be925",
+    "git": {
+      "head": "f12d711c302f33c04733e1355799108344b5a0a7",
+      "dirty": true
+    },
+    "browser": "Google Chrome (real, installed, windowed) 158.0.8127.37",
+    "os": "Windows_NT 10.0.26300 x64",
+    "method": "right-click on the page with the Chrome DevTools protocol (Input.dispatchMouseEvent); AnyMCP's item in Chrome's own menu chosen through Windows UI Automation (InvokePattern); Stop clicked with a trusted protocol click; production build, no host permissions",
+    "finishedAt": "2026-11-30T19:57:42.098Z"
+  },
+  "checks": [
+    {
+      "step": "production build loaded",
+      "pass": true,
+      "detail": "version 0.2.0; permissions storage, sidePanel, scripting, alarms, activeTab, contextMenus; host_permissions []"
+    },
+    {
+      "step": "before the menu: the tab is hidden from AnyMCP",
+      "pass": true,
+      "detail": "This-site card: hidden"
+    },
+    {
+      "step": "before the menu: Instant cannot be turned on",
+      "pass": true,
+      "detail": "Chrome has not let AnyMCP see this tab yet. Click the AnyMCP icon in Chrome's toolbar while this tab is showing (or right-click the page → AnyMCP), then turn Instant on."
+    },
+    {
+      "step": "right-click on the page: Chrome's menu lists AnyMCP's item",
+      "pass": true,
+      "detail": "menu items: Back Alt+Left Arrow · Forward Alt+Right Arrow · Reload Ctrl+R · Save as. Ctrl+S · Print. Ctrl+P · Search images with Google · Open in reading mode Alt+Shift+R · Create QR Code for this page · AnyMCP: give my AI app this page (Instant MCP) · View page source Ctrl+U · Inspect"
+    },
+    {
+      "step": "choosing the item (UI Automation)",
+      "pass": true,
+      "detail": "invoked via InvokePattern; patterns InvokePatternIdentifiers.Pattern, ScrollItemPatternIdentifiers.Pattern"
+    },
+    {
+      "step": "Instant is on for that tab straight away (no Turn on press, no permission prompt)",
+      "pass": true,
+      "detail": "1 session(s): https://books.toscrape.com"
+    },
+    {
+      "step": "the side panel opened in that window",
+      "pass": true,
+      "detail": "AnyMCP panel pages: 1 before, 2 after"
+    },
+    {
+      "step": "the banner with Stop is on the page",
+      "pass": true,
+      "detail": "1 banner element(s)"
+    },
+    {
+      "step": "no permanent site permission was granted",
+      "pass": true,
+      "detail": "allowed sites: 0"
+    },
+    {
+      "step": "site_read in that tab equals the page",
+      "pass": true,
+      "detail": "success; 20/20 titles"
+    },
+    {
+      "step": "site_click moves the person's tab and reads the new page",
+      "pass": true,
+      "detail": "success; tab at /catalogue/category/books/poetry_23/index.html; 19/19 titles"
+    },
+    {
+      "step": "Stop on the banner ends Instant",
+      "pass": true,
+      "detail": "0 session(s) after Stop"
+    },
+    {
+      "step": "the banner is gone",
+      "pass": true,
+      "detail": "0 banner element(s)"
+    },
+    {
+      "step": "after Stop: the AI client is refused",
+      "pass": true,
+      "detail": "denied (origin_not_allowed)"
+    }
+  ]
+}

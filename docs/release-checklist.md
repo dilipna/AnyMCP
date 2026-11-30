@@ -68,7 +68,7 @@ v0.1.1 (2026-11-17, in-product data notice) and v0.1.2 (2026-11-23, the build fo
 * macOS and Linux by hand (CI runs the automated suites there, not the public sites or a real AI app), Node 21 and
   23 (odd-numbered lines), Chromium browsers other than Chrome, Edge and Brave.
 * Claude Desktop, Cursor and other MCP clients.
-* **0.2.0:** the page's right-click item and a person's click with the docked panel (manual release test, Part 1b; the toolbar action itself is verified through Chrome's DevTools command); real window screenshots for the store.
+* **0.2.0:** a person's click with the docked panel, and the right-click item on macOS and Linux (manual release test, Part 1b; the toolbar action is verified through Chrome's DevTools command, `npm run eval:click`, and the right-click item on Windows through UI Automation, `npm run eval:menu`); real window screenshots for the store.
 * Chrome's "allow this site" prompt and the docked side panel in a real window. A person runs `docs/manual-release-test.md` (40 minutes) before each store submission to cover them.
 * Any signed-in website, any write on a real website, any site beyond the five practice sites (fifteen pages).
 * Long-running stability, many tools, very large pages; screen readers; non-English UI.

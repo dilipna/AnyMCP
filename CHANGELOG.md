@@ -3,6 +3,15 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
+## Unreleased
+
+* **Checks:** `npm run eval:menu` (Windows) checks the page's right-click item on the release ZIP in installed Chrome:
+  Chrome's own menu is opened with a right-click and AnyMCP's item is chosen through Windows UI Automation; Instant
+  turns on at once with no prompt, and Stop on the banner ends it (14/14, `instant-menu-2026-11-30T19-57-42`). Formerly checked only by hand.
+* **Store copy:** the dashboard's data-usage answer now also ticks *User activity* (task recording holds clicks and
+  typed values in session storage) and *Web history* (each run passes the page's origin and path to the bridge), because
+  Google requires disclosure even for data handled only on the user's computer. No change to what AnyMCP does.
+
 ## 0.2.0 — 2026-11-29 (developer beta, GitHub pre-release)
 
 **Instant MCP for any website.** The headline changes to: *AnyMCP is a Chrome extension that gives your AI app an

@@ -100,7 +100,7 @@ Anything that looks like buying, paying, sending, posting, deleting, saving or s
 action?** sheet in the panel first. Password and payment fields are never read or filled, and other websites are
 refused. Instant ends when you press **Stop**, close the tab or the tab moves to another site. *Status: verified with
 the official MCP client and Claude Code, and on the production build in Chrome with the toolbar action fired by Chrome's
-own DevTools command; the right-click item is on the manual release checklist.*
+own DevTools command; the right-click item checked the same way on Windows, through Windows UI Automation.*
 
 ## 6. Optional: teach a repeatable task (recorded tools)
 

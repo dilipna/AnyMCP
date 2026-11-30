@@ -118,7 +118,9 @@ Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/pr
 * **The toolbar click itself:** the production release ZIP (no site permission at install), in installed Chrome, with
   the toolbar action fired by Chrome's own DevTools command: before, AnyMCP cannot see the tab; after, Instant turns on
   with no prompt, reads and clicks equal the page, access is kept within the site and dropped on another site (14/14,
-  `npm run eval:click`). The page's right-click item has no such command and is checked by hand.
+  `npm run eval:click`). **The page's right-click item:** on Windows, a right-click opens Chrome's own menu and
+  AnyMCP's item is chosen through Windows UI Automation: Instant turns on at once with no prompt, and Stop on the banner
+  ends it (14/14, `npm run eval:menu`).
 * **Instant mode, synthetic site:** `e2e/instant.spec.ts` (real Chromium, real bridge, official MCP client): turn on
   from the panel, read, search, follow a link in the same tab, decline and approve a "Save draft note" click (the
   site's own write log is the judge), password and payment fields off-limits, other websites refused, Stop and closing
@@ -193,6 +195,7 @@ approval for every write). Details and limits: [docs/threat-model.md](docs/threa
 | `npm run eval` | frozen evaluation of recorded tools on the synthetic fixture |
 | `npm run eval:instant` | Instant mode on eight public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run eval:click` | the toolbar action on the production release ZIP in installed Chrome (`Extensions.triggerAction`) |
+| `npm run eval:menu` | the page's right-click item on the production release ZIP in installed Chrome, Windows only (UI Automation) |
 | `npm run eval:public` | recorded tools on fifteen public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run package` | reproducible extension ZIP + npm package of the bridge in `release/` (nothing is published) |
 | `npm run package:check` | install the packed bridge outside the checkout and run it |
