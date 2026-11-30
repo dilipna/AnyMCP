@@ -66,18 +66,23 @@
 | `activeTab` | When you click the AnyMCP icon or its page menu item on a tab, AnyMCP may use that one tab while it stays on that site, so you can turn Instant MCP on for it. No access to other tabs, and none at all until you click. |
 | `contextMenus` | Adds one item to the page's right-click menu: "AnyMCP: give my AI app this page (Instant MCP)". |
 | `scripting` | Injects the content script that reads the page and performs the requested click or typing, only into a tab you turned Instant on for (or a site you allowed for taught tools). No content script is declared for all sites. |
-| `alarms` | Wakes the extension every 30 seconds so it can reconnect to the bridge on your computer after Chrome suspends it. |
+| `alarms` | Wakes the extension regularly (every 30 seconds on current Chrome) so it can reconnect to the bridge on your computer after Chrome suspends it. |
 | Optional host permissions `http://*/*`, `https://*/*` | **None granted at install.** Requested for **one exact site at a time**, only if the user chooses "Allow this site permanently" for taught tools, through Chrome's prompt. Instant mode does not need it. |
 | Host permissions (required) | **None.** |
 | Remote code | **No.** All code is bundled in the extension. The AI app can only ask for a fixed set of actions (read the page, click, type, choose, press a key, scroll, open an address on the same site), each performed by bundled code; taught tools are data interpreted by seven bundled operations. Nothing is downloaded or evaluated. |
 
 **Data usage (dashboard):** *Website content*: handled only in tabs the user turned Instant on for and on sites the
 user allowed, to provide the feature; passed to the bridge on the same computer and to the AI app the user connected;
-not collected by the publisher. *Web history*: not collected (the extension sees a tab's address only after the user
-clicks AnyMCP on it, or for a site the user allowed). *Authentication information, personally identifiable information,
-health, financial, location, personal communications, user activity*: not collected (password and payment fields are
-never read). Not sold, not used for unrelated purposes, not used for creditworthiness. [OWNER: confirm each answer in
-the dashboard.]
+not collected by the publisher. *User activity*: while the user records a task, their trusted clicks and typed values
+on the allowed site are held in Chrome's memory-only session storage for review; typed values are not saved unless the
+user makes one a fixed value; never sent to the publisher. *Web history*: the address of a page is seen only in a tab
+the user turned Instant on for, or on a site the user allowed; each run passes the page's origin and path to the bridge,
+and link addresses to the AI app; browsing history is not read. Both are ticked because Google's user-data FAQ (Q3)
+requires disclosure "even when data is processed or stored locally on a user's device". *Authentication information,
+personally identifiable information, health, financial, location, personal communications*: not collected as
+categories (password and payment fields are never read; other personal details reach the AI app only as part of a page
+the user chose to turn on, disclosed as website content). Not sold, not used for unrelated purposes, not used for
+creditworthiness. [OWNER: confirm each answer against the dashboard's own descriptions of the categories.]
 
 **In-product disclosure and consent** (Disclosure Requirements policy). Before the user connects an AI app (the
 Connect step on first run, and Settings) the side panel states what that app will receive and that it may pass it to
@@ -127,8 +132,27 @@ No account or credentials are needed; everything below uses a public practice si
 
 ## Likely reviewer questions
 
-The `activeTab` + content-script combination that lets a local AI app act in a tab (answered: only a tab the user
-clicked AnyMCP on, with a visible banner and Stop, and approval before data-changing actions), the localhost companion
-program, broad *optional* host patterns (requested per site at runtime, only for taught tools), and the remote-code rule
-(answered: a fixed set of bundled actions; nothing is fetched or evaluated). Prepare a short screencast of the Instant
-flow.
+Draft answers, for replies to a reviewer or an appeal. Facts checked 2026-11-30 against the v0.2.0 ZIP (SHA-256
+4045e5f0…) and Google's pages (developer.chrome.com/docs/webstore: cws-dashboard-privacy, program-policies/user-data-faq,
+troubleshooting).
+
+1. **Why `activeTab`, `scripting` and `contextMenus`?** AnyMCP has no website access until the user clicks its icon or
+   its page menu item on a tab. Chrome then grants that one tab and withdraws it when the tab moves to another site.
+   The content script is injected only into that tab; a banner with a Stop button is shown on the page. No `tabs`
+   permission, no host permissions at install, no content script declared for all sites.
+2. **Why the broad *optional* host patterns?** None are granted at install. For taught tools only, Chrome's own prompt
+   asks for one exact site at a time; Chrome requires the pattern to be declared before any site can be requested at
+   run time. Instant mode does not use them.
+3. **The AI app sends commands: is that remote code?** No. It can only call nine fixed `site_*` tools, each with a fixed
+   input format; the extension refuses any other tool name (`packages/extension/src/background/instant.ts`), and every
+   action is performed by bundled code. Taught tools are data interpreted by seven bundled
+   operations. The built ZIP contains no `eval`, no `Function(` constructor and no remote imports, and its content
+   security policy is `script-src 'self'`.
+4. **User data travels over plain `ws://`.** Only to `127.0.0.1`: a program the user runs on the same computer,
+   authenticated with a pairing secret. The user-data FAQ (Q16) says the secure-transmission requirement "does not apply
+   to transmissions between a Chrome extension or app and a native program on the same computer."
+5. **Where does page content go?** To the bridge on the user's computer, then to the AI app the user connected. The
+   publisher receives nothing (no server, analytics or account). The side panel says this before the user connects an
+   AI app and before Instant is turned on (see "In-product disclosure and consent" above).
+6. **"It does not work."** The extension needs the bridge (Node.js 20.19+) and an MCP client; see the test
+   instructions. [OWNER: an unlisted screencast of the Instant flow, linked in the test instructions, lowers this risk.]

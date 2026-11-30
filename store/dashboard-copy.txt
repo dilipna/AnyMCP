@@ -65,7 +65,7 @@ scripting
 Injects the content script that reads the page and performs the requested click or typing, only into a tab you turned Instant on for (or a site you allowed for taught tools). No content script is declared for all sites.
 
 alarms
-Wakes the extension every 30 seconds so it can reconnect to the bridge on your computer after Chrome suspends it.
+Wakes the extension regularly (every 30 seconds on current Chrome) so it can reconnect to the bridge on your computer after Chrome suspends it.
 
 Host permission justification (for the optional http://*/* and https://*/*)
 None granted at install. Requested for one exact site at a time, only if the user chooses "Allow this site permanently" for taught tools, through Chrome's prompt. Instant mode does not need it.
@@ -73,9 +73,12 @@ None granted at install. Requested for one exact site at a time, only if the use
 Remote code: choose "No, I am not using remote code". If a reason box appears:
 All code is bundled in the extension. The AI app can only ask for a fixed set of actions (read the page, click, type, choose, press a key, scroll, open an address on the same site), each performed by bundled code; taught tools are data interpreted by seven bundled operations. Nothing is downloaded or evaluated.
 
-Data usage: tick "Website content" only.
+Data usage: tick "Website content", "User activity" and "Web history".
+(Google's user-data FAQ Q3: data handled only on the user's computer must still be disclosed. User activity: while
+the user records a task, their clicks and typed values are held in session storage. Web history: each run sends the
+page's origin and path to the bridge, and link addresses go to the AI app.)
 Leave unticked: personally identifiable information, health, financial and payment, authentication information,
-personal communications, location, web history, user activity.
+personal communications, location.
 Then tick all three certifications:
 - I do not sell or transfer user data to third parties, outside of the approved use cases
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose

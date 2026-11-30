@@ -67,6 +67,10 @@ run: 7/7 files identical to a clean build; attestations signed, Rekor 4183654363
 the release address verified). Remaining, all owner: Chrome Web Store submission (upload release ZIP, Unlisted, paste
 `store/dashboard-copy.txt`, tick Limited Use; developer account + US$5); optional hand check of the right-click item
 (manual test I6); first-time users; lawyer review of the privacy policy; external security review.
+2026-11-30: store copy re-checked field by field against the v0.2.0 ZIP and Google's current pages. Data usage now ticks
+Website content + User activity + Web history (user-data FAQ Q3: local handling must be disclosed); draft reviewer
+answers in `store/listing.md`. Before submitting: do I6 or drop "(or right-click the page)" from the description;
+an unlisted screencast for the test instructions is recommended.
 
 ### Before publication (2026-11-28)
 **0.2.0 (Instant mode) replaces 0.1.3 as the store candidate** (owner, 2026-11-28: hold the store until Instant ships).
