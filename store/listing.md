@@ -1,7 +1,7 @@
 # Chrome Web Store listing — 0.2.0 submitted 2026-12-05 (not yet approved)
 
-> The owner reported submitting 0.2.0 for review on 2026-12-05; no approval exists yet. Which ZIP and icon were
-> uploaded is not recorded. The owner decided to keep the name "AnyMCP" although an
+> The owner reported submitting 0.2.0 for review on 2026-12-05; no approval exists yet. The package uploaded is the release ZIP (earlier check-mark
+> icon inside); which store icon image was uploaded is not recorded. The owner decided to keep the name "AnyMCP" although an
 > unrelated npm package called `anymcp` exists (`docs/naming-check.md`). Items in [BRACKETS] are owner tasks.
 
 ## Item
