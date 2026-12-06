@@ -11,7 +11,9 @@ import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 const raw = (n: string) => resolve(root, "store/screenshots/raw/light", n);
 const b64 = (p: string) => `data:image/png;base64,${readFileSync(p).toString("base64")}`;
-const icon = b64(resolve(root, "packages/extension/dist/prod/icons/icon-128.png"));
+// The store icon without its 16 px margin, so it fills the space the images give it.
+const svg = readFileSync(resolve(root, "store/icon.svg"), "utf8").replace('viewBox="0 0 128 128"', 'viewBox="16 16 96 96"');
+const icon = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
 const slides = [
   { file: "01-instant-mcp-any-website.png", src: "13-instant-on.png", h: "An instant MCP for any website", p: "Open a site, click AnyMCP, Turn on Instant MCP. Your AI app can read the page and click, type and move around it, in this tab, with nothing to set up." },

@@ -1,3 +1,5 @@
+> Never published (superseded by 0.2.0): the download addresses below do not exist.
+
 **Developer beta.** Teach a website task once in your own Chrome, review it, and let your AI app run it as an MCP tool. Not production software, not independently security-reviewed, and it does not work on every website: see [compatibility](https://github.com/dilipna/AnyMCP/blob/main/docs/compatibility.md) and [known limitations](https://github.com/dilipna/AnyMCP/blob/main/docs/known-limitations.md).
 
 ## Install from this release

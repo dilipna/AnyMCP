@@ -1,7 +1,7 @@
 # Release checklist — AnyMCP 0.1.x and 0.2.0 (developer beta)
 
 **Overall: developer beta. Pushed to https://github.com/dilipna/AnyMCP (public) on 2026-11-15. v0.1.0 (2026-11-16),
-v0.1.1 (2026-11-17, in-product data notice) and v0.1.2 (2026-11-23, the build for the store) published as GitHub PRE-RELEASES (https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2). The bridge is installed from each release's address and is NOT on the npm registry (owner's decision, 2026-11-22). NOT submitted to the Chrome Web Store.** Labels: **Verified end to end** · **Verified locally** · **Mock-tested** · **Prepared but untested** ·
+v0.1.1 (2026-11-17, in-product data notice) and v0.1.2 (2026-11-23, the build for the store) published as GitHub PRE-RELEASES (https://github.com/dilipna/AnyMCP/releases/tag/v0.1.2). The bridge is installed from each release's address and is NOT on the npm registry (owner's decision, 2026-11-22). v0.2.0 reported submitted to the Chrome Web Store by the owner on 2026-12-05; not yet approved.** Labels: **Verified end to end** · **Verified locally** · **Mock-tested** · **Prepared but untested** ·
 **Blocked** · **Owner** (needs a decision, an account or someone else). Re-run the command to re-check.
 
 ## Gates

@@ -11,7 +11,6 @@ import { build, context } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -28,63 +27,8 @@ if (!version) throw new Error("could not read ANYMCP_VERSION");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "icons"), { recursive: true });
 
-// ---------------------------------------------------------------- icons (pure-JS PNG, supersampled)
-function crc32(buf) {
-  let c, crc = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c = (crc ^ buf[i]) & 0xff;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    crc = (crc >>> 8) ^ c;
-  }
-  return ~crc >>> 0;
-}
-function chunk(type, data) {
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type), data]);
-  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-}
-function png(size, pixel) {
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0;
-    for (let x = 0; x < size; x++) {
-      const [r, g, b, a] = pixel(x, y);
-      const o = y * (size * 4 + 1) + 1 + x * 4;
-      raw[o] = r; raw[o + 1] = g; raw[o + 2] = b; raw[o + 3] = a;
-    }
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 6;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
-}
-/** A rounded blue square with a white check: "verified". Works at 16px and 128px. */
-function icon(size) {
-  const S = 4; // supersample
-  const rad = 0.22, thick = 0.075;
-  const seg = [[0.27, 0.53], [0.44, 0.69], [0.74, 0.33]];
-  const dist = (px, py, a, b) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1];
-    const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy)));
-    return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
-  };
-  return png(size, (x, y) => {
-    let r = 0, g = 0, b = 0, a = 0;
-    for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
-      const u = (x + (sx + 0.5) / S) / size, v = (y + (sy + 0.5) / S) / size;
-      const cx = Math.abs(u - 0.5) - (0.5 - rad), cy = Math.abs(v - 0.5) - (0.5 - rad);
-      const inside = Math.hypot(Math.max(cx, 0), Math.max(cy, 0)) <= rad;
-      if (!inside) continue;
-      const onCheck = Math.min(dist(u, v, seg[0], seg[1]), dist(u, v, seg[1], seg[2])) <= thick;
-      const c = onCheck ? [255, 255, 255] : [11, 87, 208];
-      r += c[0]; g += c[1]; b += c[2]; a += 255;
-    }
-    const n = S * S;
-    const cov = a / 255;
-    return cov === 0 ? [0, 0, 0, 0] : [Math.round(r / cov), Math.round(g / cov), Math.round(b / cov), Math.round(a / n)];
-  });
-}
-for (const s of [16, 32, 48, 128]) writeFileSync(join(out, "icons", `icon-${s}.png`), icon(s));
+// ---------------------------------------------------------------- icons (committed PNGs, rendered from store/icon.svg)
+for (const s of [16, 32, 48, 128]) copyFileSync(resolve(root, "icons", `icon-${s}.png`), join(out, "icons", `icon-${s}.png`));
 
 // ---------------------------------------------------------------- manifest
 const manifest = {

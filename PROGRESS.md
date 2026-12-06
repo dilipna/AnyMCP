@@ -63,7 +63,12 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | CI 2026-11-23 | GitHub Actions run 45128313242 at 6d0b101 (all 5 jobs) | all green; 169/169, 67/67; artifacts byte-identical on every job and locally |
 | CI 2026-11-16 | GitHub Actions run 43929412593 at c4e474b (macOS 26 arm64, Ubuntu 26.04 Node 24 + 22 + 20.19, Windows Server 2025) | all green; artifacts byte-identical on every job and to the local build |
 
-## Next (state on 2026-11-29)
+## Next (state on 2026-12-05)
+**Owner reported submitting 0.2.0 to the Chrome Web Store on 2026-12-05; review outcome unknown.** Which ZIP was
+uploaded (release or `-newicon`) is not recorded. New icon and store images are in `main` source; the next version ships
+them. While in review keep the repository, the v0.2.0 release download and the privacy policy page reachable.
+
+### State on 2026-11-29
 **v0.2.0 PUBLISHED 2026-11-29** as a GitHub pre-release (https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0), tag at b294437 (CI green; dry run and publication
 run: 7/7 files identical to a clean build; attestations signed, Rekor 4183654363; downloads, attestations and npx from
 the release address verified). Remaining, all owner: Chrome Web Store submission (upload release ZIP, Unlisted, paste

@@ -5,6 +5,8 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## Unreleased
 
+* **Icon:** a new one, a pointer with a lightning bolt, replaces the check mark (`store/icon.svg`; the build copies the
+  PNGs in `packages/extension/icons/`). Store images regenerated with it. Not in the 0.2.0 release ZIP on GitHub.
 * **Fix:** the extension now checks each Instant call's arguments against the tool's input schema itself, as it already
   did for recorded tools, before touching the tab. Until now only the bridge checked them, so a malformed request from a
   paired program reached the page: a wrong type ran into a 10-second timeout, and an address over 2000 characters was
