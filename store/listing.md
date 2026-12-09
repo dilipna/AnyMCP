@@ -129,9 +129,9 @@ No account or credentials are needed; everything below uses a public practice si
 > 4. Connect an MCP client (for example Claude Code, with the command shown in Settings → Show the client command) and
 >    ask it: "Use site_read and site_click to open the Poetry category and list the first five titles."
 >    No MCP client or account? Use the MCP project's free Inspector in a second terminal instead. Windows:
->    `npx -y @modelcontextprotocol/inspector --cli cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    `npx -y @modelcontextprotocol/inspector --cli --connect-timeout 120000 cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
 >    macOS or Linux:
->    `npx -y @modelcontextprotocol/inspector --cli npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    `npx -y @modelcontextprotocol/inspector --cli --connect-timeout 120000 npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
 >    It prints the page as text, each control numbered like `[e25 link "Poetry"]`. Run the same command again with
 >    `--tool-name site_click --tool-arg ref=e25` at the end in place of `--tool-name site_read` (use the number shown for
 >    Poetry): the tab moves to the Poetry page and its titles are printed.

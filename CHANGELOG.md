@@ -3,6 +3,13 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
+## Unreleased
+
+* **Store test instructions / `eval:inspector`:** the MCP Inspector commands now pass `--connect-timeout 120000`.
+  Inspector 2.18.0 gives up on a server after 15 s, and starting the bridge through `npx` from the release address
+  took 17–34 s on Windows (0.2.0 and 0.2.1 alike), so the reviewer path failed. With the option: 5/5 on the published
+  0.2.1 (`eval/results/instant-inspector-2026-12-09T03-42-03`).
+
 ## 0.2.1 — 2026-12-09 (developer beta, GitHub pre-release; store update)
 
 * **Store:** 0.2.0 is live on the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi) (submitted 2026-12-05, live 2026-12-08, as reported by the

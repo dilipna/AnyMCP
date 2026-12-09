@@ -95,7 +95,8 @@ async function main() {
     // the Inspector, as a reviewer starts it, with the panel's stdio entry as its server
     // asynchronous: the bridge runs in this process and must keep answering while the Inspector works
     const inspector = async (method: string[]) => {
-      const args = ["-y", INSPECTOR, "--cli", "-e", `ANYMCP_HOME=${home}`, stdio.command, ...stdio.args, ...method];
+      // Inspector 2.18 stops waiting for a server after 15 s; starting the bridge through npx can take longer.
+      const args = ["-y", INSPECTOR, "--cli", "--connect-timeout", "120000", "-e", `ANYMCP_HOME=${home}`, stdio.command, ...stdio.args, ...method];
       const { stdout } = await promisify(execFile)(win ? "cmd" : "npx", win ? ["/c", "npx", ...args] : args, { encoding: "utf8", env: { ...process.env, ANYMCP_HOME: home }, timeout: 180_000 });
       return stdout;
     };
