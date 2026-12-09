@@ -1,6 +1,6 @@
-# Chrome Web Store listing — 0.2.0 submitted 2026-12-05 (not yet approved)
+# Chrome Web Store listing — 0.2.0 LIVE since 2026-12-08
 
-> The owner reported submitting 0.2.0 for review on 2026-12-05; no approval exists yet. The package uploaded is the release ZIP (earlier check-mark
+> The owner reported submitting 0.2.0 for review on 2026-12-05 and that it is live on the store as of 2026-12-08: https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi The package uploaded is the release ZIP (earlier check-mark
 > icon inside); which store icon image was uploaded is not recorded. The owner decided to keep the name "AnyMCP" although an
 > unrelated npm package called `anymcp` exists (`docs/naming-check.md`). Items in [BRACKETS] are owner tasks.
 

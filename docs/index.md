@@ -13,7 +13,7 @@ Start with the [README](https://github.com/dilipna/AnyMCP#readme). Then, by ques
 | What was measured, and how? | [public-site-report.md](public-site-report.md) · [evaluation-protocol.md](evaluation-protocol.md) → `eval/results/` (Instant mode: `instant-sites-*`, from `npm run eval:instant`) |
 | How does it differ from existing projects? | [comparison.md](comparison.md) (every cell tagged V-doc / V-code / M / U) |
 | What must happen before it's published? | [release-checklist.md](release-checklist.md) · [manual-release-test.md](manual-release-test.md) (a person, before each store submission) · [naming-check.md](naming-check.md) |
-| Store submission material | [store/listing.md](https://github.com/dilipna/AnyMCP/blob/main/store/listing.md) · [privacy-policy.md](privacy-policy.md) |
+| Store submission material | [Chrome Web Store page](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi) · [store/listing.md](https://github.com/dilipna/AnyMCP/blob/main/store/listing.md) · [privacy-policy.md](privacy-policy.md) |
 | How do I show it to someone? How do I run a user test? | [demo-script.md](demo-script.md) · [first-time-user-test.md](first-time-user-test.md) |
 | What might come next, and why not now? | [backlog.md](backlog.md) |
 | What changed, version by version? | [CHANGELOG.md](https://github.com/dilipna/AnyMCP/blob/main/CHANGELOG.md) |

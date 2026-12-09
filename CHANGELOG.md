@@ -5,6 +5,12 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## Unreleased
 
+* **Store:** 0.2.0 is live on the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi) (submitted 2026-12-05, live 2026-12-08, as reported by the
+  owner). README, quick start and the docs index now link to it.
+* **Security (bridge):** `ws` 8.22.2 → 8.23.1 (advisory GHSA-37g9-w4hg-h9qr: memory exhaustion through unbounded automatic
+  pong replies; the bridge's `/ext` socket accepts any local program that sends an extension origin before pairing).
+  Test tooling updated within its ranges (Playwright 1.65.2, Vitest 5.1.2, axe-core 4.14.1, types); `npm audit` reports 0.
+  The 0.2.0 bridge on the release page still has `ws` 8.22.2; the fix ships in the next version.
 * **Icon:** a new one, a pointer with a lightning bolt, replaces the check mark (`store/icon.svg`; the build copies the
   PNGs in `packages/extension/icons/`). Store images regenerated with it. Not in the 0.2.0 release ZIP on GitHub.
 * **Fix:** the extension now checks each Instant call's arguments against the tool's input schema itself, as it already

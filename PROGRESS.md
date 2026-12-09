@@ -64,7 +64,7 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | CI 2026-11-16 | GitHub Actions run 43929412593 at c4e474b (macOS 26 arm64, Ubuntu 26.04 Node 24 + 22 + 20.19, Windows Server 2025) | all green; artifacts byte-identical on every job and to the local build |
 
 ## Next (state on 2026-12-05)
-**Owner reported submitting 0.2.0 to the Chrome Web Store on 2026-12-05; review outcome unknown.** The uploaded package is the
+**0.2.0 submitted 2026-12-05; LIVE on the Chrome Web Store as of 2026-12-08 (owner):** https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi The uploaded package is the
 release ZIP `anymcp-extension-0.2.0.zip` (owner, 2026-12-05), so the installed extension shows the earlier check mark. New icon and store images are in `main` source; the next version ships
 them. While in review keep the repository, the v0.2.0 release download and the privacy policy page reachable.
 

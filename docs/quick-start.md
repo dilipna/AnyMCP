@@ -27,6 +27,9 @@ npm run build
 
 ## 2. Install the extension
 
+**Easiest:** install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi) and go on to step 3 below. To use a build from this
+repository instead:
+
 1. Open `chrome://extensions` and turn on **Developer mode** (top right).
 2. **Load unpacked** → choose the unzipped `anymcp-extension-0.2.0` folder (from source: `packages/extension/dist/prod`).
 3. Click the AnyMCP toolbar icon (pin it from the puzzle-piece menu if you do not see it). The side panel opens on

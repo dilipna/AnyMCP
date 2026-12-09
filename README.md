@@ -158,7 +158,8 @@ npm run build          # builds the extension (packages/extension/dist/prod) and
 npm run bridge         # starts the bridge; prints a pairing code and how to connect your AI app
 ```
 
-1. **Install the extension:** `chrome://extensions` → *Developer mode* → *Load unpacked* → the unzipped folder
+1. **Install the extension:** from the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi) (Chrome updates it by itself). Or, for a build
+   from this repository: `chrome://extensions` → *Developer mode* → *Load unpacked* → the unzipped folder
    (from source: `packages/extension/dist/prod`).
 2. **Pair:** click the AnyMCP toolbar icon to open the side panel and enter the 8-digit code the bridge printed.
 3. **Connect your AI app:** *Settings → Show the client command*. Claude Code: run the printed
@@ -170,7 +171,8 @@ npm run bridge         # starts the bridge; prints a pairing code and how to con
 Step by step: [docs/quick-start.md](docs/quick-start.md). Something wrong: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 **Stop / update / uninstall:** Stop on the page banner ends Instant for that tab; Ctrl+C stops the bridge (a stdio
-bridge stops when its app quits). Update with `git pull && npm ci && npm run build`, then reload the extension.
+bridge stops when its app quits). Update the bridge by running its command again (or `git pull && npm ci && npm run build` from source); the store
+copy of the extension updates itself, a loaded-unpacked copy needs a reload.
 Uninstall: remove the extension, remove `anymcp` from your AI app's MCP settings, delete `~/.anymcp`.
 
 ## Safety model in one paragraph
