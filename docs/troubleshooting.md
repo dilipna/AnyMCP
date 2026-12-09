@@ -48,8 +48,8 @@ permission then), the extension is reloaded or updated, or Chrome restarts. Clic
 
 ## My AI app has no site_* tools, or they say the extension is too old
 
-The Instant tools need a 0.2.0 bridge **and** a 0.2.0 extension. The panel warns when the bridge is older; restart the
-bridge from the 0.2.0 release and reconnect your AI app (most apps read the tool list when they connect).
+The Instant tools need a bridge **and** an extension of version 0.2.0 or newer. The panel warns when the bridge is older; restart the
+bridge from the latest release and reconnect your AI app (most apps read the tool list when they connect).
 
 ## An Instant action asked for approval that I did not expect (or did not ask when I expected)
 

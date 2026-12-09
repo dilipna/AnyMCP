@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
-## Unreleased
+## 0.2.1 — 2026-12-09 (developer beta, GitHub pre-release; store update)
 
 * **Store:** 0.2.0 is live on the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi) (submitted 2026-12-05, live 2026-12-08, as reported by the
   owner). README, quick start and the docs index now link to it.

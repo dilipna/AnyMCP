@@ -9,8 +9,8 @@ suites also pass on macOS and Linux, but nobody has followed this guide there ye
 
 ## 1. Get AnyMCP
 
-**Easiest, no build:** from the [v0.2.0 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.0) download
-`anymcp-extension-0.2.0.zip` and unzip it. That folder is the extension (step 2). The bridge needs no download: step 3
+**Easiest, no build:** from the [v0.2.1 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.1) download
+`anymcp-extension-0.2.1.zip` and unzip it. That folder is the extension (step 2). The bridge needs no download: step 3
 starts it straight from the same release. To check the files first, see "Checking a download" in
 [SECURITY.md](https://github.com/dilipna/AnyMCP/blob/main/SECURITY.md).
 
@@ -31,7 +31,7 @@ npm run build
 repository instead:
 
 1. Open `chrome://extensions` and turn on **Developer mode** (top right).
-2. **Load unpacked** → choose the unzipped `anymcp-extension-0.2.0` folder (from source: `packages/extension/dist/prod`).
+2. **Load unpacked** → choose the unzipped `anymcp-extension-0.2.1` folder (from source: `packages/extension/dist/prod`).
 3. Click the AnyMCP toolbar icon (pin it from the puzzle-piece menu if you do not see it). The side panel opens on
    **Tools**, with a **Getting started** checklist.
 
@@ -46,7 +46,7 @@ Without a build, run this in a terminal (on Windows, use Command Prompt: PowerSh
 release; type `y` if it asks to install:
 
 ```bash
-npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge
+npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge
 ```
 
 The bridge is not on the npm registry, so use this release address rather than a package name. To install it once
@@ -77,7 +77,7 @@ In the side panel: **Settings → Show the client command**.
   app's MCP settings. Copy it exactly as printed; its form depends on how you started the bridge. Started with
   `npx --package=…`, it starts the same release again through npx (on Windows through `cmd /c`):
   ```json
-  { "mcpServers": { "anymcp": { "command": "npx", "args": ["-y", "--package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz", "anymcp-bridge", "--stdio"] } } }
+  { "mcpServers": { "anymcp": { "command": "npx", "args": ["-y", "--package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz", "anymcp-bridge", "--stdio"] } } }
   ```
   Installed or built, it names Node and the bridge file:
   ```json

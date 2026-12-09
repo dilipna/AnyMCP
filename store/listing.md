@@ -1,6 +1,6 @@
-# Chrome Web Store listing — 0.2.0 LIVE since 2026-12-08
+# Chrome Web Store listing — LIVE since 2026-12-08 (first store version: the earlier release, check-mark icon)
 
-> The owner reported submitting 0.2.0 for review on 2026-12-05 and that it is live on the store as of 2026-12-08: https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi The package uploaded is the release ZIP (earlier check-mark
+> The owner reported submitting the first store version for review on 2026-12-05 and that it is live on the store as of 2026-12-08: https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi The package uploaded is the release ZIP (earlier check-mark
 > icon inside); which store icon image was uploaded is not recorded. The owner decided to keep the name "AnyMCP" although an
 > unrelated npm package called `anymcp` exists (`docs/naming-check.md`). Items in [BRACKETS] are owner tasks.
 
@@ -104,7 +104,7 @@ AnyMCP on it, and Chrome drops it when the tab moves to another site. The extens
 
 | Asset | Status |
 |---|---|
-| Icon 128×128 | `store/icon-128.png` (source `store/icon.svg`). The 0.2.0 release ZIP still has the earlier check mark; `release/anymcp-extension-0.2.0-newicon.zip` (local) is that ZIP with only the four icons replaced |
+| Icon 128×128 | `store/icon-128.png` (source `store/icon.svg`). In the ZIP from version 0.2.1 on; the first store version still had the earlier check mark |
 | Screenshots 1280×800 | 5 images, `store/screenshots/01-…05-*.png`: renders of the real extension's side-panel page with synthetic data, each labelled as a render (`scripts/store-assets.ts`). 01 shows Instant MCP turned on, 02 an Instant approval. Real screenshots of the docked panel in a Chrome window are still recommended (automation cannot capture it; shot list in `docs/quick-start.md`) |
 | Small promo tile 440×280 | `store/screenshots/promo-small-440x280.png` |
 | Privacy policy URL | https://dilipna.github.io/AnyMCP/privacy-policy (GitHub Pages from `docs/privacy-policy.md`; not reviewed by a lawyer) |
@@ -120,7 +120,7 @@ No account or credentials are needed; everything below uses a public practice si
 
 > AnyMCP needs its local companion program (the "bridge") to do anything. To test:
 > 1. Install Node.js 20.19 or newer. In a terminal (on Windows, Command Prompt) run:
->    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge`
+>    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge`
 >    and type `y` if asked. It prints an 8-digit pairing code. Leave it running.
 > 2. Click the AnyMCP toolbar icon to open the side panel. In Getting started, enter the code and press Pair. The
 >    header shows "Bridge connected".
@@ -129,9 +129,9 @@ No account or credentials are needed; everything below uses a public practice si
 > 4. Connect an MCP client (for example Claude Code, with the command shown in Settings → Show the client command) and
 >    ask it: "Use site_read and site_click to open the Poetry category and list the first five titles."
 >    No MCP client or account? Use the MCP project's free Inspector in a second terminal instead. Windows:
->    `npx -y @modelcontextprotocol/inspector --cli cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    `npx -y @modelcontextprotocol/inspector --cli cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
 >    macOS or Linux:
->    `npx -y @modelcontextprotocol/inspector --cli npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.0/dilipna-anymcp-bridge-0.2.0.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    `npx -y @modelcontextprotocol/inspector --cli npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
 >    It prints the page as text, each control numbered like `[e25 link "Poetry"]`. Run the same command again with
 >    `--tool-name site_click --tool-arg ref=e25` at the end in place of `--tool-name site_read` (use the number shown for
 >    Poetry): the tab moves to the Poetry page and its titles are printed.
@@ -140,7 +140,7 @@ No account or credentials are needed; everything below uses a public practice si
 
 ## Likely reviewer questions
 
-Draft answers, for replies to a reviewer or an appeal. Facts checked 2026-11-30 against the v0.2.0 ZIP (SHA-256
+Draft answers, for replies to a reviewer or an appeal. Facts checked 2026-11-30 against the first store version's ZIP (SHA-256
 4045e5f0…) and Google's pages (developer.chrome.com/docs/webstore: cws-dashboard-privacy, program-policies/user-data-faq,
 troubleshooting).
 
