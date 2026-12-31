@@ -126,11 +126,21 @@ export type HereView =
   | { kind: "other" };
 
 /** One tab the person opened up to their AI app with Instant mode. */
+/**
+ * What the AI app may do on one Instant site, chosen by the person in the panel:
+ * - "read": read and scroll the page only; clicks, typing, choices, keys and opening pages are refused;
+ * - "ask_risky" (the default): actions run, and those that look like buying, sending, deleting, saving or submitting ask first;
+ * - "ask_all": every click, typing, choice, key and page change asks first.
+ */
+export type InstantMode = "read" | "ask_risky" | "ask_all";
+export const INSTANT_MODES: readonly InstantMode[] = ["read", "ask_risky", "ask_all"];
+
 export interface InstantSessionView {
   tabId: number;
   origin: string;
   title: string;
   startedAt: string;
+  mode: InstantMode;
   /** What the AI app last did there (page text may appear in it; session storage only, gone when Chrome restarts). */
   lastAction: { at: string; text: string } | null;
 }

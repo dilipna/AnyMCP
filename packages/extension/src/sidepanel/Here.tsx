@@ -3,7 +3,7 @@
 // the AnyMCP toolbar icon (or its page menu item) on that tab, or on a site they allowed.
 
 import { useState } from "react";
-import type { PanelState } from "../shared/types";
+import type { InstantMode, PanelState } from "../shared/types";
 import { call } from "./api";
 import { Banner, originLabel } from "./ui";
 
@@ -11,6 +11,41 @@ const ago = (iso: string) => {
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
   return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
 };
+
+const MODES: { id: InstantMode; label: string; short: string; hint: string }[] = [
+  { id: "read", label: "Read only", short: "Read only", hint: "Reads and scrolls this page. No clicks, typing, choices or opening pages." },
+  { id: "ask_risky", label: "Ask before risky actions", short: "Asks before risky actions", hint: "Acts for you; asks first before anything that looks like buying, sending, deleting, saving or submitting." },
+  { id: "ask_all", label: "Ask before every action", short: "Asks before every action", hint: "Every click, typing, choice and page change waits for your approval here." },
+];
+
+/** The person decides what the AI app may do on this site. Takes effect from the AI app's next call. */
+function ModePicker({ tabId, mode, site }: { tabId: number; mode: InstantMode; site: string }) {
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, setPending] = useState<InstantMode | null>(null); // shown at once, until the panel state catches up
+  const shown = pending ?? mode;
+  async function choose(m: InstantMode) {
+    setErr(null);
+    setPending(m);
+    const r = await call({ type: "instant.mode", tabId, mode: m });
+    setPending(null);
+    if (!r.ok) setErr(r.error);
+  }
+  return (
+    <fieldset className="modes">
+      <legend>What your AI app may do on {site}</legend>
+      {MODES.map((m) => (
+        <label key={m.id} className={`mode${shown === m.id ? " on" : ""}`}>
+          <input type="radio" name={`mode-${tabId}`} value={m.id} checked={shown === m.id} onChange={() => void choose(m.id)} />
+          <span className="mode-text">
+            <strong>{m.label}</strong>
+            <small>{m.hint}</small>
+          </span>
+        </label>
+      ))}
+      {err && <Banner tone="bad">{err}</Banner>}
+    </fieldset>
+  );
+}
 
 /** Every tab where Instant is on, with Turn off. */
 export function InstantSessions({ state, exceptTab }: { state: PanelState; exceptTab?: number }) {
@@ -24,7 +59,9 @@ export function InstantSessions({ state, exceptTab }: { state: PanelState; excep
           <li key={s.tabId} className="row between">
             <span className="stack" style={{ gap: 0 }}>
               <span className="mono">{originLabel(s.origin)}</span>
-              <small className="muted">{s.lastAction ? `Last: ${s.lastAction.text} (${ago(s.lastAction.at)})` : "No action yet"}</small>
+              <small className="muted">
+                {MODES.find((m) => m.id === s.mode)?.short ?? ""} · {s.lastAction ? `Last: ${s.lastAction.text} (${ago(s.lastAction.at)})` : "No action yet"}
+              </small>
             </span>
             <button type="button" className="btn small" onClick={() => void call({ type: "instant.stop", tabId: s.tabId })}>
               Turn off
@@ -106,9 +143,24 @@ export function HereCard({ state, openTool, goTeach }: { state: PanelState; open
         ) : h.instant ? (
           <>
             <p style={{ margin: 0 }}>
-              <strong>Instant MCP is on.</strong> Your AI app can read this page and click, type and move around {site} in this tab, using the <span className="mono">site_*</span> tools.
-              It asks you here before anything that looks like buying, sending, deleting, saving or submitting. Password and payment fields are never touched.
+              {session?.mode === "read" ? (
+                <>
+                  <strong>Instant MCP is on, read only.</strong> Your AI app can read and scroll this page with the <span className="mono">site_*</span> tools. It cannot click,
+                  type, choose or open pages. Password and payment fields are never read.
+                </>
+              ) : session?.mode === "ask_all" ? (
+                <>
+                  <strong>Instant MCP is on.</strong> Your AI app can read this page with the <span className="mono">site_*</span> tools, and every click, typing, choice and page
+                  change on {site} asks you here first. Password and payment fields are never touched.
+                </>
+              ) : (
+                <>
+                  <strong>Instant MCP is on.</strong> Your AI app can read this page and click, type and move around {site} in this tab, using the <span className="mono">site_*</span>{" "}
+                  tools. It asks you here before anything that looks like buying, sending, deleting, saving or submitting. Password and payment fields are never touched.
+                </>
+              )}
             </p>
+            {session && <ModePicker tabId={h.tabId} mode={session.mode} site={site} />}
             {session?.lastAction && <small className="muted">Last action: {session.lastAction.text} ({ago(session.lastAction.at)})</small>}
             <div className="row">
               <button type="button" className="btn small danger" onClick={() => void call({ type: "instant.stop", tabId: h.tabId })}>

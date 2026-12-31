@@ -158,9 +158,13 @@ boundaries of what was built and verified.
     send data (method other than GET), and for Enter in a text area or rich text box. Anything else runs without
     asking, including a setting that saves the moment it changes (verified: `instant-webapps.spec`), a button with an
     unusual or icon-only name, and a link that deletes something. It can also ask needlessly ("Remove filter").
+    Since the per-site levels (unreleased; decision D18), the person can close this gap for a site by choosing **Ask
+    before every action** (every action waits for approval) or **Read only** (no actions at all); the default level
+    still relies on the heuristic.
 35. **Page text reaches the model.** A page can contain text written to steer an AI model (prompt injection). AnyMCP
     marks page text untrusted and keeps the one-site boundary and the approvals, but cannot stop a model from being
-    misled into an action the heuristic does not catch (limitation 34).
+    misled into an action the heuristic does not catch (limitation 34), unless the site is set to **Ask before every
+    action** or **Read only**.
 36. **Simulated input.** Clicks, typing and keys are DOM events (`isTrusted` is false). Enter does what the browser
     would (default button or one-field form submit); Tab moves focus to the next focusable element; Escape and the
     arrow keys are only dispatched to the page. Sites that ignore simulated events do not respond.

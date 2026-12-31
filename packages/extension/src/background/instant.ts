@@ -31,7 +31,7 @@ import {
   type RunRecord,
 } from "anymcp-protocol";
 import type { ActResult, CheckResult, InstantAction, PageSnapshot } from "../shared/messages";
-import type { InstantSessionView } from "../shared/types";
+import type { InstantMode, InstantSessionView } from "../shared/types";
 import type { ApprovalCenter } from "./approvals";
 import { getSession, getSettings, setSession, upsertRun } from "./storage";
 import { TabError, ensureContent, getOwnedTabs, navigationStarted, send, waitComplete } from "./tabs";
@@ -42,7 +42,19 @@ export interface InstantSession {
   title: string;
   startedAt: string;
   lastAction: { at: string; text: string } | null;
+  /** What the AI app may do here; missing on sessions stored by 0.2.x, which means "ask_risky". */
+  mode?: InstantMode;
 }
+
+export const modeOf = (s: Pick<InstantSession, "mode">): InstantMode => s.mode ?? "ask_risky";
+const MODE_LABEL: Record<InstantMode, string> = { read: "read only", ask_risky: "asks before risky actions", ask_all: "asks before every action" };
+const ASK_ALL_REASON = "you chose “Ask before every action” for this site";
+const readOnlyStop = (origin: string) =>
+  new Stop(
+    "denied",
+    "tool_disabled",
+    `Instant is read-only for ${origin}: the person lets the AI app read and scroll this page, but not click, type, choose, press keys or open pages. Nothing was done. If an action is needed, ask the person to change “What your AI app may do here” in the AnyMCP panel.`,
+  );
 
 export interface InstantDeps {
   approvals: ApprovalCenter;
@@ -127,7 +139,7 @@ export class InstantManager {
   }
 
   async views(): Promise<InstantSessionView[]> {
-    return (await this.sessions()).map((s) => ({ tabId: s.tabId, origin: s.origin, title: s.title, startedAt: s.startedAt, lastAction: s.lastAction }));
+    return (await this.sessions()).map((s) => ({ tabId: s.tabId, origin: s.origin, title: s.title, startedAt: s.startedAt, lastAction: s.lastAction, mode: modeOf(s) }));
   }
 
   async sessionFor(tabId: number): Promise<InstantSession | undefined> {
@@ -155,7 +167,7 @@ export class InstantManager {
       return { ok: false, error: `AnyMCP could not start on this page: ${(e as Error).message}` };
     }
     const list = (await this.sessions()).filter((s) => s.tabId !== tabId);
-    list.push({ tabId, origin, title: (tab.title ?? origin).slice(0, 120), startedAt: new Date().toISOString(), lastAction: null });
+    list.push({ tabId, origin, title: (tab.title ?? origin).slice(0, 120), startedAt: new Date().toISOString(), lastAction: null, mode: "ask_risky" });
     await this.save(list);
     await this.banner(tabId, origin, true);
     void chrome.action.setBadgeText({ tabId, text: "AI" }).catch(() => undefined);
@@ -173,14 +185,24 @@ export class InstantManager {
     void chrome.action.setBadgeText({ tabId, text: "" }).catch(() => undefined);
   }
 
+  /** The person changes what the AI app may do on this tab's site. Takes effect from the next call. */
+  async setMode(tabId: number, mode: InstantMode): Promise<{ ok: true } | { ok: false; error: string }> {
+    const list = await this.sessions();
+    const s = list.find((x) => x.tabId === tabId);
+    if (!s) return { ok: false, error: "Instant is not on for that tab any more." };
+    await this.save(list.map((x) => (x.tabId === tabId ? { ...x, mode } : x)));
+    await this.banner(tabId, s.origin, true, mode === "read");
+    return { ok: true };
+  }
+
   async stopAll(): Promise<void> {
     for (const s of await this.sessions()) await this.stop(s.tabId);
   }
 
-  private async banner(tabId: number, origin: string, show: boolean) {
+  private async banner(tabId: number, origin: string, show: boolean, readOnly = false) {
     try {
       if (show) await ensureContent(tabId, [origin], null, 5000);
-      await send(tabId, { kind: "instant.banner", show, origin }, 2000);
+      await send(tabId, { kind: "instant.banner", show, origin, readOnly }, 2000);
     } catch {
       /* the page is gone or changing; the next page load shows it again */
     }
@@ -203,7 +225,7 @@ export class InstantManager {
     }
     if (origin !== s.origin) return this.stop(tabId);
     if (tab.title && tab.title !== s.title) await this.save((await this.sessions()).map((x) => (x.tabId === tabId ? { ...x, title: tab.title!.slice(0, 120) } : x)));
-    if (info.status === "complete") await this.banner(tabId, s.origin, true);
+    if (info.status === "complete") await this.banner(tabId, s.origin, true, modeOf(s) === "read");
   }
 
   async onTabRemoved(tabId: number): Promise<void> {
@@ -273,7 +295,9 @@ export class InstantManager {
       const sessions = await this.live();
       if (spec.name === "site_list") {
         const sites = [];
+        const modes: string[] = [];
         for (const s of sessions) {
+          modes.push(`${s.origin} (${MODE_LABEL[modeOf(s)]})`);
           const t = await chrome.tabs.get(s.tabId).catch(() => null);
           sites.push({ site: s.origin, title: (t?.title ?? s.title).slice(0, 200), url: t?.url ? new URL(t.url).origin + new URL(t.url).pathname : s.origin });
         }
@@ -282,7 +306,7 @@ export class InstantManager {
           tool,
           status: sites.length ? "success" : "empty",
           reasonCode: sites.length ? "ok" : "no_results",
-          message: sites.length ? `Instant is on for ${sites.length} website(s): ${sites.map((s) => s.site).join(", ")}.` : `Instant is not on for any website yet. ${HOW_TO_TURN_ON}`,
+          message: sites.length ? `Instant is on for ${sites.length} website(s): ${modes.join(", ")}.` : `Instant is not on for any website yet. ${HOW_TO_TURN_ON}`,
           output: { sites, how_to_add: HOW_TO_TURN_ON },
           untrustedContent: sites.length > 0,
           startedAt,
@@ -416,13 +440,35 @@ export class InstantManager {
         if (target.origin !== session.origin) {
           throw new Stop("denied", "wrong_origin", `${target.origin} is a different website. Instant is on for ${session.origin} only; the user can turn it on for that site too.`);
         }
+        const mode = modeOf(session);
+        if (mode === "read") throw readOnlyStop(session.origin);
+        let approvedBy: string | null = null;
+        if (mode === "ask_all") {
+          approvedBy = ASK_ALL_REASON;
+          await this.approve(req, session, {
+            actionText: `Open ${target.pathname}${target.search}`,
+            fingerprint: `go_to ${target.href}`,
+            reason: ASK_ALL_REASON,
+            args: { url: target.href },
+            // withdrawn if the tab leaves the site while waiting
+            stillValid: async () => {
+              const t = await chrome.tabs.get(tabId).catch(() => null);
+              try {
+                return !!t?.url && new URL(t.url).origin === session.origin;
+              } catch {
+                return false;
+              }
+            },
+          });
+          this.checkCancelled(busy, false);
+        }
         markActed();
         this.d.sendEvent(req.executionId, "commit_started");
         await chrome.tabs.update(tabId, { url: target.href });
         await sleep(100);
         await waitComplete(tabId, 30_000);
         const did = `Opened ${target.pathname}${target.search ? "?…" : ""}.`;
-        return { page: await this.read(session, { did, settleMs: 1500 }), did, approvedBy: null };
+        return { page: await this.read(session, { did, settleMs: 1500 }), did, approvedBy };
       }
       case "site_click":
       case "site_type":
@@ -436,16 +482,36 @@ export class InstantManager {
               : spec.name === "site_select"
                 ? { action: "select", ref: str("ref")!, value: str("value") ?? "" }
                 : { action: "press", key: str("key") as InstantKey, ...(str("ref") ? { ref: str("ref")! } : {}) };
+        const mode = modeOf(session);
+        if (mode === "read") throw readOnlyStop(session.origin);
         await ensureContent(tabId, [session.origin], null, 10_000);
         const checked = await send<CheckResult>(tabId, { kind: "instant.check", origin: session.origin, action }, 10_000);
         if (!checked.ok) throw new Stop(checked.code === "wrong_origin" ? "denied" : "precondition_failed", checked.code as ReasonCode, checked.detail);
 
         let expected: string | null = null;
         let approvedBy: string | null = null;
-        if (checked.risk) {
+        const reason = checked.risk ?? (mode === "ask_all" ? ASK_ALL_REASON : null);
+        if (reason) {
           expected = checked.fingerprint;
-          approvedBy = checked.risk;
-          await this.approve(req, session, action, checked);
+          approvedBy = reason;
+          const args: Record<string, unknown> = {};
+          if (action.action === "type") args.text = action.text;
+          if (action.action === "select") args.value = action.value;
+          await this.approve(req, session, {
+            actionText: checked.actionText,
+            fingerprint: checked.fingerprint,
+            reason,
+            args,
+            // withdrawn if the element changes while waiting
+            stillValid: async () => {
+              try {
+                const again = await send<CheckResult>(session.tabId, { kind: "instant.check", origin: session.origin, action }, 3000);
+                return again.ok && again.fingerprint === checked.fingerprint;
+              } catch {
+                return false;
+              }
+            },
+          });
           this.checkCancelled(busy, false);
         }
         const before = await chrome.tabs.get(tabId).then((t) => ({ url: t.url ?? "", status: t.status }));
@@ -484,18 +550,20 @@ export class InstantManager {
     }
   }
 
-  /** One approval, bound to this execution, this element and these arguments; withdrawn if the element changes. */
-  private async approve(req: InstantRequest, session: InstantSession, action: InstantAction, checked: Extract<CheckResult, { ok: true }>): Promise<void> {
-    const args: Record<string, unknown> = {};
-    if (action.action === "type") args.text = action.text;
-    if (action.action === "select") args.value = action.value;
+  /** One approval, bound to this execution, this target and these arguments; withdrawn when stillValid says so. */
+  private async approve(
+    req: InstantRequest,
+    session: InstantSession,
+    what: { actionText: string; fingerprint: string; reason: string; args: Record<string, unknown>; stillValid: () => Promise<boolean> },
+  ): Promise<void> {
+    const args = what.args;
     const bindingHash = await computeBindingHash({
       executionId: req.executionId,
       toolId: req.toolId,
       toolVersion: INSTANT_TOOL_VERSION,
       definitionHash: INSTANT_DEFINITION_HASH,
       origin: session.origin,
-      targetFingerprint: checked.fingerprint,
+      targetFingerprint: what.fingerprint,
       args,
       state: {},
     });
@@ -507,25 +575,17 @@ export class InstantManager {
       toolTitle: "Instant",
       toolVersion: INSTANT_TOOL_VERSION,
       origin: session.origin,
-      actionText: `${checked.actionText}.`,
+      actionText: `${what.actionText}.`,
       args,
       state: t?.url ? [{ id: "page", label: "Page", value: new URL(t.url).pathname }] : [],
       bindingHash,
       requestedAt: new Date(now).toISOString(),
       expiresAt: new Date(now + INSTANT_APPROVAL_TTL_SECONDS * 1000).toISOString(),
-      instant: { reason: checked.risk! },
+      instant: { reason: what.reason },
     };
     this.d.sendEvent(req.executionId, "approval_requested");
     this.d.setBadge("approval");
-    const stillValid = async () => {
-      try {
-        const again = await send<CheckResult>(session.tabId, { kind: "instant.check", origin: session.origin, action }, 3000);
-        return again.ok && again.fingerprint === checked.fingerprint;
-      } catch {
-        return false;
-      }
-    };
-    const decision = await this.d.approvals.request(request, stillValid);
+    const decision = await this.d.approvals.request(request, what.stillValid);
     this.d.setBadge("running");
     if (decision === "approved") {
       this.d.sendEvent(req.executionId, "approval_granted");

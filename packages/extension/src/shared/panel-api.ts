@@ -4,7 +4,7 @@
 import type { ResultEnvelope, ToolDefinition } from "anymcp-protocol";
 import type { PickMode } from "../content/recorder";
 import type { DraftSpec } from "./draft";
-import type { PanelState, Settings, StoredToolVersion } from "./types";
+import type { InstantMode, PanelState, Settings, StoredToolVersion } from "./types";
 
 export type PanelRequest =
   | { type: "state" }
@@ -40,6 +40,7 @@ export type PanelRequest =
   /** Turn Instant on for a tab (the active tab when no id is given). */
   | { type: "instant.start"; tabId?: number }
   | { type: "instant.stop"; tabId: number }
+  | { type: "instant.mode"; tabId: number; mode: InstantMode }
   // ---- test builds only (compiled out of production) ----
   | { type: "__test.setup"; definitions: ToolDefinition[]; origins: string[] }
   | { type: "__test.state" }

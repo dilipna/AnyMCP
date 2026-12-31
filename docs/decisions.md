@@ -142,3 +142,22 @@ Each entry: the decision, the alternatives rejected, the reason, and the cost.
   without asking (a setting that saves on change, a button with an unusual name). Page text reaches the model, so a
   page can try to steer it (prompt injection); AnyMCP marks the text untrusted and keeps approvals and the one-site
   boundary, but cannot stop a model from being misled. Both are in the known limitations and the threat model.
+
+### D18. The person chooses what the AI app may do on each Instant site (2026-12-31)
+* **The decision:** each Instant site gets one of three levels, chosen in the panel's "This site" card: **Read only**
+  (`site_read`, `site_scroll`, `site_wait_for` and `site_list` work; `site_click`, `site_type`, `site_select`,
+  `site_press_key` and `site_go_to` are refused with `denied` / `tool_disabled`, before the page is touched),
+  **Ask before risky actions** (the D17 consent model, unchanged and still the default) and **Ask before every
+  action** (every click, typing, choice, key and same-site page change asks in the panel, bound like any other
+  approval: to the element's fingerprint, or for `site_go_to` to the exact address, withdrawn if the tab leaves the
+  site).
+* **Why:** D17's heuristic is the documented gap (known limitation 34): an action it does not recognise runs without
+  asking, and prompt injection can aim at exactly those actions (limitation 35). The Agent Bench ablation showed that
+  the approval sheet is what stops a hijacked agent. This lets a person put every action behind that sheet, or allow no
+  actions, on the sites where it matters, without making the default slower.
+* **What it keeps:** D17's default and its rejection of "approve every action" *as the default*; the one-site rule
+  (other websites stay refused at every level, without asking); the closed vocabulary; no protocol change (the
+  existing `tool_disabled` reason already tells the AI app to ask the person to review permissions). The level lives in
+  the session (session storage, gone when Chrome restarts) and starts at the default each time Instant is turned on.
+* **Evidence:** `e2e/instant-modes.spec.ts` (real Chromium, real bridge, official MCP client; the choices are clicks in
+  the real panel; "nothing changed" checked in the page).

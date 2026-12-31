@@ -5,6 +5,16 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## Unreleased
 
+* **New: choose what the AI app may do on each site** (decision D18). The panel's "This site" card offers **Read
+  only**, **Ask before risky actions** (the default, unchanged) and **Ask before every action**. Read only refuses
+  clicks, typing, choices, keys and opening pages before the page is touched (`denied` / `tool_disabled`, so the AI
+  app is told to ask the person); every-action asks in the panel for each of them, including same-site page changes.
+  The page banner says "read only" when it is; `site_list` names each site's level. No protocol change; works with
+  the 0.2.x bridge. Tests: `e2e/instant-modes.spec.ts` (4), unit tests for sessions saved by 0.2.x.
+* **New look:** the side panel takes the icon's colours ("midnight violet"): a violet-to-navy header with the logo and
+  a gold line, pill-shaped tabs, rounded cards with depth, violet gradient buttons, and a violet-to-gold strip on the
+  site Instant is on for. Light and dark themes; every text colour pair still meets WCAG AA.
+
 * **Live check of the store build (`scripts/live-check.ts`):** the Chrome Web Store install (0.2.0) in the owner's own
   Chrome, the published 0.2.1 bridge and Claude Code: Poetry titles on books.toscrape.com equal an independent fetch
   (5/5), and a note saved on the synthetic portal after approval in the real side panel, one write by the portal's log.

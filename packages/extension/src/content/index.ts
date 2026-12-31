@@ -71,7 +71,8 @@ if (!window.__anymcpContent) {
         // ---- Instant mode ----
         case "instant.banner":
           if (raw.show) {
-            if (!run && !isRecording()) showBanner(`Your AI app can use ${location.host} (AnyMCP Instant)`, "instant", () => post({ kind: "instant.stop" }));
+            if (!run && !isRecording())
+              showBanner(raw.readOnly ? `Your AI app can read ${location.host} (AnyMCP Instant, read only)` : `Your AI app can use ${location.host} (AnyMCP Instant)`, "instant", () => post({ kind: "instant.stop" }));
           } else if (!run && !isRecording()) hideBanner();
           return sendResponse({ ok: true });
         case "instant.read":

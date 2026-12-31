@@ -63,7 +63,12 @@ and page text is marked untrusted.
   moves the tab to another site after a click, AnyMCP cannot prevent it: Instant ends for that tab and the AI app is told
   the outcome is unknown.)
 * The "looks like it changes data" check is a word-and-form **heuristic** (owner decision, 2026-11-28): an action it
-  does not recognise runs without asking. Turn Instant on only for sites where you accept that.
+  does not recognise runs without asking. Where that is not acceptable, choose a stricter level for the site (below).
+* **You choose what the AI app may do on each site** (in the panel, under "What your AI app may do"; unreleased, coming
+  in the next version): **Read only** (it can read and scroll the page; clicks, typing, choices, keys and opening pages
+  are refused, and it is told why), **Ask before risky actions** (the default, as above) or **Ask before every action**
+  (every click, typing, choice, key and page change waits for your approval, so nothing depends on the heuristic). It
+  takes effect from the AI app's next call (`e2e/instant-modes.spec.ts`).
 
 ### "Any website": what that does and does not include
 

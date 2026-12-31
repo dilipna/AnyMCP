@@ -20,7 +20,7 @@ export type ToContent =
   | { kind: "record.stop" }
   | { kind: "record.pick"; mode: "text" | "table" | "list" | "success" | null }
   // ---- Instant mode (content/instant.ts) ----
-  | { kind: "instant.banner"; show: boolean; origin: string }
+  | { kind: "instant.banner"; show: boolean; origin: string; readOnly?: boolean }
   | { kind: "instant.read"; origin: string; find?: string; part?: number; did?: string; settleMs?: number }
   | { kind: "instant.check"; origin: string; action: InstantAction }
   | { kind: "instant.act"; origin: string; action: InstantAction; expected: string | null }

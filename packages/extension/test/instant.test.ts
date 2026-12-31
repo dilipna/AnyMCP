@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { closedToExtensions, matchSite, type InstantSession } from "../src/background/instant";
+import { closedToExtensions, matchSite, modeOf, type InstantSession } from "../src/background/instant";
+import { INSTANT_MODES } from "../src/shared/types";
 import { INSTANT_TOOLS, isInstantToolName, isReservedToolId } from "anymcp-protocol";
 
 const session = (origin: string, tabId = 1): InstantSession => ({ tabId, origin, title: origin, startedAt: "2026-11-28T00:00:00.000Z", lastAction: null });
@@ -54,5 +55,17 @@ describe("Instant tool names", () => {
       expect(t.description.length).toBeGreaterThan(60);
       if (t.name !== "site_list") expect(t.description).toContain("untrusted");
     }
+  });
+});
+
+describe("what the AI app may do on a site (the person's choice in the panel)", () => {
+  it("a session saved by 0.2.x, with no choice stored, keeps the 0.2 behaviour: ask before risky actions", () => {
+    expect(modeOf(session("https://books.toscrape.com"))).toBe("ask_risky");
+  });
+  it("a stored choice is kept as it is", () => {
+    for (const mode of INSTANT_MODES) expect(modeOf({ ...session("https://books.toscrape.com"), mode })).toBe(mode);
+  });
+  it("offers exactly three choices, the default among them", () => {
+    expect([...INSTANT_MODES]).toEqual(["read", "ask_risky", "ask_all"]);
   });
 });

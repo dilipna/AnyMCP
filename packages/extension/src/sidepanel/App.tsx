@@ -26,7 +26,7 @@ export function App() {
   if (!state) {
     return (
       <div className="app">
-        <header className="top"><span className="brand">AnyMCP</span></header>
+        <header className="top"><span className="brand"><img src="icons/icon-32.png" alt="" />AnyMCP</span></header>
         <main><Loading /></main>
       </div>
     );
@@ -45,8 +45,9 @@ export function App() {
 
   return (
     <div className="app">
+      <div className="chrome">
       <header className="top">
-        <span className="brand">AnyMCP</span>
+        <span className="brand"><img src="icons/icon-32.png" alt="" />AnyMCP</span>
         <span className={`pill ${connPill.cls}`} title={c.error ?? undefined}>
           <span className="dot" aria-hidden="true" />
           {connPill.text}
@@ -90,6 +91,7 @@ export function App() {
           </button>
         ))}
       </nav>
+      </div>
 
       <main>
         {state.approval && <ApprovalSheet req={state.approval} />}

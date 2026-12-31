@@ -11,7 +11,7 @@ import { ANYMCP_VERSION, isInstantToolName, newExecutionId, toolDefinitionHash, 
 import type { FromContent } from "../shared/messages";
 import { REQUEST_TAG, type PanelRequest, type PanelResponse, type TabCandidate } from "../shared/panel-api";
 import { isTrustedPanelSender } from "../shared/sender";
-import type { HereView, PanelState, TestOutcomeView } from "../shared/types";
+import { INSTANT_MODES, type HereView, type PanelState, type TestOutcomeView } from "../shared/types";
 import { ApprovalCenter } from "./approvals";
 import { BridgeClient, DEFAULT_BRIDGE_URL } from "./bridge-client";
 import { InstantManager, closedToExtensions } from "./instant";
@@ -462,6 +462,12 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
       await instant.stop(req.tabId);
       broadcast();
       return ok();
+    case "instant.mode": {
+      if (!INSTANT_MODES.includes(req.mode)) return fail("Unknown setting.");
+      const r = await instant.setMode(req.tabId, req.mode);
+      broadcast();
+      return r.ok ? ok() : fail(r.error);
+    }
 
     default:
       return fail("Unknown request.");
