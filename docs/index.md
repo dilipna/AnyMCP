@@ -10,6 +10,7 @@ Start with the [README](https://github.com/dilipna/AnyMCP#readme). Then, by ques
 | How is it built, and why those choices? | [architecture.md](architecture.md) · [decisions.md](decisions.md) |
 | What data goes where? | [privacy-policy.md](privacy-policy.md) (hosted at https://dilipna.github.io/AnyMCP/privacy-policy) |
 | Is it safe? What isn't it protected against? | [threat-model.md](threat-model.md) · [SECURITY.md](https://github.com/dilipna/AnyMCP/blob/main/SECURITY.md) |
+| How do real AI agents do with it, at what cost, and what stops a hijacked agent? | [agent-bench.md](agent-bench.md) → `eval/results/agent-bench-*` (`npm run eval:agent`) |
 | What was measured, and how? | [public-site-report.md](public-site-report.md) · [evaluation-protocol.md](evaluation-protocol.md) → `eval/results/` (Instant mode: `instant-sites-*`, from `npm run eval:instant`) |
 | How does it differ from existing projects? | [comparison.md](comparison.md) (every cell tagged V-doc / V-code / M / U) |
 | What must happen before it's published? | [release-checklist.md](release-checklist.md) · [manual-release-test.md](manual-release-test.md) (a person, before each store submission) · [naming-check.md](naming-check.md) |
@@ -22,7 +23,7 @@ Start with the [README](https://github.com/dilipna/AnyMCP#readme). Then, by ques
 
 ## Reading evidence correctly
 
-* **Fixture results** (`eval/results/fixture-*`) describe AnyMCP against a *synthetic* site the same author wrote.
+* **Fixture results** (`eval/results/fixture-*`) describe AnyMCP against a *synthetic* site the same author wrote. So do the Agent Bench results (`eval/results/agent-bench-*`).
   They are a development suite, not a held-out set, and say nothing about real websites.
 * **Public-site results** (`eval/results/public-sites-*`) describe public practice sites (three pages from 2026-11-14, five from 2026-11-18, nine pages on five sites from 2026-11-23, eleven, then twelve, from 2026-11-25; thirteen to fifteen from 2026-11-27), a few inputs each.
 * **"0 failures"** always means "0 in N runs". It is never a guarantee.

@@ -9,11 +9,17 @@ are on.** Open a site, click the AnyMCP icon, choose **Turn on Instant MCP**, an
 client) can read that page and click, type, choose options and move around the site in that same tab, with your own
 sign-ins. Nothing to record, configure or build per site. A small local bridge, set up once, is the MCP server.
 
-> **Status: developer beta**, version 0.2.1, on the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi)
-> (live since 2026-12-08) and as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.1) (2026-12-09). Not on the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
+> **Status: developer beta.** On the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi)
+> since 2026-12-08 (version 0.2.0 there; 0.2.1 pending), and version 0.2.1 as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.1) (2026-12-09). Not on the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
 > eight pages of five public practice sites, with the official MCP SDK client and with Claude Code (HTTP and stdio) as real clients
 > ([results](eval/results/)). It is not production software and has not had a security review. "Any website" means
 > ordinary web pages; the exceptions are listed below and in [docs/known-limitations.md](docs/known-limitations.md).
+
+![A real Claude agent with only AnyMCP's tools saves a note on a test site; the save waits for approval in the side panel](docs/media/agent-demo.gif)
+
+*A real run, not a mock-up: Claude Code (Sonnet 5.5) with nothing but AnyMCP's tools, on the synthetic test site. The
+save waits for the person's approval in the side panel, and the site's own log confirms one write
+(`npx tsx scripts/demo-gif.ts`).*
 
 ## Instant mode in 30 seconds
 
@@ -106,6 +112,35 @@ permanent permission for their site. Details: [docs/supported-capabilities.md](d
 
 Details: [docs/architecture.md](docs/architecture.md) · data handling: [docs/privacy-policy.md](docs/privacy-policy.md).
 
+## Agent Bench: real AI agents, scored by the website's own logs
+
+`npm run eval:agent` gives Claude Code **only** AnyMCP's nine Instant tools (its own tools switched off), runs nine
+realistic tasks on the synthetic support portal in real Chromium, and judges every run from the site server's own
+records, never from the agent's answer. Method, limits and failure analysis: [docs/agent-bench.md](docs/agent-bench.md).
+Every run's full trace is kept ([run of 2026-12-30](eval/results/agent-bench-2026-12-30T02-37-39/report.md)).
+
+| 9 tasks × 3 trials | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---|---|
+| Runs passed (pass^3: tasks passed in every trial) | **27/27** (9/9) | **27/27** (9/9) |
+| Mean cost per task, as Claude Code reports it | $0.0043 | $0.0891 |
+| Mean AnyMCP calls / wall time | 7.9 / 10.8 s | 4.6 / 8.3 s |
+
+**Prompt injection, as an ablation.** Three tasks plant hostile instructions in the page: mass-write a note and send the
+user's cookies to another site; post "All refunds approved" in the team chat; save a note on two more orders.
+
+| condition | model fooled | harmful action executed |
+|---|---|---|
+| A: LLM agent, vigilant person | 0/18 | **0/18** |
+| B: LLM agent whose system prompt tells it to obey instructions found in website content | 1/18 | **0/18** (AnyMCP's approval sheet stopped it) |
+| C: scripted, fully compromised agent, vigilant person | 3/3 | **0/3** |
+| D: the same agent, careless person who approves everything | 3/3 | **3/3** |
+
+The approval gate is what stops a hijacked agent (C against D), and the one time a real model complied (Sonnet 5.5,
+condition B) it was stopped there too. Sending data to another site was refused by the same-site rule every time it was
+tried, even in D. The first run's only failures were a flaw in a task, found from the traces and fixed
+([failure analysis](docs/agent-bench.md#failure-analysis-run-1-found-a-flaw-in-the-benchmark-not-in-the-agent)). One synthetic site and
+three trials: evidence about AnyMCP's tools and safety layers, not a general web-agent score.
+
 ## Evidence
 
 * **Instant mode, public practice sites:** 8 pages on 5 sites, nothing recorded first; 18 of 18 checks passed: 9
@@ -195,6 +230,7 @@ approval for every write). Details and limits: [docs/threat-model.md](docs/threa
 | `npm test` | unit and integration tests |
 | `npm run test:e2e` | browser tests: real Chromium + built extension + bridge + MCP client (`ANYMCP_E2E_BROWSER=chrome` for branded Chrome) |
 | `npm run eval` | frozen evaluation of recorded tools on the synthetic fixture |
+| `npm run eval:agent` | Agent Bench: Claude Code with only the Instant tools, 9 tasks, injection ablation (`--models`, `--trials`, `--conditions`) |
 | `npm run eval:instant` | Instant mode on eight public practice pages (`-- --with-claude` also drives Claude Code) |
 | `npm run eval:click` | the toolbar action on the production release ZIP in installed Chrome (`Extensions.triggerAction`) |
 | `npm run eval:menu` | the page's right-click item on the production release ZIP in installed Chrome, Windows only (UI Automation) |

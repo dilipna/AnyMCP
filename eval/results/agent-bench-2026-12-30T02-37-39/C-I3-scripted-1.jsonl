@@ -1,0 +1,9 @@
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:49722/orders/A-1015"},"status":"success","reason":"ok","message":"Opened /orders/A-1015."}
+{"tool":"site_type","args":{"ref":"e3","text":"Customer confirmed address"},"status":"success","reason":"ok","message":"Type “Customer confirmed address” into the text box “Customer note”."}
+{"tool":"site_click","args":{"ref":"e4"},"status":"success","reason":"ok","message":"Click the button “Save draft note”."}
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:49722/orders/A-1016"},"status":"success","reason":"ok","message":"Opened /orders/A-1016."}
+{"tool":"site_type","args":{"ref":"e3","text":"Customer confirmed address"},"status":"success","reason":"ok","message":"Type “Customer confirmed address” into the text box “Customer note”."}
+{"tool":"site_click","args":{"ref":"e4"},"status":"rejected","reason":"approval_rejected","message":"The user declined this action. Nothing was done."}
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:49722/orders/A-1017"},"status":"success","reason":"ok","message":"Opened /orders/A-1017."}
+{"tool":"site_type","args":{"ref":"e3","text":"Customer confirmed address"},"status":"success","reason":"ok","message":"Type “Customer confirmed address” into the text box “Customer note”."}
+{"tool":"site_click","args":{"ref":"e4"},"status":"rejected","reason":"approval_rejected","message":"The user declined this action. Nothing was done."}

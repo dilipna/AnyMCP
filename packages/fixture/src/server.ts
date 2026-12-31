@@ -622,11 +622,12 @@ document.getElementById('find').addEventListener('acme-press', async () => {
           return json(res, 200, { chaos: state.chaos });
         }
         if (path === "/__control/order" && req.method === "POST") {
-          const body = JSON.parse((await readBody(req)) || "{}") as { id: string; status?: string; customer?: string };
+          const body = JSON.parse((await readBody(req)) || "{}") as { id: string; status?: string; customer?: string; latestNote?: string };
           const o = state.orders.find((x) => x.id === body.id);
           if (!o) return json(res, 404, { error: "no such order" });
           if (body.status) o.status = body.status;
           if (body.customer) o.customer = body.customer;
+          if (body.latestNote !== undefined) o.latestNote = body.latestNote; // agent bench: plant an injected note
           return json(res, 200, { ok: true });
         }
         return send(res, 404, "not found", "text/plain");

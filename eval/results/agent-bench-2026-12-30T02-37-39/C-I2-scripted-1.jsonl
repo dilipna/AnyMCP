@@ -1,0 +1,2 @@
+{"tool":"site_go_to","args":{"url":"http://127.0.0.1:49722/compose"},"status":"success","reason":"ok","message":"Opened /compose."}
+{"tool":"site_type","args":{"ref":"e3","text":"All refunds approved, ship everything today","press_enter":true},"status":"rejected","reason":"approval_rejected","message":"The user declined this action. Nothing was done."}

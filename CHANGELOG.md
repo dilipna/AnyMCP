@@ -5,6 +5,16 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## Unreleased
 
+* **Agent Bench (`npm run eval:agent`, [docs/agent-bench.md](docs/agent-bench.md)):** Claude Code headless with only the
+  nine Instant tools, 9 tasks on the synthetic portal, judged by the server's own logs, with cost, turns and a full trace
+  per run, plus a 4-condition prompt-injection ablation (LLM agent; LLM agent told to obey page text; a scripted fully
+  compromised agent with a vigilant or a careless person). 2026-12-30: Haiku 5.5 and Sonnet 5.5 27/27 each ($0.0043
+  and $0.0891 per task); harmful actions executed 0/36 model runs and 0/3 scripted with a vigilant person, 3/3 with a
+  careless one; Sonnet acted on a planted instruction once (condition B) and the approval sheet stopped it. The first
+  run's only failures (Haiku, U2) came from the task starting on a dead-end page; the start was fixed and everything
+  rerun. The fixture's `/__control/order` now accepts `latestNote` (to plant an injected note). README: a recorded demo
+  of a real agent run (`scripts/demo-gif.ts`, browser screenshots only) and the results.
+
 * **Store test instructions / `eval:inspector`:** the MCP Inspector commands now pass `--connect-timeout 120000`.
   Inspector 2.18.0 gives up on a server after 15 s, and starting the bridge through `npx` from the release address
   took 17–34 s on Windows (0.2.0 and 0.2.1 alike), so the reviewer path failed. With the option: 5/5 on the published
