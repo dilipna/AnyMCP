@@ -1,0 +1,18 @@
+{
+ "when": "2026-12-31T03:14:35.326Z",
+ "extension": "Chrome Web Store install (person's own Chrome)",
+ "bridge": "GitHub release v0.2.1 via npx",
+ "client": "Claude Code claude-sonnet-5-5",
+ "checks": [
+  {
+   "step": "L1 public site, store-installed extension: Poetry titles",
+   "pass": true,
+   "detail": "claude-haiku-4-5-20251001,claude-sonnet-5-5, 4 turns, $0.1494, tools site_list → site_read → site_click; missing 0/5"
+  },
+  {
+   "step": "L2 approval in the real side panel, then one write",
+   "pass": true,
+   "detail": "7 turns, $0.1453, tools site_list → site_read → site_type → site_click → site_type → site_click; server write log: [{\"at\":\"2026-12-31T03:14:32.638Z\",\"orderId\":\"A-1004\",\"note\":\"Live check from the store build\"}]"
+  }
+ ]
+}

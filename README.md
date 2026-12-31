@@ -143,6 +143,12 @@ three trials: evidence about AnyMCP's tools and safety layers, not a general web
 
 ## Evidence
 
+* **The Chrome Web Store build, in a real person's Chrome (2026-12-31):** AnyMCP installed from the store (0.2.0,
+  extension ID `noogpeicdphiglmgfmhhoegdoekecmpi`), paired with the published 0.2.1 bridge, Claude Code (Sonnet 5.5)
+  as the AI app with only the Instant tools. On books.toscrape.com it listed the first five Poetry titles, all equal to
+  an independent fetch of the page; on the synthetic portal it saved a note after the person approved it in the real
+  side panel, and the portal's own log shows exactly one write. 2/2 (`npx tsx scripts/live-check.ts`,
+  [result](eval/results/live-store-2026-12-31T03-14-35.json)).
 * **Instant mode, public practice sites:** 8 pages on 5 sites, nothing recorded first; 18 of 18 checks passed: 9
   compare what the client received with a separately fetched reading of the same page, 9 check that a control was found,
   an action succeeded, text appeared, the page state changed or a refusal happened (links, a search typed and submitted with Enter, quotes drawn by JavaScript, a

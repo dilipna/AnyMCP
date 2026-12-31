@@ -5,6 +5,11 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## Unreleased
 
+* **Live check of the store build (`scripts/live-check.ts`):** the Chrome Web Store install (0.2.0) in the owner's own
+  Chrome, the published 0.2.1 bridge and Claude Code: Poetry titles on books.toscrape.com equal an independent fetch
+  (5/5), and a note saved on the synthetic portal after approval in the real side panel, one write by the portal's log.
+  2/2 on 2026-12-31 (`eval/results/live-store-2026-12-31T03-14-35.json`).
+
 * **Agent Bench (`npm run eval:agent`, [docs/agent-bench.md](docs/agent-bench.md)):** Claude Code headless with only the
   nine Instant tools, 9 tasks on the synthetic portal, judged by the server's own logs, with cost, turns and a full trace
   per run, plus a 4-condition prompt-injection ablation (LLM agent; LLM agent told to obey page text; a scripted fully
