@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
-## Unreleased
+## 0.3.0 — 2027-01-01 (developer beta, GitHub pre-release; store update)
 
 * **New: choose what the AI app may do on each site** (decision D18). The panel's "This site" card offers **Read
   only**, **Ask before risky actions** (the default, unchanged) and **Ask before every action**. Read only refuses
@@ -14,6 +14,24 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 * **New look:** the side panel takes the icon's colours ("midnight violet"): a violet-to-navy header with the logo and
   a gold line, pill-shaped tabs, rounded cards with depth, violet gradient buttons, and a violet-to-gold strip on the
   site Instant is on for. Light and dark themes; every text colour pair still meets WCAG AA.
+
+* **Security (bridge):** `ws` 8.23.4, fixing four denial-of-service advisories in 8.23.3 and older
+  ([GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr),
+  [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525)),
+  and `hono` 4.13.28 ([GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m), in an AWS Lambda adapter the bridge does not use).
+  The bridge listens on 127.0.0.1 only, but a local program could reach its WebSocket before pairing. `npm audit`: 0.
+  The extension ZIP is unchanged by this; permissions are the same as 0.2.1 (`permissions-summary.json` identical).
+* **Store images and demo in the new look:** the five screenshots and the promo tile use the panel's violet theme;
+  screenshot 05 now shows the per-site levels (`scripts/screenshots.ts` shot 16). The README demo was re-recorded from
+  a new real run (Claude Sonnet 5.5, one approved save, one write in the server's log).
+* **`eval:click` checks the per-site levels on the production ZIP** in installed Google Chrome: with the site set to
+  Read only, a click is refused (`denied` / `tool_disabled`) and the tab does not move, while reading still works.
+  It now waits up to 10 s for Instant to end after the tab moves to another site, where it used to wait a fixed 1.5 s:
+  one run failed that check at 1.5 s (`eval/results/instant-click-2027-01-01T12-24-06`); Instant ends when Chrome
+  reports the new page complete, which took 1.4–5.2 s on quotes.toscrape.com; in the failed run the AI app's call was
+  already refused at 1.5 s (`origin_not_allowed`). 16/16 three times on the 0.3.0 ZIP.
+* **`smoke:stdio` was stale since 0.2.0:** it expected only the two bridge tools, but the bridge has listed the nine
+  Instant tools since then, so it reported FAIL on a correct bridge. It now expects all eleven. (CI does not run it.)
 
 * **Live check of the store build (`scripts/live-check.ts`):** the Chrome Web Store install (0.2.0) in the owner's own
   Chrome, the published 0.2.1 bridge and Claude Code: Poetry titles on books.toscrape.com equal an independent fetch

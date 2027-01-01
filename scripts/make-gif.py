@@ -28,12 +28,12 @@ for m in meta:
         continue
     site, panel = Image.open(site_p).convert("RGB"), Image.open(panel_p).convert("RGB")
     h = max(site.height, panel.height)
-    canvas = Image.new("RGB", (site.width + panel.width + 6, h + BAR + 22), (20, 33, 61))
+    canvas = Image.new("RGB", (site.width + panel.width + 6, h + BAR + 22), (20, 12, 58))
     canvas.paste(site, (0, BAR))
     canvas.paste(panel, (site.width + 6, BAR))
     d = ImageDraw.Draw(canvas)
     d.text((14, 11), m["caption"][:118], fill=(255, 255, 255), font=font)
-    d.text((14, h + BAR + 3), "Real run, synthetic site · left: the website tab · right: the AnyMCP side panel · github.com/dilipna/AnyMCP", fill=(174, 191, 230), font=small)
+    d.text((14, h + BAR + 3), "Real run, synthetic site · left: the website tab · right: the AnyMCP side panel · github.com/dilipna/AnyMCP", fill=(196, 181, 255), font=small)
     scale = W / canvas.width
     frame = canvas.resize((W, round(canvas.height * scale)), Image.LANCZOS)
     if frames and ImageChops.difference(frame, frames[-1]).getbbox() is None:

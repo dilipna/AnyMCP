@@ -39,7 +39,10 @@ try {
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
   const status = await client.callTool({ name: "anymcp_status", arguments: {} });
   await client.close();
-  const ok = JSON.stringify(names) === JSON.stringify(["anymcp_get_run", "anymcp_status"]) && (status.structuredContent as { extension?: string })?.extension === "not_paired";
+  // Since 0.2.0 the nine Instant tools (site_*) are always listed; they refuse with a clear message until the person
+  // turns Instant on. An unpaired bridge has no recorded tools.
+  const expected = ["anymcp_get_run", "anymcp_status", "site_click", "site_go_to", "site_list", "site_press_key", "site_read", "site_scroll", "site_select", "site_type", "site_wait_for"];
+  const ok = JSON.stringify(names) === JSON.stringify(expected) && (status.structuredContent as { extension?: string })?.extension === "not_paired";
   console.log(`${ok ? "PASS" : "FAIL"} ${npxPackage ? `npx --package=${npxPackage}` : "packaged bridge"} over stdio: tools=${JSON.stringify(names)} status=${JSON.stringify(status.structuredContent)}`);
   process.exitCode = ok ? 0 : 1;
 } finally {

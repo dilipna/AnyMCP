@@ -38,6 +38,8 @@
 > * Instant is turned on tab by tab, and each tab only for its own site. It ends when you press Stop, close the tab or leave the site.
 > * Anything that looks like buying, paying, sending, posting, deleting, saving or submitting asks for your approval in
 >   the browser every time, showing the exact action.
+> * For each site you choose what your AI app may do: read only, ask before risky actions (the default), or ask before
+>   every action.
 > * A visible banner with a Stop button is shown on the page while your AI app may use it.
 > * Password and payment fields are never read or filled. Your sign-ins stay in your browser.
 > * If AnyMCP cannot confirm a result it says so ("unknown outcome") and never repeats an action by itself.
@@ -104,8 +106,8 @@ AnyMCP on it, and Chrome drops it when the tab moves to another site. The extens
 
 | Asset | Status |
 |---|---|
-| Icon 128×128 | `store/icon-128.png` (source `store/icon.svg`). In the ZIP from version 0.2.1 on; the first store version still had the earlier check mark |
-| Screenshots 1280×800 | 5 images, `store/screenshots/01-…05-*.png`: renders of the real extension's side-panel page with synthetic data, each labelled as a render (`scripts/store-assets.ts`). 01 shows Instant MCP turned on, 02 an Instant approval. Real screenshots of the docked panel in a Chrome window are still recommended (automation cannot capture it; shot list in `docs/quick-start.md`) |
+| Icon 128×128 | `store/icon-128.png` (source `store/icon.svg`). In the ZIP from the second store version on; the first store version still had the earlier check mark |
+| Screenshots 1280×800 | 5 images, `store/screenshots/01-…05-*.png`: renders of the real extension's side-panel page with synthetic data, each labelled as a render (`scripts/store-assets.ts`). 01 shows Instant MCP turned on, 02 an Instant approval, 05 the per-site levels. Real screenshots of the docked panel in a Chrome window are still recommended (automation cannot capture it; shot list in `docs/quick-start.md`) |
 | Small promo tile 440×280 | `store/screenshots/promo-small-440x280.png` |
 | Privacy policy URL | https://dilipna.github.io/AnyMCP/privacy-policy (GitHub Pages from `docs/privacy-policy.md`; not reviewed by a lawyer) |
 | Homepage URL | https://github.com/dilipna/AnyMCP |
@@ -120,7 +122,7 @@ No account or credentials are needed; everything below uses a public practice si
 
 > AnyMCP needs its local companion program (the "bridge") to do anything. To test:
 > 1. Install Node.js 20.19 or newer. In a terminal (on Windows, Command Prompt) run:
->    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge`
+>    `npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.3.0/dilipna-anymcp-bridge-0.3.0.tgz anymcp-bridge`
 >    and type `y` if asked. It prints an 8-digit pairing code. Leave it running.
 > 2. Click the AnyMCP toolbar icon to open the side panel. In Getting started, enter the code and press Pair. The
 >    header shows "Bridge connected".
@@ -129,9 +131,9 @@ No account or credentials are needed; everything below uses a public practice si
 > 4. Connect an MCP client (for example Claude Code, with the command shown in Settings → Show the client command) and
 >    ask it: "Use site_read and site_click to open the Poetry category and list the first five titles."
 >    No MCP client or account? Use the MCP project's free Inspector in a second terminal instead. Windows:
->    `npx -y @modelcontextprotocol/inspector --cli --connect-timeout 120000 cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    `npx -y @modelcontextprotocol/inspector --cli --connect-timeout 120000 cmd /c npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.3.0/dilipna-anymcp-bridge-0.3.0.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
 >    macOS or Linux:
->    `npx -y @modelcontextprotocol/inspector --cli --connect-timeout 120000 npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
+>    `npx -y @modelcontextprotocol/inspector --cli --connect-timeout 120000 npx -y --package=https://github.com/dilipna/AnyMCP/releases/download/v0.3.0/dilipna-anymcp-bridge-0.3.0.tgz anymcp-bridge --stdio --method tools/call --tool-name site_read`
 >    It prints the page as text, each control numbered like `[e25 link "Poetry"]`. Run the same command again with
 >    `--tool-name site_click --tool-arg ref=e25` at the end in place of `--tool-name site_read` (use the number shown for
 >    Poetry): the tab moves to the Poetry page and its titles are printed.

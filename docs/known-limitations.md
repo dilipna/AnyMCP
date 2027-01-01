@@ -158,7 +158,7 @@ boundaries of what was built and verified.
     send data (method other than GET), and for Enter in a text area or rich text box. Anything else runs without
     asking, including a setting that saves the moment it changes (verified: `instant-webapps.spec`), a button with an
     unusual or icon-only name, and a link that deletes something. It can also ask needlessly ("Remove filter").
-    Since the per-site levels (unreleased; decision D18), the person can close this gap for a site by choosing **Ask
+    Since the per-site levels (0.3.0; decision D18), the person can close this gap for a site by choosing **Ask
     before every action** (every action waits for approval) or **Read only** (no actions at all); the default level
     still relies on the heuristic.
 35. **Page text reaches the model.** A page can contain text written to steer an AI model (prompt injection). AnyMCP

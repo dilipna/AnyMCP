@@ -140,6 +140,13 @@ await sleep(400);
 await shot(panel, "14-instant-approval", false);
 await s.decline();
 await pendingSave;
+
+// ---- 16. Per-site levels: the person picks Read only, and the AI app's next click is refused ----
+await panel.getByRole("radio", { name: /Read only/ }).click();
+await waitForState(s, (x) => x.instant.sessions[0]?.mode === "read");
+await s.run(c, "site_click", { ref: save }).catch(() => undefined);
+await sleep(500);
+await shot(panel, "16-instant-levels");
 await c.close();
 await s.close();
 console.log("done →", out);

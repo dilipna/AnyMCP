@@ -7,7 +7,7 @@
 //   1. before the click AnyMCP cannot see or use the tab (negative control)
 //   2. after the action the panel sees the site, and Instant turns on with no permission prompt (activeTab)
 //   3. the MCP client reads and clicks in that tab; results equal an independent reading of the page
-//   4. Chrome keeps the access when the tab moves within the same site
+//   4. Chrome keeps the access when the tab moves within the same site; with the site set to Read only, a click is refused
 //   5. Chrome drops it when the tab moves to another site, and Instant ends there
 // Not covered (no protocol for it): the page's right-click menu item, and a person's eyes on the docked panel.
 // Uses books.toscrape.com (made for scraping practice), read-only, paced. Results: eval/results/instant-click-*.
@@ -131,11 +131,29 @@ async function main() {
     check("after navigating within the site: still on, still readable", again.status === "success" && missTravel.length === 0 && (await state()).instant.sessions.length === 1, `${again.status}; ${travelTruth.length - missTravel.length}/${travelTruth.length} titles`);
     check("the banner came back on the new page", (await site.locator("[data-anymcp-banner]").count()) === 1, `${await site.locator("[data-anymcp-banner]").count()} banner element(s)`);
 
+    // 4b. the person chooses "Read only" for the site (0.3.0, D18): reading works, acting is refused before the page changes
+    const tabId = (await state()).instant.sessions[0]?.tabId;
+    const ro = tabId === undefined ? { ok: false, error: "no session" } : await call({ type: "instant.mode", tabId, mode: "read" });
+    const book = /\[(e\d+) link "/g;
+    const links = [...content(again).matchAll(book)].map((m) => m[1]!);
+    const urlBefore = site.url();
+    const refused = links.length ? await run("site_click", { ref: links[links.length - 1]! }) : null;
+    await sleep(800);
+    check("Read only: a click is refused and the tab does not move", ro.ok && (await state()).instant.sessions[0]?.mode === "read" && refused?.status === "denied" && refused.reasonCode === "tool_disabled" && site.url() === urlBefore, `${ro.ok ? "level read" : ro.error}; ${refused ? `${refused.status} (${refused.reasonCode})` : "no link to try"}; tab ${site.url() === urlBefore ? "unchanged" : "MOVED"}`);
+    const stillReads = await run("site_read");
+    check("Read only: the page can still be read", stillReads.status === "success" && content(stillReads).includes(travelTruth[0] ?? "\u0000"), stillReads.status);
+    if (tabId !== undefined) await call({ type: "instant.mode", tabId, mode: "ask_risky" });
+
     // 5. another site: Chrome drops the access, Instant ends there
     await site.goto("https://quotes.toscrape.com/", { waitUntil: "domcontentloaded" });
-    await sleep(1500);
+    // Instant ends when Chrome reports the new page complete (the address is hidden then); wait for it, up to 10 s.
+    const left = Date.now();
     st = await state();
-    check("after moving to another site: Instant has ended", st.instant.sessions.length === 0, `${st.instant.sessions.length} session(s)`);
+    while (st.instant.sessions.length > 0 && Date.now() - left < 10_000) {
+      await sleep(250);
+      st = await state();
+    }
+    check("after moving to another site: Instant has ended", st.instant.sessions.length === 0, `${st.instant.sessions.length} session(s) after ${((Date.now() - left) / 1000).toFixed(1)} s`);
     check("after moving to another site: the tab is hidden from AnyMCP again", st.here.kind === "hidden", `This-site card: ${st.here.kind}`);
     const after = await run("site_read");
     check("after moving to another site: the AI client is refused", after.status === "denied" && after.reasonCode === "origin_not_allowed", `${after.status} (${after.reasonCode})`);

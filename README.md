@@ -10,7 +10,7 @@ client) can read that page and click, type, choose options and move around the s
 sign-ins. Nothing to record, configure or build per site. A small local bridge, set up once, is the MCP server.
 
 > **Status: developer beta.** On the [Chrome Web Store](https://chromewebstore.google.com/detail/anymcp-extension/noogpeicdphiglmgfmhhoegdoekecmpi)
-> since 2026-12-08 (version 0.2.0 there; 0.2.1 pending), and version 0.2.1 as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.1) (2026-12-09). Not on the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
+> since 2026-12-08 (version 0.2.0 there; 0.3.0 pending review), and version 0.3.0 as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.3.0) (2027-01-01). Not on the npm registry. Instant mode is verified on Windows 11 with Chromium 158 and Google Chrome 158 (and its browser tests in Edge and Brave) on a synthetic test site and on
 > eight pages of five public practice sites, with the official MCP SDK client and with Claude Code (HTTP and stdio) as real clients
 > ([results](eval/results/)). It is not production software and has not had a security review. "Any website" means
 > ordinary web pages; the exceptions are listed below and in [docs/known-limitations.md](docs/known-limitations.md).
@@ -64,8 +64,7 @@ and page text is marked untrusted.
   the outcome is unknown.)
 * The "looks like it changes data" check is a word-and-form **heuristic** (owner decision, 2026-11-28): an action it
   does not recognise runs without asking. Where that is not acceptable, choose a stricter level for the site (below).
-* **You choose what the AI app may do on each site** (in the panel, under "What your AI app may do"; unreleased, coming
-  in the next version): **Read only** (it can read and scroll the page; clicks, typing, choices, keys and opening pages
+* **You choose what the AI app may do on each site** (in the panel, under "What your AI app may do"; new in 0.3.0): **Read only** (it can read and scroll the page; clicks, typing, choices, keys and opening pages
   are refused, and it is told why), **Ask before risky actions** (the default, as above) or **Ask before every action**
   (every click, typing, choice, key and page change waits for your approval, so nothing depends on the heuristic). It
   takes effect from the AI app's next call (`e2e/instant-modes.spec.ts`).
@@ -163,7 +162,8 @@ three trials: evidence about AnyMCP's tools and safety layers, not a general web
   The Instant browser tests also pass in Microsoft Edge 158 and Brave (Chromium 158), and in CI on macOS and Linux.
 * **The toolbar click itself:** the production release ZIP (no site permission at install), in installed Chrome, with
   the toolbar action fired by Chrome's own DevTools command: before, AnyMCP cannot see the tab; after, Instant turns on
-  with no prompt, reads and clicks equal the page, access is kept within the site and dropped on another site (14/14,
+  with no prompt, reads and clicks equal the page, access is kept within the site, a click is refused when the site is
+  set to Read only, and access is dropped on another site (16/16 on the 0.3.0 ZIP in Chrome 159, three runs,
   `npm run eval:click`). **The page's right-click item:** on Windows, a right-click opens Chrome's own menu and
   AnyMCP's item is chosen through Windows UI Automation: Instant turns on at once with no prompt, and Stop on the banner
   ends it (14/14, `npm run eval:menu`).
@@ -185,11 +185,11 @@ These show these pages work today; they say nothing about every other site.
 Requirements: **Chrome ≥ 116** (Edge and Brave also pass the test suites), **Node.js ≥ 20.19**. No account or paid
 service.
 
-**No build needed (easiest):** from the [v0.2.1 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.2.1) download `anymcp-extension-0.2.1.zip`, unzip it,
+**No build needed (easiest):** from the [v0.3.0 pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.3.0) download `anymcp-extension-0.3.0.zip`, unzip it,
 and start the bridge with one command:
 
 ```bash
-npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.2.1/dilipna-anymcp-bridge-0.2.1.tgz anymcp-bridge
+npx --package=https://github.com/dilipna/AnyMCP/releases/download/v0.3.0/dilipna-anymcp-bridge-0.3.0.tgz anymcp-bridge
 ```
 
 The bridge is not on the npm registry: use this release address, not a package name. To check the files first, see
