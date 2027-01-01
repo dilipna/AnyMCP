@@ -5,6 +5,11 @@ data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy
 
 ## 0.3.0 — 2027-01-01 (developer beta, GitHub pre-release; store update)
 
+* **Published** as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.3.0) from 72dc408: the 7 files
+  byte-identical to a clean build in the dry run and on publication, attestations signed (Rekor 4693053561); downloads,
+  `gh attestation verify`, tamper rejection and `npx` from the release address with an empty cache checked; the store
+  reviewer path (`eval:inspector`) 5/5 on the release. The store upload is the owner's step.
+
 * **New: choose what the AI app may do on each site** (decision D18). The panel's "This site" card offers **Read
   only**, **Ask before risky actions** (the default, unchanged) and **Ask before every action**. Read only refuses
   clicks, typing, choices, keys and opening pages before the page is touched (`denied` / `tool_disabled`, so the AI

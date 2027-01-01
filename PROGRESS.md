@@ -63,7 +63,15 @@ serves `docs/` at https://dilipna.github.io/AnyMCP/ (privacy policy: `/privacy-p
 | CI 2026-11-23 | GitHub Actions run 45128313242 at 6d0b101 (all 5 jobs) | all green; 169/169, 67/67; artifacts byte-identical on every job and locally |
 | CI 2026-11-16 | GitHub Actions run 43929412593 at c4e474b (macOS 26 arm64, Ubuntu 26.04 Node 24 + 22 + 20.19, Windows Server 2025) | all green; artifacts byte-identical on every job and to the local build |
 
-## Next (state on 2026-12-09)
+## Next (state on 2027-01-01)
+**v0.3.0 PUBLISHED 2027-01-01** (GitHub pre-release, tag at 72dc408; dry run and publication: 7/7 identical; attestations,
+Rekor 4693053561; downloads, attestation, tamper rejection, npx with empty cache, `eval:inspector` 5/5 and `eval:click`
+16/16 verified). Per-site permission levels (D18), the midnight-violet panel, ws 8.23.4. The store still serves 0.2.0;
+0.2.1 was never uploaded there. **Owner:** upload `release/anymcp-extension-0.3.0.zip` to the live store item (Package tab
+→ Upload new package), replace the five screenshots and the promo tile, add the new description line and paste the
+updated test instructions (`store/dashboard-copy.txt`), then submit for review.
+
+### State on 2026-12-09
 **v0.2.1 PUBLISHED 2026-12-09** (GitHub pre-release, tag at 578e641; dry run and publication: 7/7 identical; attestations,
 Rekor 4303842596; downloads, attestation, tamper rejection, npx with empty cache and `eval:inspector` 5/5 verified).
 New icon, extension-side Instant argument checks, ws 8.23.1. **Owner:** upload `release/anymcp-extension-0.2.1.zip`
