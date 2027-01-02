@@ -67,7 +67,9 @@ and page text is marked untrusted.
 * **You choose what the AI app may do on each site** (in the panel, under "What your AI app may do"; new in 0.3.0): **Read only** (it can read and scroll the page; clicks, typing, choices, keys and opening pages
   are refused, and it is told why), **Ask before risky actions** (the default, as above) or **Ask before every action**
   (every click, typing, choice, key and page change waits for your approval, so nothing depends on the heuristic). It
-  takes effect from the AI app's next call (`e2e/instant-modes.spec.ts`).
+  takes effect from the AI app's next call (`e2e/instant-modes.spec.ts`). *Unreleased, in the next version:* the level
+  is remembered for the site (on your computer), applies to every tab of that site, and Settings lists the sites with
+  a **Forget** button.
 
 ### "Any website": what that does and does not include
 

@@ -63,6 +63,36 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+for (const scheme of ["light", "dark"] as const) {
+  test(`no WCAG A/AA violations with Instant on, the level picker and a remembered level (${scheme})`, async () => {
+    const p = s.panel;
+    await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const site = await s.context.newPage();
+    await site.goto(`${s.fixture.origin}/orders`);
+    await site.bringToFront();
+    await p.reload();
+    await p.getByRole("button", { name: "Tools", exact: true }).click();
+    const card = p.getByRole("region", { name: `This site: ${s.fixture.origin.replace(/^https?:\/\//, "")}` });
+    await card.getByRole("button", { name: "Turn on Instant MCP" }).click();
+    await waitForState(s, (x) => x.instant.sessions.length === 1);
+    await card.getByRole("radio", { name: /Read only/ }).click();
+    await waitForState(s, (x) => x.instant.remembered.length === 1);
+    await expect(card).toContainText("Remembered for");
+    await audit(p, `${scheme}/instant on: level picker, read only, remembered note`);
+    await p.getByRole("button", { name: "Settings" }).click();
+    const levels = p.getByRole("region", { name: "Instant levels you chose" });
+    await levels.waitFor();
+    await audit(p, `${scheme}/settings: remembered Instant levels`);
+    // leave nothing behind for the next test
+    await levels.getByRole("button", { name: /Forget the level for/ }).click();
+    await waitForState(s, (x) => x.instant.remembered.length === 0);
+    await p.getByRole("button", { name: "Tools", exact: true }).click();
+    await card.getByRole("button", { name: "Turn off for this tab" }).click();
+    await waitForState(s, (x) => x.instant.sessions.length === 0);
+    await site.close();
+  });
+}
+
 test("the approval prompt is accessible, and a stray Enter cannot approve it", async () => {
   await s.panel.emulateMedia({ colorScheme: "light" });
   await s.panel.reload();

@@ -3,6 +3,20 @@
 Versions follow [semantic versioning](https://semver.org) once a version is published. Changes that affect what
 data AnyMCP handles or where it goes are marked **Data**, as the [privacy policy](docs/privacy-policy.md) promises.
 
+## Unreleased
+
+* **Data · New: the Instant level is remembered per site.** Choosing **Read only** or **Ask before every action** for a
+  site now keeps that site's address and the level in Chrome's local extension storage, and Instant starts at it the
+  next time (before, every start was the default). Choosing the default again deletes the entry, so the default is
+  never stored; a damaged stored value is ignored. A change applies to every tab Instant is on for on that site. Settings
+  → **Instant levels you chose** lists them with **Forget** (it does not loosen a tab that is on right now). Privacy
+  policy updated ("from the version after 0.3.0"; its effective date changes when that version is released). Decision
+  D18 amended. Tests: `e2e/instant-modes.spec.ts` 7 (3 new: remembered across a restart of Instant, a second tab of
+  the same site, Forget), 5 new unit tests.
+* **Accessibility scan now covers Instant:** `e2e/a11y.spec.ts` scans the Instant card with the level picker and the
+  remembered note, and the Settings list, in light and dark (the 0.3.0 picker was not covered by the axe scans before).
+  Pass. axe cannot measure text on gradient backgrounds (the Instant card's), so those pairs were checked by hand.
+
 ## 0.3.0 — 2027-01-01 (developer beta, GitHub pre-release; store update)
 
 * **Published** as a [GitHub pre-release](https://github.com/dilipna/AnyMCP/releases/tag/v0.3.0) from 72dc408: the 7 files

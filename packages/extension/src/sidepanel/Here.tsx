@@ -42,6 +42,11 @@ function ModePicker({ tabId, mode, site }: { tabId: number; mode: InstantMode; s
           </span>
         </label>
       ))}
+      {shown !== "ask_risky" && (
+        <p className="mode-note">
+          Remembered for {site}: Instant starts as “{MODES.find((m) => m.id === shown)?.label}” next time. Choose “Ask before risky actions” to go back to the default, or forget it in Settings.
+        </p>
+      )}
       {err && <Banner tone="bad">{err}</Banner>}
     </fieldset>
   );

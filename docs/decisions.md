@@ -159,5 +159,13 @@ Each entry: the decision, the alternatives rejected, the reason, and the cost.
   (other websites stay refused at every level, without asking); the closed vocabulary; no protocol change (the
   existing `tool_disabled` reason already tells the AI app to ask the person to review permissions). The level lives in
   the session (session storage, gone when Chrome restarts) and starts at the default each time Instant is turned on.
+* **Amended 2027-01-02 (after 0.3.0): the level is remembered per site.** Starting at the default every time made the
+  person re-choose a stricter level on each visit, and a forgotten re-choice silently loosened the site. A level other
+  than the default is now kept in local storage (site address and level only) and Instant starts at it; choosing the
+  default again deletes the entry, so the default is never stored. A change applies to every tab Instant is on for on
+  that site. Settings lists the remembered sites with **Forget**, which does not loosen a tab that is on right now
+  (only the next start). A damaged stored value is ignored (the site starts at the default). Privacy policy and
+  CHANGELOG updated (**Data**). Evidence: `e2e/instant-modes.spec.ts` (7 tests), unit tests for the storage rules,
+  axe scans of the picker and the Settings list.
 * **Evidence:** `e2e/instant-modes.spec.ts` (real Chromium, real bridge, official MCP client; the choices are clicks in
   the real panel; "nothing changed" checked in the page).

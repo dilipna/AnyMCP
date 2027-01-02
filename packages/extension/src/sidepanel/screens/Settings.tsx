@@ -1,10 +1,37 @@
 import { useEffect, useState } from "react";
 import type { TabCandidate } from "../../shared/panel-api";
-import type { PanelState } from "../../shared/types";
+import type { PanelState, RememberedLevel } from "../../shared/types";
 import { call } from "../api";
 import { AllowSiteForm } from "../AllowSite";
 import { Banner, originLabel } from "../ui";
 import { Connect } from "./Connect";
+
+const LEVEL_LABEL: Record<RememberedLevel["mode"], string> = { read: "Read only", ask_all: "Ask before every action" };
+
+/** Instant levels the person chose per site. Shown only when there are some. */
+function RememberedLevels({ state }: { state: PanelState }) {
+  const list = state.instant.remembered;
+  if (list.length === 0) return null;
+  return (
+    <section className="card" aria-labelledby="levels-h">
+      <h2 id="levels-h">Instant levels you chose</h2>
+      <p className="muted">When you turn Instant on for one of these sites, it starts at the level you chose there. Kept on this computer only. Forgetting a site does not change a tab Instant is on for right now.</p>
+      <ul className="plain">
+        {list.map((l) => (
+          <li key={l.origin} className="row between">
+            <span>
+              <span className="mono">{originLabel(l.origin)}</span>
+              <small className="muted"> · {LEVEL_LABEL[l.mode]}</small>
+            </span>
+            <button type="button" className="btn small" aria-label={`Forget the level for ${originLabel(l.origin)}`} onClick={() => void call({ type: "instant.forgetLevel", origin: l.origin })}>
+              Forget
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function AllowedSites({ state }: { state: PanelState }) {
   const [tabs, setTabs] = useState<TabCandidate[]>([]);
@@ -95,6 +122,7 @@ export function Settings({ state }: { state: PanelState }) {
     <div className="stack view">
       <Connect state={state} compact />
       <AllowedSites state={state} />
+      <RememberedLevels state={state} />
 
       <section className="card" aria-labelledby="priv-h">
         <h2 id="priv-h">Privacy</h2>

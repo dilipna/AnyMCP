@@ -25,7 +25,7 @@ tasks you taught and approved (recorded tools).
 
 | Step | What | Where it goes | Stored? |
 |---|---|---|---|
-| **1. In your browser** (extension) | The page content of a **tab you turned Instant on for** (only while your AI app reads or acts there), and of sites **you allowed**, read only while a recorded tool runs or while you record. Your normal sign-ins and cookies are used by the browser as on any visit. | Nowhere by itself. | Tool definitions, allowed sites, settings and run history are kept in Chrome's local extension storage on your computer. |
+| **1. In your browser** (extension) | The page content of a **tab you turned Instant on for** (only while your AI app reads or acts there), and of sites **you allowed**, read only while a recorded tool runs or while you record. Your normal sign-ins and cookies are used by the browser as on any visit. | Nowhere by itself. | Tool definitions, allowed sites, settings and run history are kept in Chrome's local extension storage on your computer (from the version after 0.3.0, also the Instant levels you chose for sites). |
 | **2. Extension → bridge** (your computer only) | Tool manifests (name, description, input and output format: no steps, no page content) and, for each run, its result: status, the values read (for Instant mode, the page as text, without password, payment or private fields), and the page's origin and path. | A WebSocket to `127.0.0.1`, authenticated with a secret set up by pairing. | The bridge keeps run records **without the values read** (`~/.anymcp/state.json`, which also holds the pairing secret and the client token). While no browser is paired it also keeps the current one-time pairing code in `~/.anymcp/pairing.json`. |
 | **3. Bridge → your AI app** (MCP client) | The list of tools (the Instant tools and those you enabled), and each run's result, including the page text or values read and, for links, their addresses (with session or token parameters removed). | Your AI app, over `127.0.0.1` (HTTP with a token) or through a program the app starts (stdio). | Not by AnyMCP. Your AI app may keep it in its conversation history. |
 | **4. Your AI app → its model provider** | Whatever your AI app sends, usually including tool results. | Decided by your AI app (for example, Claude Code sends conversations to Anthropic). | Under that provider's policy. AnyMCP cannot see or control this. |
@@ -46,7 +46,10 @@ to another website, or Chrome closes, your AI app can ask AnyMCP to read that pa
 options, press keys, scroll or open addresses **on that same site**, in that tab, with your sign-ins. AnyMCP asks you
 first, every time, before an action that looks like buying, paying, sending, posting, deleting, saving or submitting.
 Which tabs are on, and a short note of the last action in each (it can include text the AI app typed), are kept in
-Chrome's memory-only session storage and are gone when Chrome closes. Password, payment and similar fields are never read (only their label is shown, marked
+Chrome's memory-only session storage and are gone when Chrome closes. *From the version after 0.3.0:* if you choose
+**Read only** or **Ask before every action** for a site, that site's address and the level are kept in Chrome's local
+extension storage on your computer, so Instant starts at that level next time; choosing the default again, or
+**Forget** in Settings, deletes the entry. Password, payment and similar fields are never read (only their label is shown, marked
 off-limits) and never filled, and parts of a page marked private are left out.
 
 ## Recording a task
@@ -81,7 +84,8 @@ history. Each permission is explained in the
 * **Disconnect the AI client** (Settings): replaces the bridge's client token. Apps that start AnyMCP themselves
   (stdio) are disconnected by removing AnyMCP from that app's settings.
 * **Revoke all access** (Settings): Instant off everywhere, all tools off, all sites removed, bridge unpaired, token replaced.
-* **Delete run history**, **disable or delete any tool**.
+* **Delete run history**, **disable or delete any tool**, **forget a remembered Instant level** (Settings; from the
+  version after 0.3.0).
 * **Uninstall:** removing the extension deletes its stored data. Delete the `~/.anymcp` folder to remove the bridge's.
 
 ## Children, sale of data, advertising

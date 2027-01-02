@@ -33,7 +33,7 @@ import {
 import type { ActResult, CheckResult, InstantAction, PageSnapshot } from "../shared/messages";
 import type { InstantMode, InstantSessionView } from "../shared/types";
 import type { ApprovalCenter } from "./approvals";
-import { getSession, getSettings, setSession, upsertRun } from "./storage";
+import { getLevels, getSession, getSettings, levelFor, rememberLevel, setSession, upsertRun } from "./storage";
 import { TabError, ensureContent, getOwnedTabs, navigationStarted, send, waitComplete } from "./tabs";
 
 export interface InstantSession {
@@ -166,10 +166,12 @@ export class InstantManager {
         return { ok: false, error: "Chrome did not let AnyMCP use this tab. Click the AnyMCP icon in the toolbar while this tab is showing (Chrome then lets AnyMCP use it), then turn Instant on." };
       return { ok: false, error: `AnyMCP could not start on this page: ${(e as Error).message}` };
     }
+    // Start at the level the person chose for this site before (remembered on this computer), else the default.
+    const mode = levelFor(await getLevels(), origin);
     const list = (await this.sessions()).filter((s) => s.tabId !== tabId);
-    list.push({ tabId, origin, title: (tab.title ?? origin).slice(0, 120), startedAt: new Date().toISOString(), lastAction: null, mode: "ask_risky" });
+    list.push({ tabId, origin, title: (tab.title ?? origin).slice(0, 120), startedAt: new Date().toISOString(), lastAction: null, mode });
     await this.save(list);
-    await this.banner(tabId, origin, true);
+    await this.banner(tabId, origin, true, mode === "read");
     void chrome.action.setBadgeText({ tabId, text: "AI" }).catch(() => undefined);
     void chrome.action.setBadgeBackgroundColor({ tabId, color: "#6941c6" }).catch(() => undefined);
     return { ok: true, origin };
@@ -185,13 +187,15 @@ export class InstantManager {
     void chrome.action.setBadgeText({ tabId, text: "" }).catch(() => undefined);
   }
 
-  /** The person changes what the AI app may do on this tab's site. Takes effect from the next call. */
+  /** The person changes what the AI app may do on this tab's site. It applies to every tab Instant is on for on that
+   * site, is remembered for the site (the default is not stored), and takes effect from the AI app's next call. */
   async setMode(tabId: number, mode: InstantMode): Promise<{ ok: true } | { ok: false; error: string }> {
     const list = await this.sessions();
     const s = list.find((x) => x.tabId === tabId);
     if (!s) return { ok: false, error: "Instant is not on for that tab any more." };
-    await this.save(list.map((x) => (x.tabId === tabId ? { ...x, mode } : x)));
-    await this.banner(tabId, s.origin, true, mode === "read");
+    await this.save(list.map((x) => (x.origin === s.origin ? { ...x, mode } : x)));
+    await rememberLevel(s.origin, mode);
+    for (const x of list) if (x.origin === s.origin) await this.banner(x.tabId, x.origin, true, mode === "read");
     return { ok: true };
   }
 

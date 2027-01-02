@@ -100,6 +100,7 @@ async function buildState(): Promise<PanelState> {
       busy: instant.busy ? { tool: instant.busy.tool, origin: instant.busy.origin } : null,
       bridgeSupports: bridge.connected ? bridgeHasInstant() : null,
       notice: instantNotice,
+      remembered: await store.listLevels(),
     },
   };
 }
@@ -467,6 +468,13 @@ async function handlePanel(req: PanelRequest): Promise<PanelResponse> {
       const r = await instant.setMode(req.tabId, req.mode);
       broadcast();
       return r.ok ? ok() : fail(r.error);
+    }
+    case "instant.forgetLevel": {
+      // Stop remembering a site's level. A tab Instant is on for right now keeps its level until Instant is turned off.
+      if (typeof req.origin !== "string" || !req.origin) return fail("Unknown site.");
+      await store.rememberLevel(req.origin, "ask_risky");
+      broadcast();
+      return ok();
     }
 
     default:

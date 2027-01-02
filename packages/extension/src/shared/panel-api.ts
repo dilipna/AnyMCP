@@ -41,6 +41,7 @@ export type PanelRequest =
   | { type: "instant.start"; tabId?: number }
   | { type: "instant.stop"; tabId: number }
   | { type: "instant.mode"; tabId: number; mode: InstantMode }
+  | { type: "instant.forgetLevel"; origin: string }
   // ---- test builds only (compiled out of production) ----
   | { type: "__test.setup"; definitions: ToolDefinition[]; origins: string[] }
   | { type: "__test.state" }

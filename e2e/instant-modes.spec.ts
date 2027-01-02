@@ -135,3 +135,65 @@ test("back to the default: an ordinary action runs without asking again", async 
   expect((await s.state()).approval).toBeFalsy();
   expect(s.fixture.state.writeLog).toHaveLength(0); // nothing in this story wrote data
 });
+
+test("the level is remembered for the site: Instant turned on again starts at it; the default is not stored", async () => {
+  await card.getByRole("radio", { name: /Read only/ }).click();
+  await waitForState(s, (x) => x.instant.sessions[0]?.mode === "read" && x.instant.remembered.length === 1);
+  await expect(card).toContainText("Remembered for");
+  expect((await s.state()).instant.remembered[0]).toMatchObject({ origin: s.fixture.origin, mode: "read" });
+
+  await card.getByRole("button", { name: "Turn off for this tab" }).click();
+  await waitForState(s, (x) => x.instant.sessions.length === 0);
+  await card.getByRole("button", { name: "Turn on Instant MCP" }).click();
+  await waitForState(s, (x) => x.instant.sessions.length === 1);
+  expect(await mode()).toBe("read"); // started at the remembered level, not the default
+  await expect(card.getByRole("radio", { name: /Read only/ })).toBeChecked();
+  const urlBefore = site.url();
+  const refused = await run("site_click", { ref: ref(content(await run("site_read")), 'link "Orders"') });
+  expect(refused.status).toBe("denied");
+  expect(refused.reasonCode).toBe("tool_disabled");
+  expect(site.url()).toBe(urlBefore);
+
+  await card.getByRole("radio", { name: /Ask before every action/ }).click();
+  await waitForState(s, (x) => x.instant.remembered[0]?.mode === "ask_all");
+  await card.getByRole("radio", { name: /Ask before risky actions/ }).click();
+  await waitForState(s, (x) => x.instant.sessions[0]?.mode === "ask_risky" && x.instant.remembered.length === 0);
+  await expect(card).not.toContainText("Remembered for");
+});
+
+test("a second tab on the same site starts at the remembered level, and a change applies to both tabs", async () => {
+  await card.getByRole("radio", { name: /Ask before every action/ }).click();
+  await waitForState(s, (x) => x.instant.remembered[0]?.mode === "ask_all");
+  const second = await s.context.newPage();
+  await second.goto(`${s.fixture.origin}/orders/A-1003`);
+  await second.bringToFront();
+  await card.getByRole("button", { name: "Turn on Instant MCP" }).click();
+  await waitForState(s, (x) => x.instant.sessions.length === 2);
+  expect((await s.state()).instant.sessions.map((x) => x.mode)).toEqual(["ask_all", "ask_all"]);
+
+  await card.getByRole("radio", { name: /Read only/ }).click();
+  await waitForState(s, (x) => x.instant.sessions.every((y) => y.mode === "read") && x.instant.remembered[0]?.mode === "read");
+  await second.close();
+  await waitForState(s, (x) => x.instant.sessions.length === 1);
+  await site.bringToFront();
+});
+
+test("Settings lists the remembered levels; Forget removes one and does not loosen the tab that is on", async () => {
+  await waitForState(s, (x) => x.instant.remembered.length === 1 && x.instant.sessions[0]?.mode === "read");
+  await s.panel.getByRole("button", { name: "Settings" }).click();
+  const levels = s.panel.getByRole("region", { name: "Instant levels you chose" });
+  await expect(levels).toContainText(s.fixture.origin.replace(/^https?:\/\//, ""));
+  await expect(levels).toContainText("Read only");
+  await levels.getByRole("button", { name: /Forget the level for/ }).click();
+  await waitForState(s, (x) => x.instant.remembered.length === 0);
+  await expect(levels).toHaveCount(0); // the section is only shown when there is something to forget
+  expect(await mode()).toBe("read"); // the tab that is on keeps its level until Instant is turned off
+
+  await s.panel.getByRole("button", { name: "Tools", exact: true }).click();
+  await card.getByRole("button", { name: "Turn off for this tab" }).click();
+  await waitForState(s, (x) => x.instant.sessions.length === 0);
+  await card.getByRole("button", { name: "Turn on Instant MCP" }).click();
+  await waitForState(s, (x) => x.instant.sessions.length === 1);
+  expect(await mode()).toBe("ask_risky"); // forgotten: back to the default
+  expect(s.fixture.state.writeLog).toHaveLength(0);
+});

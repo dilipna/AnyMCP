@@ -102,7 +102,8 @@ enabled. The checklist's "Connect your AI assistant" step turns green after your
 Anything that looks like buying, paying, sending, posting, deleting, saving or submitting opens an **Approve this
 action?** sheet in the panel first. Password and payment fields are never read or filled, and other websites are
 refused. Under **What your AI app may do**, the panel lets you choose a level for the site: **Read only** (it can read
-and scroll, nothing else), **Ask before risky actions** (the default, as above) or **Ask before every action**. Instant
+and scroll, nothing else), **Ask before risky actions** (the default, as above) or **Ask before every action** (from the
+version after 0.3.0, AnyMCP remembers your choice for the site). Instant
 ends when you press **Stop**, close the tab or the tab moves to another site. *Status: verified with
 the official MCP client and Claude Code, and on the production build in Chrome with the toolbar action fired by Chrome's
 own DevTools command; the right-click item checked the same way on Windows, through Windows UI Automation.*

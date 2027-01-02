@@ -1,12 +1,13 @@
 // Typed access to chrome.storage. All read-modify-write goes through `lock` so concurrent
 // handlers in the single service-worker thread cannot lose each other's updates.
 //
-// local   : tools (reviewed definitions), origin grants, settings, pairing secret, run history (no entered values)
+// local   : tools (reviewed definitions), origin grants, settings, pairing secret, run history (no entered values),
+//           Instant levels the person chose per site (site address + level, only when not the default)
 // session : in-memory only (survives worker suspension, cleared when the browser closes): owned tabs, in-flight run
 //           arguments, un-acknowledged results. Entered values are NEVER written to local storage by default.
 
 import { ANYMCP_VERSION, toolDefinitionHash, validateToolPolicy, type RunRecord } from "anymcp-protocol";
-import { DEFAULT_SETTINGS, type Pairing, type Settings, type StoredToolVersion, type ToolRow, type ToolStatus } from "../shared/types";
+import { DEFAULT_SETTINGS, type InstantMode, type Pairing, type RememberedLevel, type Settings, type StoredToolVersion, type ToolRow, type ToolStatus } from "../shared/types";
 
 const MAX_RUNS = 100;
 
@@ -50,6 +51,36 @@ export const removeGrant = (origin: string) =>
     await setLocal("grants", g);
   });
 export const clearGrants = () => setLocal("grants", {});
+
+// ---- Instant levels remembered per site ----
+export type LevelTable = Record<string, { mode: RememberedLevel["mode"]; setAt: string }>;
+
+/** The level Instant starts at on a site: a valid remembered one, else the default. Pure, for tests. */
+export function levelFor(table: LevelTable, origin: string): InstantMode {
+  const m = table[origin]?.mode;
+  return m === "read" || m === "ask_all" ? m : "ask_risky";
+}
+
+/** The table after the person chooses `mode` for `origin`: the default is not stored. Pure, for tests. */
+export function withLevel(table: LevelTable, origin: string, mode: InstantMode, at: string): LevelTable {
+  const next = { ...table };
+  if (mode === "read" || mode === "ask_all") next[origin] = { mode, setAt: at };
+  else delete next[origin];
+  return next;
+}
+
+export const getLevels = () => getLocal<LevelTable>("instantLevels", {});
+export const rememberLevel = (origin: string, mode: InstantMode) =>
+  lock(async () => {
+    await setLocal("instantLevels", withLevel(await getLevels(), origin, mode, new Date().toISOString()));
+  });
+export async function listLevels(): Promise<RememberedLevel[]> {
+  const t = await getLevels();
+  return Object.keys(t)
+    .filter((o) => levelFor(t, o) !== "ask_risky")
+    .map((origin) => ({ origin, mode: t[origin]!.mode, setAt: t[origin]!.setAt }))
+    .sort((a, b) => b.setAt.localeCompare(a.setAt));
+}
 
 // ---- tools ----
 type ToolTable = Record<string, StoredToolVersion[]>;

@@ -135,6 +135,14 @@ export type HereView =
 export type InstantMode = "read" | "ask_risky" | "ask_all";
 export const INSTANT_MODES: readonly InstantMode[] = ["read", "ask_risky", "ask_all"];
 
+/** A level the person chose for a site, remembered on this computer so Instant starts at it next time. Only levels
+ * other than the default are kept; choosing the default again (or Forget in Settings) removes the entry. */
+export interface RememberedLevel {
+  origin: string;
+  mode: Exclude<InstantMode, "ask_risky">;
+  setAt: string;
+}
+
 export interface InstantSessionView {
   tabId: number;
   origin: string;
@@ -153,6 +161,8 @@ export interface InstantView {
   bridgeSupports: boolean | null;
   /** Why the last attempt from the page's right-click menu did not work. */
   notice: string | null;
+  /** Levels remembered per site (local storage), newest first. */
+  remembered: RememberedLevel[];
 }
 
 export interface PanelState {

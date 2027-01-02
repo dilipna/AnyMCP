@@ -172,3 +172,6 @@ ol.timeline .ok { color: var(--ok); } ol.timeline .no { color: var(--bad); } ol.
 .mode-text { display: flex; flex-direction: column; min-width: 0; }
 .mode-text strong { font-size: 13.5px; }
 .mode-text small { font-size: 12px; line-height: 1.35; }
+
+/* the note under the level picker when a level other than the default is remembered */
+.mode-note { margin: 2px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
